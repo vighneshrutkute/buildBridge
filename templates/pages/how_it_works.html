@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}How BuildBridge Works – Circular Construction Material Exchange{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 860px; padding-top: 3rem; padding-bottom: 5rem;">
+  <div style="text-align: center; margin-bottom: 3.5rem;">
+    <div style="display: inline-block; padding: 4px 12px; border-radius: var(--radius-full); background: var(--color-primary-light); color: var(--color-primary); font-weight: 700; font-size: 0.82rem; margin-bottom: 0.75rem;">
+      Circular Construction Ecosystem
+    </div>
+    <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">How BuildBridge Operates</h1>
+    <p style="color: var(--color-muted); font-size: 1.15rem; line-height: 1.6;">
+      A peer-to-peer surplus exchange designed to tackle India's 150 million tonnes of annual construction waste through intelligent local matching.
+    </p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 2.5rem;">
+    <!-- Step 1 -->
+    <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;">
+      <div style="font-family: var(--font-heading); font-size: 3rem; font-weight: 800; color: var(--color-primary); line-height: 1;">01</div>
+      <div style="flex: 1; min-width: 260px;">
+        <h2 style="font-size: 1.45rem; margin-bottom: 0.5rem;">Catalog Excess Materials From Your Site</h2>
+        <p style="color: var(--color-muted); line-height: 1.6;">
+          When a commercial tower, road segment, or residential layout reaches completion, surplus supplies (unbroken bricks, cement bags, rebar cut-lengths, tiles, timber beams) frequently sit idle or head to landfill. Contractors upload listings in under two minutes with photos, batch specs, quantity, and pricing.
+        </p>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;">
+      <div style="font-family: var(--font-heading); font-size: 3rem; font-weight: 800; color: var(--color-secondary); line-height: 1;">02</div>
+      <div style="flex: 1; min-width: 260px;">
+        <h2 style="font-size: 1.45rem; margin-bottom: 0.5rem;">Algorithmic Multi-Supplier Combination Matching</h2>
+        <p style="color: var(--color-muted); line-height: 1.6;">
+          Instead of scrolling through hundreds of single ads, buyers with a specific project quota (e.g. "1,000 bricks" or "50 bags of cement") post a single requirement. BuildBridge evaluates all nearby yards using geodesic distance calculations and multi-criteria heuristics, generating the optimal supplier combination that yields <strong>zero leftover</strong> and the shortest cumulative transit miles.
+        </p>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;">
+      <div style="font-family: var(--font-heading); font-size: 3rem; font-weight: 800; color: var(--color-success); line-height: 1;">03</div>
+      <div style="flex: 1; min-width: 260px;">
+        <h2 style="font-size: 1.45rem; margin-bottom: 0.5rem;">One-Click Atomic Exchange & Inventory Lock</h2>
+        <p style="color: var(--color-muted); line-height: 1.6;">
+          The buyer approves the recommended plan, dispatching exchange requests to all chosen suppliers in a single database transaction. Sellers review and accept, coordinate truck collection, and mark completed. Available stock automatically decrements across the exchange platform in real-time.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align: center; margin-top: 3.5rem;">
+    <a href="/listings" class="btn btn-primary btn-lg">Browse Live Surplus Listings</a>
+  </div>
+</div>
+{% endblock %}

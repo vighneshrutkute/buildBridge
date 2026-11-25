@@ -42,6 +42,7 @@ def get_db_scenario(conn):
         "quantity": req_row[2],
         "requester_lat": lat_r,
         "requester_lon": lon_r,
+        "requester_site_id": site_r_id,
     }
 
     # Fetch all candidate brick listings with their site details

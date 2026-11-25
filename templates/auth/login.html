@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Log In – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 440px; padding-top: 3.5rem; padding-bottom: 5rem;">
+  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2.25rem; box-shadow: var(--shadow-card);">
+    <div style="text-align: center; margin-bottom: 1.75rem;">
+      <h1 style="font-size: 1.85rem; margin-bottom: 0.35rem;">Contractor Login</h1>
+      <p style="color: var(--color-muted); font-size: 0.92rem;">Access your construction yards and dispatch requests.</p>
+    </div>
+
+    <form action="/auth/login" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+      <div class="form-group">
+        <label class="form-label" for="login-email">Registered Email</label>
+        <input type="email" id="login-email" name="email" class="form-control" placeholder="name@company.in" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+          <label class="form-label" for="login-pw" style="margin:0;">Password</label>
+          <a href="/auth/forgot-password" style="font-size:0.8rem; color:var(--color-muted);">Forgot?</a>
+        </div>
+        <input type="password" id="login-pw" name="password" class="form-control" placeholder="••••••••" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:1.5rem;">Sign In</button>
+    </form>
+
+    <div style="text-align:center; margin-top:1.5rem; font-size:0.9rem; color:var(--color-muted);">
+      Don't have an account? <a href="/auth/register" style="font-weight:600;">Register Free Yard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

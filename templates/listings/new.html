@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Post Surplus Material – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 680px; padding-top: 2.5rem; padding-bottom: 4rem;">
+  <div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem;">Post Surplus Construction Material</h1>
+    <p style="color: var(--color-muted);">List excess inventory from your construction site or yard for nearby builders to purchase and reuse.</p>
+  </div>
+
+  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+    <form action="/listings/new" method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <!-- 1. Site Selection -->
+      <div class="form-group">
+        <label class="form-label" for="site_id">Yard / Site Origin *</label>
+        <select id="site_id" name="site_id" class="form-control" required>
+          {% for site in sites %}
+            <option value="{{ site.id }}">{{ site.name }} ({{ site.city }})</option>
+          {% endfor %}
+        </select>
+        <div class="form-hint">Location where the material will be dispatched or collected.</div>
+      </div>
+
+      <!-- 2. Category & Material -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="category_id">Category *</label>
+          <select id="category_id" name="category_id" class="form-control" required>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="material_name">Material Key *</label>
+          <input type="text" id="material_name" name="material_name" class="form-control" placeholder="e.g. Bricks, Cement, TMT Steel" required>
+          <div class="form-hint">Generic type for algorithmic matching.</div>
+        </div>
+      </div>
+
+      <!-- 3. Title -->
+      <div class="form-group">
+        <label class="form-label" for="title">Listing Title *</label>
+        <input type="text" id="title" name="title" class="form-control" placeholder="e.g. Surplus Red Clay Kiln Bricks (Unbroken Pallet)" required>
+      </div>
+
+      <!-- 4. Quantity, Unit & Pricing -->
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="quantity">Quantity *</label>
+          <input type="number" id="quantity" name="quantity" class="form-control" min="1" placeholder="e.g. 500" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="unit">Unit *</label>
+          <select id="unit" name="unit" class="form-control">
+            <option value="pieces">pieces / units</option>
+            <option value="bags">bags</option>
+            <option value="tonnes">tonnes</option>
+            <option value="kg">kg</option>
+            <option value="sq ft">sq ft</option>
+            <option value="boxes">boxes</option>
+            <option value="rods">rods / lengths</option>
+            <option value="drums">drums / buckets</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="price_per_unit">Price / Unit (₹) *</label>
+          <input type="number" step="0.01" id="price_per_unit" name="price_per_unit" class="form-control" min="0" placeholder="e.g. 5.50" required>
+        </div>
+      </div>
+
+      <!-- 5. Condition Stamp & Order Flexibility -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="condition">Condition Stamp *</label>
+          <select id="condition" name="condition" class="form-control" required>
+            <option value="NEW">NEW (Unused/Boxed/Factory fresh)</option>
+            <option value="GOOD" selected>GOOD (Clean, zero defect, prime surplus)</option>
+            <option value="FAIR">FAIR (Minor cosmetic/surface wear)</option>
+            <option value="SALVAGED">SALVAGED (Reclaimed from demolition/restoration)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="min_order">Min Order Quantity</label>
+          <input type="number" id="min_order" name="min_order" class="form-control" value="1" min="1">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:0.5rem;">
+        <label style="display:flex; align-items:center; gap:0.5rem; font-weight:500; cursor:pointer;">
+          <input type="checkbox" name="allow_partial" value="1" checked style="width:18px; height:18px;">
+          <span>Allow buyers to take partial quantities (enables smart matching)</span>
+        </label>
+      </div>
+
+      <!-- 6. Photos (up to 3) -->
+      <div class="form-group" style="margin-top:1.5rem;">
+        <label class="form-label" for="images">Site Photos (Up to 3, max 3MB each)</label>
+        <input type="file" id="images" name="images" class="form-control" accept="image/jpeg,image/png,image/webp" multiple>
+        <div class="form-hint">Images will be automatically compressed and optimized with Pillow. If none supplied, an architectural illustration will be generated.</div>
+      </div>
+
+      <!-- 7. Detailed Description -->
+      <div class="form-group">
+        <label class="form-label" for="description">Detailed Description</label>
+        <textarea id="description" name="description" class="form-control" rows="4" placeholder="Detail the brand, batch/manufacture date, compressive strength, packaging, weather-proofing, or loading equipment available at site..."></textarea>
+      </div>
+
+      <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-top:2rem;">
+        <a href="/" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">Publish Listing</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

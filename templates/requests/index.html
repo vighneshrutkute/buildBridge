@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Open Material Requirements – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1 style="font-size:1.85rem;">Project Material Requirements</h1>
+      <p style="color:var(--color-muted);">Open demand posted by construction sites seeking surplus building components.</p>
+    </div>
+    {% if current_user %}
+      <a href="/requests/new" class="btn btn-primary">+ Post Requirement</a>
+    {% else %}
+      <a href="/auth/login" class="btn btn-primary">Log in to Post Requirement</a>
+    {% endif %}
+  </div>
+
+  {% if requests %}
+    <div style="display:grid; grid-template-columns:1fr; gap:1.25rem; @media(min-width:768px){grid-template-columns:repeat(2, 1fr);}">
+      {% for req in requests %}
+        <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-card);">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <span style="font-size:0.8rem; font-weight:700; color:var(--color-secondary); text-transform:uppercase;">{{ req.category_name or 'Material' }}</span>
+              <span class="stamp-badge stamp-{{ (req.preferred_condition or 'good')|lower }}">{{ req.preferred_condition or 'GOOD' }}</span>
+            </div>
+            <a href="/requests/{{ req.id }}" style="font-size:1.2rem; font-weight:700; color:var(--color-ink); display:block; margin-bottom:0.5rem;">
+              Need {{ "{:,}".format(req.required_quantity) }} {{ req.unit }} of {{ req.material_name }}
+            </a>
+            <div style="font-size:0.88rem; color:var(--color-muted); margin-bottom:1rem;">
+              <strong>{{ req.site_name }}</strong> • {{ req.site_city }}
+              {% if req.needed_by %}• Needed by {{ req.needed_by }}{% endif %}
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed var(--border-color); padding-top:0.75rem; margin-top:0.5rem;">
+            <span style="font-size:0.82rem; color:var(--color-muted);">Max radius: {{ req.max_distance_km }} km</span>
+            <a href="/requests/{{ req.id }}" class="btn btn-sm btn-outline-primary">View & Smart Match &rarr;</a>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No open requirements found</h3>
+      <p>Have a bulk project requirement? Let BuildBridge generate optimal multi-supplier combinations for you.</p>
+      <a href="/requests/new" class="btn btn-primary">Post Requirement</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

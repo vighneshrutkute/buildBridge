@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <!-- Map icon -->
+  <symbol id="icon-map" viewBox="0 0 24 24">
+    <path d="M3 5v16l5-2 7 3 6-4V3l-7 2-5-3-6 3z" fill="currentColor"/>
+  </symbol>
+  <!-- Match icon -->
+  <symbol id="icon-match" viewBox="0 0 24 24">
+    <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 15L6 12l1.41-1.41L11 14.17l5.59-5.58L18 10l-7 7z" fill="currentColor"/>
+  </symbol>
+  <!-- DSA Lab icon -->
+  <symbol id="icon-lab" viewBox="0 0 24 24">
+    <path d="M12 2L2 7v9c0 5 5 9 10 9s10-4 10-9V7l-10-5zM4 9.5l8-4 8 4v2.5l-8-4-8 4V9.5z" fill="currentColor"/>
+  </symbol>
+  <!-- Dashboard icon -->
+  <symbol id="icon-dashboard" viewBox="0 0 24 24">
+    <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" fill="currentColor"/>
+  </symbol>
+  <!-- Exchanges icon -->
+  <symbol id="icon-exchanges" viewBox="0 0 24 24">
+    <path d="M20 12V5l-8 4-8-4v7l8 5 8-5zm0 6v-2l-8 5-8-5v2l8 5 8-5z" fill="currentColor"/>
+  </symbol>
+  <!-- User icon -->
+  <symbol id="icon-user" viewBox="0 0 24 24">
+    <path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z" fill="currentColor"/>
+  </symbol>
+</svg>

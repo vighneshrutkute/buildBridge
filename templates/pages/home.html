@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% from 'components/listing_card.html' import render_listing_card %}
+
+{% block title %}BuildBridge – Construction Surplus Material Exchange India{% endblock %}
+
+{% block content %}
+<!-- 1. Hero Section with Search and Quick Chips -->
+<section class="hero-section blueprint-grid">
+  <div class="container hero-content">
+    <div class="hero-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Karnataka & Western India Exchange</span>
+    </div>
+    <h1 class="hero-title">Exchange & Reuse Surplus Construction Materials</h1>
+    <p class="hero-subtitle">
+      Connect your site directly with nearby contractors and builders. Save up to 40% on quality bricks, cement, TMT steel, and tiles while cutting industrial landfill waste.
+    </p>
+
+    <!-- Hero Search Bar -->
+    <form action="/listings" method="GET" class="hero-search-box">
+      <div style="display:flex; align-items:center; flex:1; gap:0.5rem; padding-left:0.5rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" name="q" class="hero-search-input" placeholder="What surplus materials do you need today?">
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg">Search Materials</button>
+    </form>
+
+    <!-- Quick Chips -->
+    <div class="quick-chips">
+      <span style="font-size:0.85rem; color:var(--color-muted); font-weight:600;">Popular:</span>
+      <a href="/listings?category=bricks-blocks" class="chip">Red Bricks</a>
+      <a href="/listings?category=cement-concrete" class="chip">OPC 53 Cement</a>
+      <a href="/listings?category=steel-metals" class="chip">16mm TMT Steel</a>
+      <a href="/listings?category=tiles-flooring" class="chip">Vitrified Tiles</a>
+      <a href="/listings?category=sand-aggregates" class="chip">M-Sand</a>
+      <a href="/listings?category=wood-timber" class="chip">Plywood</a>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Category Grid Tiles -->
+<section class="container" style="padding-top: 3rem;">
+  <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1rem;">
+    <div>
+      <h2>Browse by Material Category</h2>
+      <p style="color:var(--color-muted); font-size:0.95rem;">Select a category to explore certified surplus items available across active yards.</p>
+    </div>
+    <a href="/categories" style="font-weight:600; font-size:0.92rem;">All Categories &rarr;</a>
+  </div>
+
+  <div class="category-tiles">
+    {% for cat in categories %}
+      <a href="/listings?category={{ cat.slug }}" class="category-card">
+        {{ category_svg(cat.slug or cat.icon)|safe }}
+        <span class="category-card-name">{{ cat.name }}</span>
+        <span class="category-card-count">{{ cat.item_count }} listings</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- 3. Latest Surplus Listings -->
+<section class="container" style="padding-top: 2rem;">
+  <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.5rem;">
+    <div>
+      <h2>Recently Listed Surplus</h2>
+      <p style="color:var(--color-muted); font-size:0.95rem;">Fresh listings ready for collection and transport.</p>
+    </div>
+    <a href="/listings" style="font-weight:600; font-size:0.92rem;">View all listings &rarr;</a>
+  </div>
+
+  {% if latest_listings %}
+    <div class="listing-grid">
+      {% for item in latest_listings %}
+        {{ render_listing_card(item, user_fav_ids) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No listings currently available</h3>
+      <p>Check back shortly or post the first listing from your construction yard.</p>
+      <a href="/listings/new" class="btn btn-primary">Post Surplus</a>
+    </div>
+  {% endif %}
+</section>
+
+<!-- 4. "Need materials? Get smart suggestions" Banner Strip -->
+<section class="container">
+  <div class="suggestions-strip">
+    <div>
+      <span style="background:rgba(228,87,46,0.3); border:1px solid #E4572E; color:#FFFFFF; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.75rem; display:inline-block;">Smart Matching</span>
+      <h3>Looking for bulk materials for your site?</h3>
+      <p>Post your project requirement (e.g. "1,000 bricks" or "200 cement bags"). BuildBridge analyzes all active suppliers within your delivery radius and generates the optimal multi-supplier plan with the least leftover and shortest travel distance.</p>
+    </div>
+    <div style="display:flex; gap:0.75rem; flex-shrink:0;">
+      <a href="/requests/new" class="btn btn-primary btn-lg" style="background:#E4572E; color:#FFF; border:none;">Post Requirement</a>
+      <a href="/requests" class="btn btn-outline" style="color:#FFF; border-color:rgba(255,255,255,0.4);">View Requirements</a>
+    </div>
+  </div>
+</section>
+
+<!-- 5. How It Works (3 Steps) -->
+<section class="container">
+  <div style="text-align:center; max-width:640px; margin:0 auto 2.5rem;">
+    <h2>How BuildBridge Works</h2>
+    <p style="color:var(--color-muted);">Simple, transparent exchange engineered specifically for construction sites and yards.</p>
+  </div>
+
+  <div class="workflow-steps">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <h3>List Excess Inventory</h3>
+      <p style="color:var(--color-muted); margin-top:0.5rem;">Take a quick photo of leftover bricks, timber, tiles, or steel on your site, specify available quantity and condition, and publish your listing.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <h3>Smart Matching & Request</h3>
+      <p style="color:var(--color-muted); margin-top:0.5rem;">Buyers locate nearby materials on the map or receive smart multi-supplier combinations that fulfill their exact quantity with minimal excess.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <h3>Coordinate & Exchange</h3>
+      <p style="color:var(--color-muted); margin-top:0.5rem;">Agree on terms, arrange site pickup or truck delivery, and complete the transaction. Available inventory automatically adjusts in real-time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Impact Counter -->
+<section class="container">
+  <div class="impact-counter-bar">
+    <div class="counter-item">
+      <div class="counter-num">{{ "{:,}".format(total_reused) }}</div>
+      <div class="counter-label">Material Units Reused</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num">{{ "{:,}".format(completed_exchanges) }}</div>
+      <div class="counter-label">Completed Site Exchanges</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num">{{ "{:,}".format(total_sites) }}</div>
+      <div class="counter-label">Connected Yards & Sites</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num">{{ "{:,.0f}".format(estimated_co2_kg) }} kg</div>
+      <div class="counter-label">Estimated CO2e Avoided</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Call To Action -->
+<section class="container" style="margin-bottom: 2rem;">
+  <div style="background-color:var(--surface-raised); border:1.5px dashed var(--border-color-dark); border-radius:var(--radius-card); padding:3.5rem 2rem; text-align:center;">
+    <h2 style="margin-bottom:0.75rem;">Ready to convert surplus materials into revenue?</h2>
+    <p style="color:var(--color-muted); max-width:540px; margin:0 auto 1.75rem;">Join contractors, site engineers, and yard operators across Belagavi, Hubballi, Bengaluru, and Pune on BuildBridge.</p>
+    <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+      <a href="/auth/register" class="btn btn-primary btn-lg">Create Free Account</a>
+      <a href="/listings" class="btn btn-outline btn-lg">Explore Marketplace</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Post Project Requirement – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 640px; padding-top: 2.5rem; padding-bottom: 4rem;">
+  <div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem;">Post Project Requirement</h1>
+    <p style="color: var(--color-muted);">Describe the construction materials needed for your site. BuildBridge will find the optimal combination of suppliers.</p>
+  </div>
+
+  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+    <form action="/requests/new" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label class="form-label" for="site_id">Destination Site / Receiving Yard *</label>
+        <select id="site_id" name="site_id" class="form-control" required>
+          {% for site in sites %}
+            <option value="{{ site.id }}">{{ site.name }} ({{ site.city }})</option>
+          {% endfor %}
+        </select>
+        <div class="form-hint">Coordinates of this site are used to calculate minimal transit distance.</div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="category_id">Category</label>
+          <select id="category_id" name="category_id" class="form-control">
+            <option value="">Any Category</option>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="material_name">Material Needed *</label>
+          <input type="text" id="material_name" name="material_name" class="form-control" placeholder="e.g. Bricks, Cement, TMT Steel" required>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="required_quantity">Required Quantity *</label>
+          <input type="number" id="required_quantity" name="required_quantity" class="form-control" min="1" placeholder="e.g. 1000" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="unit">Unit *</label>
+          <select id="unit" name="unit" class="form-control">
+            <option value="pieces">pieces / units</option>
+            <option value="bags">bags</option>
+            <option value="tonnes">tonnes</option>
+            <option value="kg">kg</option>
+            <option value="sq ft">sq ft</option>
+            <option value="boxes">boxes</option>
+            <option value="rods">rods / lengths</option>
+            <option value="drums">drums</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="preferred_condition">Preferred Condition</label>
+          <select id="preferred_condition" name="preferred_condition" class="form-control">
+            <option value="GOOD" selected>GOOD (Clean prime surplus)</option>
+            <option value="NEW">NEW (Unused only)</option>
+            <option value="FAIR">FAIR (Minor wear acceptable)</option>
+            <option value="SALVAGED">SALVAGED (Reclaimed)</option>
+            <option value="ANY">ANY Condition</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="max_distance_km">Max Search Radius (km)</label>
+          <input type="number" id="max_distance_km" name="max_distance_km" class="form-control" value="50" min="5" max="300">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="needed_by">Needed By Date (Optional)</label>
+        <input type="date" id="needed_by" name="needed_by" class="form-control">
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:2rem;">
+        <a href="/requests" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary btn-lg">Post & Generate Suggestions</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

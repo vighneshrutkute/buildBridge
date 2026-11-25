@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from 'components/listing_card.html' import render_listing_card %}
+
+{% block title %}Saved Surplus Materials – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+  <div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 1.85rem;">Saved Surplus Materials</h1>
+    <p style="color: var(--color-muted);">Bookmarked listings for your current or upcoming construction projects.</p>
+  </div>
+
+  {% if listings %}
+    <div class="listing-grid">
+      {% for item in listings %}
+        {{ render_listing_card(item) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+      <h3>No saved listings yet</h3>
+      <p>Click the bookmark heart on any listing card to keep track of materials you plan to exchange.</p>
+      <a href="/listings" class="btn btn-primary">Browse Materials</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

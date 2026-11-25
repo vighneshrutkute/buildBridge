@@ -131,6 +131,7 @@ def find_best_plans(requirement, listings):
     requester_lat = float(requirement.get("requester_lat", 0.0))
     requester_lon = float(requirement.get("requester_lon", 0.0))
     requester_user_id = requirement.get("requester_user_id")
+    requester_site_id = requirement.get("requester_site_id")
     max_dist = requirement.get("max_distance_km")
 
     # ------------------------------------------------------------------
@@ -141,6 +142,7 @@ def find_best_plans(requirement, listings):
         material_name=req_material,
         condition=req_condition,
         requester_user_id=requester_user_id,
+        requester_site_id=requester_site_id,
         max_distance_km=max_dist,
         requester_lat=requester_lat,
         requester_lon=requester_lon,

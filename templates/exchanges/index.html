@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Exchange Requests – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+  <div style="margin-bottom: 1.5rem;">
+    <h1 style="font-size: 1.85rem;">Material Exchange Requests</h1>
+    <p style="color: var(--color-muted);">Coordinate incoming requests for your surplus and track outgoing supplier orders.</p>
+  </div>
+
+  <!-- Main Tabs: Incoming vs Outgoing -->
+  <div style="display:flex; gap:1rem; margin-bottom:1.5rem; border-bottom:2px solid var(--border-color); padding-bottom:0.5rem;">
+    <a href="/exchanges?tab=incoming&status={{ status_filter }}" style="font-weight:700; font-size:1.05rem; padding-bottom:0.5rem; text-decoration:none; color:{% if active_tab == 'incoming' %}var(--color-primary); border-bottom:3px solid var(--color-primary);{% else %}var(--color-muted);{% endif %}">
+      Incoming Requests {% if pending_in_count > 0 %}<span style="background:var(--color-primary); color:#FFF; font-size:0.75rem; padding:2px 6px; border-radius:10px;">{{ pending_in_count }}</span>{% endif %}
+    </a>
+    <a href="/exchanges?tab=outgoing&status={{ status_filter }}" style="font-weight:700; font-size:1.05rem; padding-bottom:0.5rem; text-decoration:none; color:{% if active_tab == 'outgoing' %}var(--color-primary); border-bottom:3px solid var(--color-primary);{% else %}var(--color-muted);{% endif %}">
+      Outgoing Orders {% if pending_out_count > 0 %}<span style="background:var(--color-secondary); color:#FFF; font-size:0.75rem; padding:2px 6px; border-radius:10px;">{{ pending_out_count }}</span>{% endif %}
+    </a>
+  </div>
+
+  <!-- Status Filter Pills -->
+  <div style="display:flex; gap:0.5rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+    {% for s in ['All', 'Pending', 'Accepted', 'Completed', 'Rejected', 'Cancelled'] %}
+      <a href="/exchanges?tab={{ active_tab }}&status={{ s }}" class="btn btn-sm {% if status_filter == s %}btn-secondary{% else %}btn-outline{% endif %}">
+        {{ s }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% set current_list = incoming if active_tab == 'incoming' else outgoing %}
+
+  {% if current_list %}
+    <div style="display:flex; flex-direction:column; gap:1.25rem;">
+      {% for tx in current_list %}
+        <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; box-shadow:var(--shadow-card);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+            <div>
+              <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.35rem;">
+                <span style="font-weight:800; font-size:0.8rem; padding:2px 7px; border-radius:3px;
+                  {% if tx.status == 'Pending' %}background:var(--color-warning-light); color:var(--color-warning); border:1px solid var(--color-warning);
+                  {% elif tx.status == 'Accepted' %}background:var(--color-secondary-light); color:var(--color-secondary); border:1px solid var(--color-secondary);
+                  {% elif tx.status == 'Completed' %}background:var(--color-success-light); color:var(--color-success); border:1px solid var(--color-success);
+                  {% else %}background:var(--surface-raised); color:var(--color-muted); border:1px solid var(--border-color);{% endif %}">
+                  {{ tx.status|upper }}
+                </span>
+                <span style="font-size:0.8rem; color:var(--color-muted);">Exchange #{{ tx.id }} • {{ tx.created_at[:16] }}</span>
+              </div>
+              <h3 style="font-size:1.25rem; margin-bottom:0.25rem;">
+                {{ tx.allocated_quantity }} {{ tx.material_unit }} of {{ tx.material_title }}
+              </h3>
+              <div style="font-size:0.9rem; color:var(--color-muted);">
+                Dispatch Origin: <strong>{{ tx.seller_site_name }}</strong> ({{ tx.seller_city }})
+              </div>
+            </div>
+
+            <div style="text-align:right;">
+              <div style="font-family:var(--font-heading); font-size:1.35rem; font-weight:800; color:var(--color-primary);">
+                ₹{{ "{:,.2f}".format(tx.total_price) }}
+              </div>
+              <div style="font-size:0.8rem; color:var(--color-muted);">₹{{ "{:,.2f}".format(tx.price_per_unit) }} / {{ tx.material_unit }}</div>
+            </div>
+          </div>
+
+          <!-- Counterparty Details -->
+          <div style="background:var(--surface-raised); border-radius:var(--radius-sm); padding:0.85rem 1rem; margin-bottom:1.25rem; font-size:0.88rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+            {% if active_tab == 'incoming' %}
+              <div><strong>Buyer:</strong> {{ tx.requester_name }} ({{ tx.requester_org or 'Independent Builder' }})</div>
+              <div><strong>Phone:</strong> <a href="tel:{{ tx.requester_phone }}">{{ tx.requester_phone or 'N/A' }}</a></div>
+              <div><strong>Email:</strong> <a href="mailto:{{ tx.requester_email }}">{{ tx.requester_email }}</a></div>
+            {% else %}
+              <div><strong>Supplier:</strong> {{ tx.seller_name }} ({{ tx.seller_org or tx.seller_site_name }})</div>
+              <div><strong>Phone:</strong> <a href="tel:{{ tx.seller_phone }}">{{ tx.seller_phone or 'N/A' }}</a></div>
+              <div><strong>Email:</strong> <a href="mailto:{{ tx.seller_email }}">{{ tx.seller_email }}</a></div>
+            {% endif %}
+          </div>
+
+          {% if tx.notes %}
+            <div style="font-size:0.88rem; color:var(--color-muted); margin-bottom:1.25rem; font-style:italic;">
+              "{{ tx.notes }}"
+            </div>
+          {% endif %}
+
+          <!-- Action Buttons -->
+          <div style="display:flex; justify-content:flex-end; gap:0.75rem; border-top:1px dashed var(--border-color); padding-top:1rem;">
+            <a href="/listings/{{ tx.material_id }}" class="btn btn-sm btn-outline">View Material</a>
+
+            {% if active_tab == 'incoming' %}
+              {% if tx.status == 'Pending' %}
+                <form action="/exchanges/{{ tx.id }}/reject" method="POST" style="margin:0;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline" style="color:var(--color-danger);">Decline</button>
+                </form>
+                <form action="/exchanges/{{ tx.id }}/accept" method="POST" style="margin:0;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-primary">Accept Exchange</button>
+                </form>
+              {% elif tx.status == 'Accepted' %}
+                <form action="/exchanges/{{ tx.id }}/complete" method="POST" style="margin:0;" onsubmit="return confirm('Confirm delivery/collection and complete transaction? This will automatically update your material inventory.');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-primary" style="background:var(--color-success); border-color:var(--color-success);">
+                    Mark Completed & Deduct Stock
+                  </button>
+                </form>
+              {% endif %}
+            {% else %}
+              {% if tx.status == 'Pending' %}
+                <form action="/exchanges/{{ tx.id }}/cancel" method="POST" style="margin:0;" onsubmit="return confirm('Cancel this exchange request?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline" style="color:var(--color-danger);">Cancel Request</button>
+                </form>
+              {% elif tx.status == 'Accepted' %}
+                <form action="/exchanges/{{ tx.id }}/complete" method="POST" style="margin:0;" onsubmit="return confirm('Confirm receipt of material?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-primary" style="background:var(--color-success); border-color:var(--color-success);">
+                    Confirm Material Received
+                  </button>
+                </form>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No {{ active_tab }} exchange requests</h3>
+      <p>When you request materials or buyers contact you for surplus items, transactions will appear here.</p>
+      <a href="/listings" class="btn btn-primary">Browse Surplus Materials</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -14,7 +14,8 @@ def _get_val(d, *keys, default=None):
     return default
 
 def filter_listings(listings, material_name=None, condition=None,
-                    requester_user_id=None, max_distance_km=None,
+                    requester_user_id=None, requester_site_id=None,
+                    max_distance_km=None,
                     requester_lat=None, requester_lon=None,
                     status_active_only=True):
     """Filter listings by multiple criteria using a single linear scan O(n).
@@ -47,6 +48,9 @@ def filter_listings(listings, material_name=None, condition=None,
         # 2. Exclude own listings
         owner_id = _get_val(item, "user_id", "User_ID")
         if requester_user_id is not None and owner_id is not None and owner_id == requester_user_id:
+            continue
+        site_id = _get_val(item, "site_id", "Site_ID")
+        if requester_site_id is not None and site_id is not None and site_id == requester_site_id:
             continue
 
         # 3. Material Name match (case-insensitive)

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Frequently Asked Questions – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 780px; padding-top: 3rem; padding-bottom: 5rem;">
+  <div style="margin-bottom: 2.5rem; text-align: center;">
+    <h1 style="font-size: 2.25rem; margin-bottom: 0.5rem;">Frequently Asked Questions</h1>
+    <p style="color: var(--color-muted); font-size: 1.05rem;">Common questions about listing, smart combination matching, and material dispatch.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+    <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 1.5rem;">
+      <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">What materials can be listed on BuildBridge?</h3>
+      <p style="color: var(--color-muted); line-height: 1.6;">
+        All surplus, over-ordered, or salvaged civil building supplies: clay and fly-ash bricks, AAC blocks, Portland cement bags, TMT rebars, structural steel angles, vitrified and ceramic tiles, sand, stone aggregates, plywood, drainage pipes, and doors/windows.
+      </p>
+    </div>
+
+    <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 1.5rem;">
+      <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">How does the Smart Matching algorithm work?</h3>
+      <p style="color: var(--color-muted); line-height: 1.6;">
+        When you post a requirement like "1,000 bricks", the platform filters active candidates within your radius and tests multiple greedy orderings alongside an exact subset search. It ranks supplier combinations by minimal leftover, minimal travel distance, and fewest pickups.
+      </p>
+    </div>
+
+    <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 1.5rem;">
+      <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Who handles transportation and delivery?</h3>
+      <p style="color: var(--color-muted); line-height: 1.6;">
+        Exchange partners coordinate directly through phone or in-app notes. Typically, the purchasing contractor arranges a local mini-truck (e.g. Tata Ace, Bolero Maxi Truck) for site collection.
+      </p>
+    </div>
+
+    <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 1.5rem;">
+      <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">How is material quality verified?</h3>
+      <p style="color: var(--color-muted); line-height: 1.6;">
+        Every listing carries an engineering condition stamp (NEW, GOOD, FAIR, or SALVAGED). Buyers inspect materials on site before final acceptance and completion.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

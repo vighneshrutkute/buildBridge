@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% from 'components/listing_card.html' import render_listing_card %}
+
+{% block title %}{{ listing.title }} – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 3.5rem;">
+  <!-- Breadcrumb -->
+  <nav style="display:flex; gap:0.5rem; font-size:0.85rem; color:var(--color-muted); margin-bottom:1.5rem; align-items:center;">
+    <a href="/">Home</a>
+    <span>/</span>
+    <a href="/listings?category={{ listing.category_slug }}">{{ listing.category_name }}</a>
+    <span>/</span>
+    <span style="color:var(--color-ink); font-weight:600; max-width:320px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ listing.title }}</span>
+  </nav>
+
+  <div style="display:grid; grid-template-columns:1fr; gap:2.5rem; @media(min-width:1024px){grid-template-columns:1.2fr 1fr;}">
+    <!-- Media / Image Column -->
+    <div>
+      <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); overflow:hidden; margin-bottom:1rem; position:relative;">
+        <div style="height:380px; display:flex; align-items:center; justify-content:center; background:var(--surface-raised);">
+          {% if images %}
+            <img id="main-product-img" src="{{ images[0].path }}" alt="{{ listing.title }}" style="width:100%; height:100%; object-fit:cover;">
+          {% else %}
+            {{ category_svg(listing.category_slug or listing.category_icon or 'brick')|safe }}
+          {% endif %}
+        </div>
+
+        {% if g.user %}
+          <button type="button" class="card-favorite-btn {% if is_saved %}active{% endif %}" onclick="toggleSaveListing(event, {{ listing.id }})" style="top:15px; right:15px; width:42px; height:42px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="{% if is_saved %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+          </button>
+        {% endif %}
+      </div>
+
+      <!-- Thumbnail Strip if multiple images -->
+      {% if images|length > 1 %}
+        <div style="display:flex; gap:0.75rem; margin-bottom:2rem;">
+          {% for img in images %}
+            <button type="button" onclick="document.getElementById('main-product-img').src='{{ img.path }}'" style="width:72px; height:72px; border-radius:var(--radius-sm); border:1px solid var(--border-color); overflow:hidden; cursor:pointer; padding:0; background:none;">
+              <img src="{{ img.path }}" alt="Thumbnail" style="width:100%; height:100%; object-fit:cover;">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Site Location Mini Map -->
+      <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.25rem; margin-top:1.5rem;">
+        <h3 style="font-size:1.05rem; margin-bottom:0.75rem;">Yard & Dispatch Location</h3>
+        <p style="font-size:0.88rem; color:var(--color-muted); margin-bottom:0.75rem;">
+          <strong>{{ listing.site_name }}</strong> – {{ listing.site_address or listing.site_city }}, {{ listing.site_city }}, {{ listing.site_state }}
+        </p>
+        <div id="site-mini-map" style="height:220px; border-radius:var(--radius-sm); border:1px solid var(--border-color); z-index:1;"></div>
+      </div>
+    </div>
+
+    <!-- Details Column -->
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+        <span style="font-size:0.82rem; font-weight:700; color:var(--color-secondary); text-transform:uppercase; letter-spacing:0.06em;">{{ listing.category_name }}</span>
+        <span class="stamp-badge stamp-{{ listing.condition|lower }}">{{ listing.condition }}</span>
+      </div>
+
+      <h1 style="font-size:1.85rem; line-height:1.25; margin-bottom:1rem;">{{ listing.title }}</h1>
+
+      <div style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.25rem; margin-bottom:1.5rem;">
+        <div style="display:flex; align-items:baseline; gap:0.5rem; margin-bottom:0.5rem;">
+          <span style="font-family:var(--font-heading); font-size:2rem; font-weight:800; color:var(--color-primary);">₹{{ "{:,.2f}".format(listing.price_per_unit) }}</span>
+          <span style="color:var(--color-muted);">/ {{ listing.unit }}</span>
+        </div>
+        <div style="display:flex; gap:1.5rem; font-size:0.9rem; color:var(--color-ink); flex-wrap:wrap;">
+          <div>Available Stock: <strong>{{ listing.quantity }} {{ listing.unit }}</strong></div>
+          <div>Minimum Lot: <strong>{{ listing.min_order }} {{ listing.unit }}</strong></div>
+          <div>Partial Order: <strong>{% if listing.allow_partial %}Allowed{% else %}Full lot only{% endif %}</strong></div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1.75rem;">
+        <h3 style="font-size:1.05rem; margin-bottom:0.5rem;">Description & Specifications</h3>
+        <p style="color:var(--color-muted); line-height:1.6; white-space:pre-line;">{{ listing.description or 'No additional description provided.' }}</p>
+      </div>
+
+      <!-- Seller & Contact Section -->
+      <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; margin-bottom:2rem;">
+        <h3 style="font-size:1.05rem; margin-bottom:0.75rem;">Seller Information</h3>
+        <div style="font-weight:700; font-size:1.05rem;">{{ listing.seller_org or listing.seller_name }}</div>
+        <div style="font-size:0.85rem; color:var(--color-muted); margin-bottom:1rem;">Verified Construction Partner • {{ listing.site_city }}</div>
+
+        {% if current_user %}
+          {% if current_user['id'] != listing.seller_user_id %}
+            <div style="display:flex; flex-direction:column; gap:0.5rem; font-size:0.92rem; margin-bottom:1.25rem;">
+              <div><strong>Contact Person:</strong> {{ listing.seller_name }}</div>
+              <div><strong>Phone:</strong> <a href="tel:{{ listing.seller_phone }}">{{ listing.seller_phone or 'Not listed' }}</a></div>
+              <div><strong>Email:</strong> <a href="mailto:{{ listing.seller_email }}">{{ listing.seller_email }}</a></div>
+            </div>
+
+            <!-- Start Exchange / Inquiry Actions -->
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+              <button type="button" onclick="document.getElementById('exchange-request-modal').style.display='flex'" class="btn btn-primary" style="flex:1;">
+                Request Exchange
+              </button>
+              <button type="button" onclick="document.getElementById('inquiry-modal').style.display='flex'" class="btn btn-outline" style="flex:1;">
+                Send Question
+              </button>
+            </div>
+          {% else %}
+            <div style="background:var(--color-secondary-light); color:var(--color-secondary); padding:0.75rem 1rem; border-radius:var(--radius-sm); font-size:0.9rem; margin-bottom:1rem;">
+              This is your listing.
+            </div>
+            <div style="display:flex; gap:0.75rem;">
+              <a href="/listings/{{ listing.id }}/edit" class="btn btn-outline">Edit Listing</a>
+              <form action="/listings/{{ listing.id }}/toggle-status" method="POST" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline">{% if listing.status == 'Active' %}Pause{% else %}Activate{% endif %}</button>
+              </form>
+            </div>
+          {% endif %}
+        {% else %}
+          <!-- Guest Access Control: Hide contact behind login (Section 4) -->
+          <div style="background:var(--surface-raised); border:1.5px dashed var(--border-color); border-radius:var(--radius-sm); padding:1.25rem; text-align:center;">
+            <p style="font-size:0.92rem; color:var(--color-muted); margin-bottom:0.75rem;">
+              Seller phone number, direct email, and exchange request dispatch are reserved for verified contractors and registered users.
+            </p>
+            <a href="/auth/login?next=/listings/{{ listing.id }}" class="btn btn-primary">Log in to contact seller</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Category Listings -->
+  {% if related %}
+    <div style="margin-top:3.5rem; padding-top:2rem; border-top:1px solid var(--border-color);">
+      <h2 style="font-size:1.4rem; margin-bottom:1.25rem;">More in {{ listing.category_name }}</h2>
+      <div class="listing-grid">
+        {% for rel in related %}
+          {{ render_listing_card(rel) }}
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+<!-- Exchange Request Modal -->
+{% if current_user and current_user['id'] != listing.seller_user_id %}
+<div id="exchange-request-modal" style="display:none; position:fixed; inset:0; background:rgba(20,33,61,0.7); z-index:10000; align-items:center; justify-content:center; backdrop-filter:blur(3px);">
+  <div style="background:var(--surface-card); border-radius:var(--radius-card); padding:2rem; max-width:440px; width:calc(100% - 2rem); box-shadow:var(--shadow-modal);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h3 style="font-size:1.2rem;">Request Material Exchange</h3>
+      <button type="button" onclick="document.getElementById('exchange-request-modal').style.display='none'" style="background:none; border:none; font-size:1.3rem; cursor:pointer;">&times;</button>
+    </div>
+    <form action="/exchanges/create" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="material_id" value="{{ listing.id }}">
+
+      <div class="form-group">
+        <label class="form-label">Material</label>
+        <div style="font-weight:600;">{{ listing.title }}</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="req-qty">Quantity Needed ({{ listing.unit }})</label>
+        <input type="number" id="req-qty" name="allocated_quantity" class="form-control" min="{{ listing.min_order }}" max="{{ listing.quantity }}" value="{{ [listing.min_order, listing.quantity]|min }}" required oninput="calcSubtotal(this.value)">
+        <div class="form-hint">Available: {{ listing.quantity }} {{ listing.unit }} (Min order: {{ listing.min_order }})</div>
+      </div>
+
+      <div style="background:var(--surface-raised); padding:0.75rem 1rem; border-radius:var(--radius-sm); margin-bottom:1.25rem; display:flex; justify-content:space-between;">
+        <span>Estimated Total:</span>
+        <strong id="modal-subtotal" style="color:var(--color-primary);">₹{{ "{:,.2f}".format(listing.price_per_unit * listing.min_order) }}</strong>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="req-notes">Delivery / Site Notes (Optional)</label>
+        <textarea id="req-notes" name="notes" class="form-control" rows="2" placeholder="e.g. Can collect by truck on Thursday morning."></textarea>
+      </div>
+
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+        <button type="button" onclick="document.getElementById('exchange-request-modal').style.display='none'" class="btn btn-outline">Cancel</button>
+        <button type="submit" class="btn btn-primary">Dispatch Request</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Inquiry Modal -->
+<div id="inquiry-modal" style="display:none; position:fixed; inset:0; background:rgba(20,33,61,0.7); z-index:10000; align-items:center; justify-content:center; backdrop-filter:blur(3px);">
+  <div style="background:var(--surface-card); border-radius:var(--radius-card); padding:2rem; max-width:440px; width:calc(100% - 2rem); box-shadow:var(--shadow-modal);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+      <h3 style="font-size:1.2rem;">Ask Seller a Question</h3>
+      <button type="button" onclick="document.getElementById('inquiry-modal').style.display='none'" style="background:none; border:none; font-size:1.3rem; cursor:pointer;">&times;</button>
+    </div>
+    <form onsubmit="submitInquiry(event)">
+      <div class="form-group">
+        <label class="form-label" for="inq-msg">Message</label>
+        <textarea id="inq-msg" class="form-control" rows="4" placeholder="Ask about material specs, batch date, inspection, or transport..." required></textarea>
+      </div>
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+        <button type="button" onclick="document.getElementById('inquiry-modal').style.display='none'" class="btn btn-outline">Cancel</button>
+        <button type="submit" class="btn btn-primary">Send Question</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<script>
+  // Mini Leaflet Map
+  window.addEventListener('load', function() {
+    const lat = {{ listing.latitude }};
+    const lon = {{ listing.longitude }};
+    const map = L.map('site-mini-map', { scrollWheelZoom: false }).setView([lat, lon], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    L.marker([lat, lon]).addTo(map)
+      .bindPopup("<strong>{{ listing.site_name }}</strong><br>{{ listing.site_city }}")
+      .openPopup();
+  });
+
+  const unitPrice = {{ listing.price_per_unit }};
+  function calcSubtotal(qty) {
+    const q = parseFloat(qty) || 0;
+    const sub = (q * unitPrice).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('modal-subtotal').textContent = '₹' + sub;
+  }
+
+  async function submitInquiry(e) {
+    e.preventDefault();
+    const msg = document.getElementById('inq-msg').value;
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+
+    try {
+      const res = await fetch('/api/inquiries', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken
+        },
+        body: JSON.stringify({ material_id: {{ listing.id }}, message: msg })
+      });
+      if (res.ok) {
+        document.getElementById('inquiry-modal').style.display = 'none';
+        showToast('Your inquiry has been sent to the seller!', 'success');
+        document.getElementById('inq-msg').value = '';
+      } else {
+        const err = await res.json();
+        showToast(err.error || 'Failed to send inquiry', 'danger');
+      }
+    } catch(err) {
+      showToast('Error communicating with server.', 'danger');
+    }
+  }
+</script>
+{% endblock %}

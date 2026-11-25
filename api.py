@@ -1,0 +1,208 @@
+"""api.py – JSON REST API for BuildBridge.
+
+Serves dynamic client data, real-time polling updates via ChangeLog,
+inquiries, and algorithmic matching.
+"""
+from flask import Blueprint, jsonify, request, session, g
+from db import get_db
+from security import login_required, csrf_protect
+from dsa.matching import find_best_plans
+from dsa.geo import haversine
+
+api_bp = Blueprint('api', __name__, url_prefix='/api')
+
+def row_to_dict(row):
+    """Convert sqlite3.Row to dictionary."""
+    return {k: row[k] for k in row.keys()}
+
+@api_bp.route('/materials', methods=['GET'])
+def get_materials():
+    """Return JSON list of active materials with site and category metadata."""
+    conn = get_db()
+    cat_slug = request.args.get('category')
+    city = request.args.get('city')
+    lat = request.args.get('lat', type=float)
+    lon = request.args.get('lon', type=float)
+    radius = request.args.get('radius', type=float)
+
+    sql = """
+        SELECT m.id, m.site_id, m.category_id, m.title, m.material_name, m.description,
+               m.quantity, m.unit, m.price_per_unit, m.condition, m.allow_partial, m.min_order,
+               s.name as site_name, s.city as site_city, s.latitude, s.longitude,
+               c.name as category_name, c.slug as category_slug, c.icon as category_icon,
+               (SELECT path FROM ListingImages WHERE material_id = m.id AND is_primary = 1 LIMIT 1) as primary_image
+        FROM Materials m
+        JOIN Sites s ON m.site_id = s.id
+        JOIN Categories c ON m.category_id = c.id
+        WHERE m.status = 'Active'
+    """
+    params = []
+    if cat_slug:
+        sql += " AND c.slug = ?"
+        params.append(cat_slug)
+    if city:
+        sql += " AND s.city LIKE ?"
+        params.append(f"%{city}%")
+
+    sql += " ORDER BY m.id DESC"
+    cur = conn.execute(sql, params)
+    materials = [row_to_dict(r) for r in cur.fetchall()]
+
+    if lat is not None and lon is not None:
+        for m in materials:
+            m['distance'] = round(haversine(lat, lon, m['latitude'], m['longitude']), 2)
+        if radius is not None:
+            materials = [m for m in materials if m['distance'] <= radius]
+
+    return jsonify(materials)
+
+@api_bp.route('/sites', methods=['GET'])
+def get_sites():
+    """Return JSON list of construction yards and sites for map visualizer."""
+    conn = get_db()
+    cur = conn.execute("""
+        SELECT s.id, s.name, s.address, s.city, s.state, s.latitude, s.longitude,
+               (SELECT COUNT(*) FROM Materials WHERE site_id = s.id AND status = 'Active') as active_listings_count
+        FROM Sites s
+    """)
+    sites = [row_to_dict(r) for r in cur.fetchall()]
+    return jsonify(sites)
+
+@api_bp.route('/changes', methods=['GET'])
+def get_changes():
+    """Real-time polling endpoint returning ChangeLog rows since last known Change_ID."""
+    since_id = request.args.get('since', 0, type=int)
+    conn = get_db()
+    cur = conn.execute("""
+        SELECT Change_ID, Table_Name, Record_ID, Action, Changed_At
+        FROM ChangeLog
+        WHERE Change_ID > ?
+        ORDER BY Change_ID ASC
+        LIMIT 50
+    """, (since_id,))
+    changes = [row_to_dict(r) for r in cur.fetchall()]
+    return jsonify({
+        "changes": changes,
+        "latest_id": changes[-1]["Change_ID"] if changes else since_id,
+    })
+
+@api_bp.route('/match', methods=['POST'])
+def post_match():
+    """Execute matching algorithm.
+
+    Public/User access returns ONLY `plans` and `single_fit` (Section 8 rule).
+    Judge session returns full `steps` and `brute_force` trace.
+    """
+    data = request.get_json(silent=True) or {}
+    material = data.get('material') or data.get('material_name')
+    quantity = data.get('quantity')
+    condition = data.get('condition', 'GOOD')
+    lat = data.get('lat')
+    lon = data.get('lon')
+    site_id = data.get('requester_site_id')
+
+    if not (material and quantity):
+        return jsonify({'error': 'material and quantity are required'}), 400
+
+    conn = get_db()
+
+    # If requester_site_id provided, lookup its coordinates
+    if site_id and (lat is None or lon is None):
+        cur_site = conn.execute("SELECT latitude, longitude FROM Sites WHERE id = ?", (site_id,))
+        row = cur_site.fetchone()
+        if row:
+            lat, lon = row['latitude'], row['longitude']
+
+    if lat is None or lon is None:
+        # Default to Belagavi center coordinates if unspecified
+        lat, lon = 15.8497, 74.4977
+
+    # Gather matching candidate listings
+    cur_mat = conn.execute("""
+        SELECT m.id, m.site_id, s.name as site_name, s.city as site_city,
+               s.latitude, s.longitude, m.material_name, m.quantity,
+               m.price_per_unit, m.condition, m.allow_partial, m.min_order
+        FROM Materials m
+        JOIN Sites s ON m.site_id = s.id
+        WHERE m.material_name LIKE ? AND m.status = 'Active' AND m.quantity > 0
+    """, (f"%{material}%",))
+    candidates = [row_to_dict(r) for r in cur_mat.fetchall()]
+
+    req_spec = {
+        "material_name": material,
+        "condition": condition,
+        "quantity": int(quantity),
+        "requester_lat": float(lat),
+        "requester_lon": float(lon),
+    }
+
+    result = find_best_plans(req_spec, candidates)
+
+    response = {
+        "plans": result["plans"],
+        "single_fit": result["single_fit"],
+    }
+
+    # Expose algorithm steps and brute-force comparison ONLY to authenticated Judge sessions
+    if session.get('judge'):
+        response["steps"] = result["steps"]
+        response["brute_force"] = result["brute_force"]
+
+    return jsonify(response)
+
+@api_bp.route('/inquiries', methods=['POST'])
+@login_required
+@csrf_protect
+def send_inquiry():
+    """Send direct message on a listing."""
+    data = request.get_json(silent=True) or request.form
+    material_id = data.get('material_id', type=int)
+    message = data.get('message', '').strip()
+
+    if not (material_id and message):
+        return jsonify({'error': 'material_id and message are required'}), 400
+
+    conn = get_db()
+    cur = conn.execute("""
+        SELECT m.title, s.user_id as seller_user_id
+        FROM Materials m
+        JOIN Sites s ON m.site_id = s.id
+        WHERE m.id = ?
+    """, (material_id,))
+    row = cur.fetchone()
+
+    if not row:
+        return jsonify({'error': 'Listing not found'}), 404
+
+    receiver_id = row['seller_user_id']
+    if receiver_id == g.user['id']:
+        return jsonify({'error': 'Cannot inquire on your own listing'}), 400
+
+    conn.execute("""
+        INSERT INTO Inquiries (material_id, sender_user_id, receiver_user_id, message)
+        VALUES (?, ?, ?, ?)
+    """, (material_id, g.user['id'], receiver_id, message))
+
+    # Notify recipient
+    conn.execute("""
+        INSERT INTO Notifications (user_id, title, message, link)
+        VALUES (?, ?, ?, ?)
+    """, (
+        receiver_id,
+        "New Listing Inquiry",
+        f"{g.user['name']} inquired about '{row['title']}': \"{message[:60]}...\"",
+        f"/listings/{material_id}"
+    ))
+    conn.commit()
+
+    return jsonify({'status': 'Message sent successfully'}), 201
+
+@api_bp.route('/notifications/read-all', methods=['POST'])
+@login_required
+@csrf_protect
+def mark_all_notifications_read():
+    """Mark all notifications read for current user."""
+    conn = get_db()
+    conn.execute("UPDATE Notifications SET is_read = 1 WHERE user_id = ?", (g.user['id'],))
+    conn.commit()
+    return jsonify({'status': 'All notifications marked as read'})

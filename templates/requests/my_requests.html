@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}My Requirements – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1 style="font-size:1.85rem;">My Material Requirements</h1>
+      <p style="color:var(--color-muted);">Track your project requests and view updated supplier combinations.</p>
+    </div>
+    <a href="/requests/new" class="btn btn-primary">+ Post Requirement</a>
+  </div>
+
+  {% if requests %}
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      {% for req in requests %}
+        <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <div style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.25rem;">
+              <span class="stamp-badge stamp-{{ (req.preferred_condition or 'good')|lower }}">{{ req.preferred_condition or 'GOOD' }}</span>
+              <span style="font-size:0.8rem; font-weight:700; color:{% if req.status == 'Open' %}var(--color-success){% else %}var(--color-muted){% endif %};">
+                ● {{ req.status }}
+              </span>
+            </div>
+            <a href="/requests/{{ req.id }}" style="font-size:1.15rem; font-weight:700; color:var(--color-ink);">
+              Need {{ "{:,}".format(req.required_quantity) }} {{ req.unit }} of {{ req.material_name }}
+            </a>
+            <div style="font-size:0.85rem; color:var(--color-muted); margin-top:0.2rem;">
+              Site: {{ req.site_name }} ({{ req.site_city }}) • Radius: {{ req.max_distance_km }} km
+              {% if req.exchange_count > 0 %}• {{ req.exchange_count }} exchange request{{ 's' if req.exchange_count > 1 else '' }} initiated{% endif %}
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <a href="/requests/{{ req.id }}" class="btn btn-sm btn-primary">Smart Suggestions</a>
+            {% if req.status == 'Open' %}
+              <form action="/requests/{{ req.id }}/cancel" method="POST" style="margin:0;" onsubmit="return confirm('Cancel this requirement?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline" style="color:var(--color-danger);">Cancel</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h3>No requirements posted yet</h3>
+      <p>Need materials for your construction projects? Post your required quantity to get instant smart supplier combinations.</p>
+      <a href="/requests/new" class="btn btn-primary">Post Requirement</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

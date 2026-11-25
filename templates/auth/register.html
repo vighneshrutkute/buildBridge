@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Yard Account – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 520px; padding-top: 2.5rem; padding-bottom: 5rem;">
+  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2.25rem; box-shadow: var(--shadow-card);">
+    <div style="text-align: center; margin-bottom: 1.75rem;">
+      <h1 style="font-size: 1.85rem; margin-bottom: 0.35rem;">Register Construction Yard</h1>
+      <p style="color: var(--color-muted); font-size: 0.92rem;">Join Western India's surplus material exchange network.</p>
+    </div>
+
+    <form action="/auth/register" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label class="form-label" for="reg-name">Contact Person Full Name *</label>
+        <input type="text" id="reg-name" name="name" class="form-control" placeholder="e.g. Sritej Kadam" required>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address *</label>
+          <input type="email" id="reg-email" name="email" class="form-control" placeholder="engineer@site.in" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-phone">Phone Number *</label>
+          <input type="tel" id="reg-phone" name="phone" class="form-control" placeholder="+91 98450 12345" required>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="reg-org">Organisation / Enterprise *</label>
+          <input type="text" id="reg-org" name="organisation" class="form-control" placeholder="e.g. Kadam Infra Pvt Ltd" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-city">City / Hub *</label>
+          <input type="text" id="reg-city" name="city" class="form-control" placeholder="Belagavi" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="reg-gst">GSTIN (Optional)</label>
+        <input type="text" id="reg-gst" name="gst_number" class="form-control" placeholder="29ABCDE1234F1Z1">
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="form-group">
+          <label class="form-label" for="reg-pw">Password (min 8 chars) *</label>
+          <input type="password" id="reg-pw" name="password" class="form-control" placeholder="••••••••" minlength="8" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-confirm">Confirm Password *</label>
+          <input type="password" id="reg-confirm" name="confirm" class="form-control" placeholder="••••••••" minlength="8" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:1.5rem;">Create Yard Account</button>
+    </form>
+
+    <div style="text-align:center; margin-top:1.5rem; font-size:0.9rem; color:var(--color-muted);">
+      Already registered? <a href="/auth/login" style="font-weight:600;">Sign in here</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

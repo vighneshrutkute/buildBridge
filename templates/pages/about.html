@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}About BuildBridge – Team & Mission{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 860px; padding-top: 3rem; padding-bottom: 5rem;">
+  <div style="text-align: center; margin-bottom: 3.5rem;">
+    <div style="display: inline-block; padding: 4px 12px; border-radius: var(--radius-full); background: var(--color-primary-light); color: var(--color-primary); font-weight: 700; font-size: 0.82rem; margin-bottom: 0.75rem;">
+      5th Semester CSE Mini Project
+    </div>
+    <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">About BuildBridge</h1>
+    <p style="color: var(--color-muted); font-size: 1.15rem; line-height: 1.6;">
+      An engineering-first material exchange platform combining Data Structures & Algorithms, Database Management Systems, Computer Networks, and Software Engineering.
+    </p>
+  </div>
+
+  <!-- Mission Statement -->
+  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2.25rem; margin-bottom: 3rem;">
+    <h2 style="font-size: 1.45rem; margin-bottom: 0.75rem;">Our Mission</h2>
+    <p style="color: var(--color-muted); line-height: 1.7; margin-bottom: 1rem;">
+      India is experiencing unprecedented urbanization, consuming billions of tonnes of raw minerals annually. Yet an estimated 7% to 15% of delivered materials on active job sites are abandoned as unusable remnants or scraps due to logistical fragmentation.
+    </p>
+    <p style="color: var(--color-muted); line-height: 1.7;">
+      <strong>BuildBridge</strong> transforms surplus from a costly site disposal headache into a liquid asset. By applying algorithmic optimization (multi-key stable sorting, min-heap combination ranking, and geodesic proximity tracking), we turn scattered surplus stockpiles into connected virtual warehouses.
+    </p>
+  </div>
+
+  <!-- Team Members (Section 1 requirement) -->
+  <div style="margin-bottom: 3.5rem;">
+    <h2 style="font-size: 1.45rem; margin-bottom: 1.5rem; text-align: center;">Project Engineering Team</h2>
+    <div style="display: grid; grid-template-columns: 1fr; gap: 1.25rem; @media(min-width:640px){grid-template-columns: repeat(2, 1fr);}">
+      {% for member in team %}
+        <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+          <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary); font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            {{ member.name[0] }}
+          </div>
+          <div>
+            <div style="font-weight: 700; font-size: 1.05rem; color: var(--color-ink);">{{ member.name }}</div>
+            <div style="font-size: 0.85rem; color: var(--color-secondary); font-weight: 600;">{{ member.role }}</div>
+            <div style="font-size: 0.8rem; color: var(--color-muted);">{{ member.college }} • Computer Science & Eng.</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Tech Stack Overview -->
+  <div style="background: var(--surface-raised); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; margin-bottom: 3rem;">
+    <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">Core Engineering Curriculum Stack</h2>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.92rem;">
+      <div><strong>DSA Core:</strong> Custom Merge Sort, Min-Heap, Binary Search, Haversine Geodesics</div>
+      <div><strong>DBMS:</strong> SQLite 3, WAL Journal Mode, Foreign Keys, Audit ChangeLog Triggers</div>
+      <div><strong>Web Architecture:</strong> Python 3.11, Flask Application Factory, Jinja2 Macros</div>
+      <div><strong>Client & PWA:</strong> Vanilla ES Modules, Service Worker Cache Shell, Web Manifest</div>
+    </div>
+  </div>
+
+  <!-- Discreet Judge Mode Entry Section (Section 8 Rule) -->
+  <div style="text-align: center; padding-top: 1.5rem; border-top: 1px dashed var(--border-color);">
+    <span style="font-size: 0.82rem; color: var(--color-subtle);">
+      BuildBridge Project Verification Console •
+      <!-- The very discreet button styled like decoration with no label text per Section 8 -->
+      <button type="button" onclick="openJudgeModal()" style="background: transparent; border: none; color: var(--color-subtle); cursor: default; font-size: 0.85rem; padding: 0 4px; display: inline;" aria-label="System status">●</button>
+      Belagavi, Karnataka
+    </span>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact & Yard Support – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; padding-top: 3rem; padding-bottom: 5rem;">
+  <div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Contact Support</h1>
+    <p style="color: var(--color-muted);">Have questions regarding yard integration, enterprise material quotas, or platform feedback?</p>
+  </div>
+
+  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+    <form action="/contact" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label class="form-label" for="c-name">Full Name</label>
+        <input type="text" id="c-name" name="name" class="form-control" value="{{ current_user['name'] if current_user else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="c-email">Email Address</label>
+        <input type="email" id="c-email" name="email" class="form-control" value="{{ current_user['email'] if current_user else '' }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="c-subject">Subject</label>
+        <input type="text" id="c-subject" name="subject" class="form-control" placeholder="e.g. Bulk material listing assistance" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="c-msg">Message</label>
+        <textarea id="c-msg" name="message" class="form-control" rows="4" placeholder="How can our civil engineering and logistics team assist you?" required></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

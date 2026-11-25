@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}System Error – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 520px; padding-top: 4rem; padding-bottom: 5rem; text-align: center;">
+  <div style="font-family: var(--font-heading); font-size: 5rem; font-weight: 800; color: var(--color-danger); line-height: 1; margin-bottom: 1rem;">500</div>
+  <h1 style="font-size: 1.85rem; margin-bottom: 0.75rem;">Platform Processing Issue</h1>
+  <p style="color: var(--color-muted); line-height: 1.6; margin-bottom: 2rem;">
+    An internal server exception occurred while processing this transaction. Our engineering team has been notified.
+  </p>
+  <a href="/" class="btn btn-primary">Return to Safety</a>
+</div>
+{% endblock %}
