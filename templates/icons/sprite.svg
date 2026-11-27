@@ -7,7 +7,7 @@
   <symbol id="icon-match" viewBox="0 0 24 24">
     <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 15L6 12l1.41-1.41L11 14.17l5.59-5.58L18 10l-7 7z" fill="currentColor"/>
   </symbol>
-  <!-- DSA Lab icon -->
+  <!-- Evaluation Lab icon -->
   <symbol id="icon-lab" viewBox="0 0 24 24">
     <path d="M12 2L2 7v9c0 5 5 9 10 9s10-4 10-9V7l-10-5zM4 9.5l8-4 8 4v2.5l-8-4-8 4V9.5z" fill="currentColor"/>
   </symbol>

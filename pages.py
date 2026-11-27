@@ -122,14 +122,8 @@ def impact():
 
 @bp.route('/about')
 def about():
-    """About BuildBridge, team members, mission, and discreet Judge portal access."""
-    team = [
-        {"name": "Sritej Kadam", "role": "Full-Stack & Geodesics Lead", "college": "5th Sem CSE"},
-        {"name": "Tejas Ajit Huddar", "role": "Systems Architecture & DBMS", "college": "5th Sem CSE"},
-        {"name": "Vighnesh Ashok Rutkute", "role": "DSA Matching Engine & Logic", "college": "5th Sem CSE"},
-        {"name": "Vrushabh Patil", "role": "Mobile PWA & UI Engineering", "college": "5th Sem CSE"},
-    ]
-    return render_template('pages/about.html', team=team)
+    """About BuildBridge: mission, purpose, and subtle judge modal trigger."""
+    return render_template('pages/about.html')
 
 @bp.route('/contact', methods=['GET', 'POST'])
 def contact():

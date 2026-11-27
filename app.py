@@ -10,10 +10,16 @@ from db import init_app, init_db
 from security import generate_csrf_token
 from icons import get_category_svg
 
-def create_app(config_class=Config):
+def create_app(config_class=Config, test_config=None):
     """Create and configure Flask application instance."""
     app = Flask(__name__)
-    app.config.from_object(config_class)
+    if isinstance(config_class, dict):
+        app.config.from_object(Config)
+        app.config.from_mapping(config_class)
+    else:
+        app.config.from_object(config_class)
+        if test_config:
+            app.config.from_mapping(test_config)
 
     # Configure basic logging
     logging.basicConfig(

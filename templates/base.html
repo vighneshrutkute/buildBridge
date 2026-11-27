@@ -199,9 +199,7 @@
 
       <div class="footer-bottom">
         <div>
-          <!-- Discreet Judge Mode Entry Point in footer line (Section 8 rule) -->
-          <button type="button" class="judge-secret-btn" onclick="openJudgeModal()" aria-label="System status">©</button>
-          2026 BuildBridge Platform. Built for India's sustainable infrastructure.
+          © 2026 BuildBridge. Surplus construction materials, exchanged across India.
         </div>
         <div style="display:flex; gap:1.25rem;">
           <a href="/terms">Terms</a>
@@ -236,41 +234,6 @@
       <span>Account</span>
     </a>
   </nav>
-
-  <!-- Hidden Judge Mode Modal -->
-  <div id="judge-pin-modal" style="display:none; position:fixed; inset:0; background:rgba(20,33,61,0.7); z-index:10000; align-items:center; justify-content:center; backdrop-filter:blur(3px);">
-    <div style="background:var(--surface-card); border-radius:var(--radius-card); padding:2rem; max-width:380px; width:calc(100% - 2rem); box-shadow:var(--shadow-modal); border:1px solid var(--border-color);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
-        <h3 style="font-size:1.15rem;">Project Evaluation Portal</h3>
-        <button type="button" onclick="closeJudgeModal()" style="background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--color-muted);">&times;</button>
-      </div>
-      <form action="/judge/auth" method="POST">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="form-group">
-          <label class="form-label" for="judge_pin">Security PIN</label>
-          <input type="password" id="judge_pin" name="judge_pin" class="form-control" placeholder="Enter evaluation access code" required autofocus autocomplete="off">
-        </div>
-        <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
-          <button type="button" onclick="closeJudgeModal()" class="btn btn-outline">Cancel</button>
-          <button type="submit" class="btn btn-primary">Enter Portal</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    function openJudgeModal() {
-      const modal = document.getElementById('judge-pin-modal');
-      if (modal) {
-        modal.style.display = 'flex';
-        setTimeout(() => document.getElementById('judge_pin')?.focus(), 50);
-      }
-    }
-    function closeJudgeModal() {
-      const modal = document.getElementById('judge-pin-modal');
-      if (modal) modal.style.display = 'none';
-    }
-  </script>
 
   <!-- Client-side Scripts -->
   <script src="/static/js/app.js"></script>
