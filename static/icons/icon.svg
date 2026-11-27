@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Deep Navy Background -->
+  <rect width="512" height="512" fill="#14213D" rx="0"/>
+
+  <!-- Minimalist Arch Bridge: 5 Brick-shaped Segments (Voussoirs) in Off-white #F6F1E9, Centre Keystone in Brick Orange #E4572E -->
+  <g transform="translate(0, 20)">
+    <!-- 1. Left Abutment Base Brick -->
+    <path d="M 86 360 L 140 360 L 152 284 L 98 284 Z" fill="#F6F1E9" />
+
+    <!-- 2. Left Arch Haunch Brick -->
+    <path d="M 160 274 L 210 292 L 230 220 L 180 202 Z" fill="#F6F1E9" />
+
+    <!-- 3. Centre Keystone (Brick Orange #E4572E with slight outward prominence) -->
+    <path d="M 234 190 L 278 190 L 288 120 L 224 120 Z" fill="#E4572E" />
+
+    <!-- 4. Right Arch Haunch Brick -->
+    <path d="M 302 292 L 352 274 L 332 202 L 282 220 Z" fill="#F6F1E9" />
+
+    <!-- 5. Right Abutment Base Brick -->
+    <path d="M 372 360 L 426 360 L 414 284 L 360 284 Z" fill="#F6F1E9" />
+
+    <!-- Ground baseline line / deck tie -->
+    <rect x="70" y="364" width="372" height="12" rx="4" fill="#F6F1E9" opacity="0.9" />
+  </g>
+</svg>

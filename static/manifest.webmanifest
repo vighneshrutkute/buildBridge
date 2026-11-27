@@ -1,12 +1,11 @@
 {
-  "name": "BuildBridge – Construction Surplus Exchange",
+  "name": "BuildBridge – Surplus Material Exchange",
   "short_name": "BuildBridge",
-  "description": "Smart matching and surplus building material reuse platform",
+  "description": "Exchange and reuse surplus construction materials across India with smart matching.",
   "start_url": "/?source=pwa",
-  "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F6F1E9",
+  "background_color": "#14213D",
   "theme_color": "#E4572E",
   "icons": [
     {
@@ -30,17 +29,24 @@
   ],
   "shortcuts": [
     {
-      "name": "Post a listing",
-      "short_name": "Post",
-      "description": "List excess surplus materials from your job site",
-      "url": "/listings/new?source=pwa",
+      "name": "Browse Materials",
+      "short_name": "Browse",
+      "description": "Find surplus construction materials",
+      "url": "/listings",
       "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Browse materials",
-      "short_name": "Browse",
-      "description": "Find nearby surplus materials",
-      "url": "/listings?source=pwa",
+      "name": "Post Surplus Listing",
+      "short_name": "Post",
+      "description": "List unused materials from your site",
+      "url": "/listings/new",
+      "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Site Map",
+      "short_name": "Map",
+      "description": "Locate surplus on interactive map",
+      "url": "/map",
       "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

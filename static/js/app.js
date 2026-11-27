@@ -72,20 +72,16 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// PWA Standalone Splash Screen handling (fade out after ~1s on launch)
-window.addEventListener('DOMContentLoaded', () => {
-  const splash = document.getElementById('bb-pwa-splash');
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-
-  if (splash && isStandalone && !sessionStorage.getItem('bb_splash_seen')) {
-    sessionStorage.setItem('bb_splash_seen', 'true');
+// Cold-Start Launch Splash Screen clean-up
+window.addEventListener('load', () => {
+  const splash = document.getElementById('bb-launch-splash');
+  if (splash) {
+    // Ensure splash DOM node is removed smoothly after animation completes (1.55s)
     setTimeout(() => {
-      splash.style.opacity = '0';
-      setTimeout(() => splash.remove(), 400);
-    }, 900);
-  } else if (splash) {
-    splash.remove();
+      splash.remove();
+    }, 1550);
   }
+});
 
   // Toast Auto-Dismiss
   const toasts = document.querySelectorAll('.toast');

@@ -125,7 +125,13 @@
             </div>
           {% endif %}
 
-          <div style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1.25rem; margin-top:0.75rem;">
+          <div style="margin-bottom:0.75rem;">
+            <a href="/auth/login?next={{ request.path }}" class="btn btn-outline" style="width:100%; justify-content:center;">
+              Log in to contact seller directly
+            </a>
+          </div>
+
+          <div style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1.25rem;">
             <h4 style="font-size:1rem; margin-bottom:0.5rem;">Contact Seller Without an Account</h4>
             <p style="font-size:0.85rem; color:var(--color-muted); margin-bottom:1rem;">
               No account needed to enquire. Submit your details below and the seller will receive your inquiry directly.

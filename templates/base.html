@@ -9,7 +9,11 @@
 
   <!-- PWA Manifest & Apple Meta -->
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-iphone12.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-iphone14pro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="BuildBridge">
@@ -46,17 +50,39 @@
 </head>
 <body>
 
-  <!-- PWA Standalone Splash Screen -->
-  <div id="bb-pwa-splash" style="position:fixed; inset:0; background-color:var(--bg-paper); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity 0.4s ease;">
-    <svg width="84" height="84" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="15" y="45" width="70" height="35" rx="6" fill="#E4572E"/>
-      <path d="M15 65 Q50 35 85 65" stroke="#FFFFFF" stroke-width="5" fill="none"/>
-      <rect x="25" y="25" width="22" height="15" rx="3" fill="#3A6EA5"/>
-      <rect x="53" y="25" width="22" height="15" rx="3" fill="#3A6EA5"/>
-    </svg>
-    <div style="font-family:var(--font-heading); font-size:1.6rem; font-weight:800; color:var(--color-ink); margin-top:1rem;">BuildBridge</div>
-    <div style="font-size:0.85rem; color:var(--color-muted); margin-top:0.25rem;">Surplus Material Exchange</div>
+  <!-- Cold-Start Launch Animation Splash Screen (Once per session) -->
+  <div id="bb-launch-splash" class="bb-launch-splash" aria-hidden="true">
+    <div class="bb-splash-inner">
+      <svg class="bb-splash-svg" viewBox="0 0 512 512" width="160" height="160" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g class="bb-splash-arch" transform="translate(0, 20)">
+          <!-- Ground baseline -->
+          <rect class="bb-stone bb-stone-base" x="70" y="364" width="372" height="12" rx="4" fill="#F6F1E9" />
+          <!-- 1. Left Abutment -->
+          <path class="bb-stone bb-stone-1" d="M 86 360 L 140 360 L 152 284 L 98 284 Z" fill="#F6F1E9" />
+          <!-- 2. Left Arch Haunch -->
+          <path class="bb-stone bb-stone-2" d="M 160 274 L 210 292 L 230 220 L 180 202 Z" fill="#F6F1E9" />
+          <!-- 4. Right Arch Haunch -->
+          <path class="bb-stone bb-stone-4" d="M 302 292 L 352 274 L 332 202 L 282 220 Z" fill="#F6F1E9" />
+          <!-- 5. Right Abutment -->
+          <path class="bb-stone bb-stone-5" d="M 372 360 L 426 360 L 414 284 L 360 284 Z" fill="#F6F1E9" />
+          <!-- 3. Centre Keystone (Drops in from above with bounce) -->
+          <path class="bb-keystone" d="M 234 190 L 278 190 L 288 120 L 224 120 Z" fill="#E4572E" />
+        </g>
+      </svg>
+      <div class="bb-splash-text">
+        <div class="bb-splash-wordmark">BuildBridge</div>
+        <div class="bb-splash-tagline">Connecting Surplus to Sites</div>
+      </div>
+    </div>
   </div>
+  <script>
+    if (sessionStorage.getItem('bb_splash_seen')) {
+      var _sp = document.getElementById('bb-launch-splash');
+      if (_sp) _sp.remove();
+    } else {
+      sessionStorage.setItem('bb_splash_seen', '1');
+    }
+  </script>
 
   <!-- PWA Install Banner -->
   <div id="pwa-install-banner" style="display:none; background-color:var(--color-ink); color:#FFFFFF; padding:0.6rem 1.25rem; align-items:center; justify-content:space-between; font-size:0.88rem; z-index:95;">

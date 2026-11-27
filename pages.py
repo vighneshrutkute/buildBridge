@@ -193,3 +193,10 @@ def service_worker():
     from config import Config
     return send_from_directory(Config.BASE_DIR / 'static', 'sw.js', mimetype='application/javascript')
 
+@bp.route('/favicon.ico')
+def favicon():
+    """Serve favicon.ico directly from static."""
+    from flask import send_from_directory
+    from config import Config
+    return send_from_directory(Config.BASE_DIR / 'static', 'favicon.ico', mimetype='image/x-icon')
+

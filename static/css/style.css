@@ -1394,3 +1394,179 @@ textarea {
   min-height: 44px;
   min-width: 44px;
 }
+
+/* ==========================================================================
+   Cold-Start Launch Splash Screen & Arch Animation
+   ========================================================================== */
+.bb-launch-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background-color: #14213D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  overflow: hidden;
+  animation: bbSplashContainer 0.4s ease 1.1s forwards, bbSplashDismiss 0.1s linear 1.8s forwards;
+}
+
+.bb-splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.bb-splash-svg {
+  display: block;
+  overflow: visible;
+}
+
+.bb-stone-base {
+  opacity: 0;
+  animation: bbFadeIn 0.35s ease 0.05s forwards;
+}
+
+.bb-stone-1 {
+  opacity: 0;
+  animation: bbSlideFromLeft 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0s forwards;
+}
+
+.bb-stone-2 {
+  opacity: 0;
+  animation: bbSlideFromLeft 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards;
+}
+
+.bb-stone-4 {
+  opacity: 0;
+  animation: bbSlideFromRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards;
+}
+
+.bb-stone-5 {
+  opacity: 0;
+  animation: bbSlideFromRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0s forwards;
+}
+
+.bb-keystone {
+  opacity: 0;
+  transform-origin: center center;
+  animation: bbDropKeystone 0.3s cubic-bezier(0.34, 1.45, 0.64, 1) 0.5s forwards;
+}
+
+.bb-splash-text {
+  opacity: 0;
+  margin-top: 1.25rem;
+  animation: bbFadeUpText 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards;
+}
+
+.bb-splash-wordmark {
+  color: #FFFFFF;
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.bb-splash-tagline {
+  color: #E4572E;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  margin-top: 0.35rem;
+}
+
+@keyframes bbFadeIn {
+  from { opacity: 0; }
+  to { opacity: 0.95; }
+}
+
+@keyframes bbSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translate(-45px, 20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes bbSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translate(45px, 20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes bbDropKeystone {
+  0% {
+    opacity: 0;
+    transform: translateY(-90px);
+  }
+  15% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateY(6px);
+  }
+  88% {
+    transform: translateY(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bbFadeUpText {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bbSplashContainer {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+@keyframes bbSplashDismiss {
+  100% {
+    display: none;
+    visibility: hidden;
+  }
+}
+
+/* Reduced Motion Preference Override */
+@media (prefers-reduced-motion: reduce) {
+  .bb-stone,
+  .bb-keystone,
+  .bb-splash-text {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .bb-launch-splash {
+    animation: bbSplashContainer 0.3s ease 0.4s forwards, bbSplashDismiss 0.1s linear 0.75s forwards !important;
+  }
+}
