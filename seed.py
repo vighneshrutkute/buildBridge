@@ -227,6 +227,76 @@ def seed_database(conn):
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, materials_data)
 
+    # 4b. ListingImages (Assign real photographs to every seeded listing)
+    cur.execute("SELECT id, category_id, material_name FROM Materials")
+    mat_rows = cur.fetchall()
+
+    # Map category_id to image filenames
+    cat_id_to_slug = {v: k for k, v in cat_map.items()}
+    category_photos = {
+        "bricks-blocks": [
+            "/static/img/materials/bricks-blocks/red_bricks_stack.webp",
+            "/static/img/materials/bricks-blocks/concrete_blocks.webp",
+            "/static/img/materials/bricks-blocks/aac_blocks.webp",
+        ],
+        "cement-concrete": [
+            "/static/img/materials/cement-concrete/cement_bags.webp",
+            "/static/img/materials/cement-concrete/ready_mix_concrete.webp",
+            "/static/img/materials/cement-concrete/concrete_pavers.webp",
+        ],
+        "steel-metals": [
+            "/static/img/materials/steel-metals/tmt_rebar_bundle.webp",
+            "/static/img/materials/steel-metals/structural_steel_angles.webp",
+            "/static/img/materials/steel-metals/steel_binding_wire.webp",
+        ],
+        "tiles-flooring": [
+            "/static/img/materials/tiles-flooring/vitrified_floor_tiles.webp",
+            "/static/img/materials/tiles-flooring/granite_slabs.webp",
+            "/static/img/materials/tiles-flooring/kota_stone.webp",
+        ],
+        "sand-aggregates": [
+            "/static/img/materials/sand-aggregates/river_sand_pile.webp",
+            "/static/img/materials/sand-aggregates/crushed_stone_aggregate.webp",
+            "/static/img/materials/sand-aggregates/foundation_gravel.webp",
+        ],
+        "wood-timber": [
+            "/static/img/materials/wood-timber/plywood_sheets.webp",
+            "/static/img/materials/wood-timber/wooden_rafters.webp",
+        ],
+        "pipes-plumbing": [
+            "/static/img/materials/pipes-plumbing/pvc_pipes.webp",
+            "/static/img/materials/pipes-plumbing/cpvc_pipes.webp",
+        ],
+        "doors-windows": [
+            "/static/img/materials/doors-windows/flush_doors.webp",
+            "/static/img/materials/doors-windows/aluminum_windows.webp",
+        ],
+        "electrical": [
+            "/static/img/materials/electrical/armored_cable_spool.webp",
+            "/static/img/materials/electrical/conduit_wiring.webp",
+            "/static/img/materials/electrical/mccb_switchgear.webp",
+        ],
+        "paints-coatings": [
+            "/static/img/materials/paints-coatings/paint_buckets.webp",
+            "/static/img/materials/paints-coatings/paint_primer.webp",
+        ],
+    }
+
+    images_to_insert = []
+    for mat_id, c_id, m_name in mat_rows:
+        slug = cat_id_to_slug.get(c_id, "bricks-blocks")
+        available_imgs = category_photos.get(slug, category_photos["bricks-blocks"])
+        # Give primary image
+        images_to_insert.append((mat_id, available_imgs[0], 1))
+        # Add secondary image if available
+        if len(available_imgs) > 1:
+            images_to_insert.append((mat_id, available_imgs[1], 0))
+
+    cur.executemany("""
+        INSERT INTO ListingImages (material_id, path, is_primary)
+        VALUES (?, ?, ?)
+    """, images_to_insert)
+
     # 5. Requests (Requirements posted by sites)
     # Request #1 is the benchmark 1,000 Bricks required by Site R:
     requests_data = [

@@ -1,0 +1,146 @@
+[
+  {
+    "category": "tiles-flooring",
+    "filename": "granite_slabs.webp",
+    "web_path": "/static/img/materials/tiles-flooring/granite_slabs.webp",
+    "artist": "Dcrjsr",
+    "license": "CC BY 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Cascade_Lake_granite_slabs_20LakesBasin.jpg",
+    "description": "Polished granite building slabs"
+  },
+  {
+    "category": "tiles-flooring",
+    "filename": "kota_stone.webp",
+    "web_path": "/static/img/materials/tiles-flooring/kota_stone.webp",
+    "artist": "BLAGO Fund, Inc.",
+    "license": "CC BY 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Fragments_of_Stone_Slabs_of_the_Mosaic_Floor_with_Geometric_Motifs_Holy_Archangels_Monastery.jpg",
+    "description": "Natural limestone floor slabs"
+  },
+  {
+    "category": "sand-aggregates",
+    "filename": "river_sand_pile.webp",
+    "web_path": "/static/img/materials/sand-aggregates/river_sand_pile.webp",
+    "artist": "Konstants",
+    "license": "CC BY-SA 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Latvia,_Riga_-_Sand_pile_(Riga)_WMID2347347.jpg",
+    "description": "Clean riverbed construction sand"
+  },
+  {
+    "category": "sand-aggregates",
+    "filename": "crushed_stone_aggregate.webp",
+    "web_path": "/static/img/materials/sand-aggregates/crushed_stone_aggregate.webp",
+    "artist": "Billbeee at English Wikipedia",
+    "license": "CC BY 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:20mm-aggregate.jpg",
+    "description": "20mm blue metal aggregate"
+  },
+  {
+    "category": "sand-aggregates",
+    "filename": "foundation_gravel.webp",
+    "web_path": "/static/img/materials/sand-aggregates/foundation_gravel.webp",
+    "artist": "BobbbyLight",
+    "license": "CC BY 2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gravel_pile_at_the_Old_Stone_Quarry,_Sevastopol,_Door_County,_Wisconsin.jpg",
+    "description": "40mm stone ballast aggregate"
+  },
+  {
+    "category": "wood-timber",
+    "filename": "plywood_sheets.webp",
+    "web_path": "/static/img/materials/wood-timber/plywood_sheets.webp",
+    "artist": "Sandro Halank, Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:2021-08-29_FIS_Sommer_Grand_Prix_2021_Oberhof_and_Steinbach-Hallenberg_by_Sandro_Halank%E2%80%93003.jpg",
+    "description": "Marine grade shuttering plywood"
+  },
+  {
+    "category": "wood-timber",
+    "filename": "wooden_rafters.webp",
+    "web_path": "/static/img/materials/wood-timber/wooden_rafters.webp",
+    "artist": "Myrabella",
+    "license": "CC BY-SA 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Charpente_eglise_Saint-Girons_Monein.jpg",
+    "description": "Seasoned timber battens and rafters"
+  },
+  {
+    "category": "pipes-plumbing",
+    "filename": "pvc_pipes.webp",
+    "web_path": "/static/img/materials/pipes-plumbing/pvc_pipes.webp",
+    "artist": "Sgt. Michael J. MacLeod",
+    "license": "Public domain",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Defense.gov_photo_essay_120525-A-3108M-002.jpg",
+    "description": "Rigid PVC drainage pipes"
+  },
+  {
+    "category": "pipes-plumbing",
+    "filename": "cpvc_pipes.webp",
+    "web_path": "/static/img/materials/pipes-plumbing/cpvc_pipes.webp",
+    "artist": "Unnkown",
+    "license": "Public domain",
+    "source_url": "https://commons.wikimedia.org/wiki/File:90207_kfar_blum_-_water_pipes_PikiWiki_Israel.jpg",
+    "description": "Chlorinated polyvinyl water pipes"
+  },
+  {
+    "category": "doors-windows",
+    "filename": "flush_doors.webp",
+    "web_path": "/static/img/materials/doors-windows/flush_doors.webp",
+    "artist": "Morgan Woodwork Organization",
+    "license": "No restrictions",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Building_with_assurance_(1921)_(14577331159).jpg",
+    "description": "Laminated wooden interior door"
+  },
+  {
+    "category": "doors-windows",
+    "filename": "aluminum_windows.webp",
+    "web_path": "/static/img/materials/doors-windows/aluminum_windows.webp",
+    "artist": "Chidire12-3",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Aluminum_construction_engineer_from_Owerri_town_at_ohajiegbema_local_government_Imo_State_01.png",
+    "description": "Sliding aluminum window sections"
+  },
+  {
+    "category": "electrical",
+    "filename": "armored_cable_spool.webp",
+    "web_path": "/static/img/materials/electrical/armored_cable_spool.webp",
+    "artist": "Cjp24",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:20_kV_cables_manufactured_by_General_Cable_(1).jpg",
+    "description": "Armored copper cable wooden drum"
+  },
+  {
+    "category": "electrical",
+    "filename": "conduit_wiring.webp",
+    "web_path": "/static/img/materials/electrical/conduit_wiring.webp",
+    "artist": "Achim Hering",
+    "license": "CC BY 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Conduit_cable_bank_vancouver.jpg",
+    "description": "Heavy duty electrical conduit pipes"
+  },
+  {
+    "category": "electrical",
+    "filename": "mccb_switchgear.webp",
+    "web_path": "/static/img/materials/electrical/mccb_switchgear.webp",
+    "artist": "Flygklubben",
+    "license": "CC BY-SA 4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:ABB_100_years_switchgear_breakers.jpg",
+    "description": "Molded case circuit breaker switchgear"
+  },
+  {
+    "category": "paints-coatings",
+    "filename": "paint_buckets.webp",
+    "web_path": "/static/img/materials/paints-coatings/paint_buckets.webp",
+    "artist": "FatCow Web Hosting",
+    "license": "CC BY 3.0 us",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Farm-Fresh_table_paint_can.png",
+    "description": "Exterior weather emulsion paint drums"
+  },
+  {
+    "category": "paints-coatings",
+    "filename": "paint_primer.webp",
+    "web_path": "/static/img/materials/paints-coatings/paint_primer.webp",
+    "artist": "Daniel Case",
+    "license": "CC BY-SA 3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:White_primer_bucket.jpg",
+    "description": "Alkali-resistant exterior paint primer"
+  }
+]

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Material Photography & Asset Credits – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 960px; padding-top: 3.5rem; padding-bottom: 5rem;">
+  <div style="text-align: center; margin-bottom: 3rem;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 0.75rem;">Asset & Photography Credits</h1>
+    <p style="color: var(--color-muted); font-size: 1.15rem; line-height: 1.6; max-width: 680px; margin: 0 auto;">
+      BuildBridge uses authentic photographs of civil construction materials licensed for commercial reuse under Creative Commons (CC-BY, CC-BY-SA, CC0) and Public Domain.
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
+    {% for photo in credits %}
+      <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 1.25rem; display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap;">
+        <div style="width: 140px; height: 100px; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-raised); flex-shrink: 0;">
+          <img src="{{ photo.web_path }}" alt="{{ photo.description }}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
+        </div>
+        <div style="flex: 1; min-width: 240px;">
+          <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.25rem;">
+            <span class="card-category" style="font-size: 0.75rem;">{{ photo.category }}</span>
+            <span style="font-size: 0.8rem; background: var(--surface-raised); padding: 2px 8px; border-radius: 4px; color: var(--color-ink); font-weight: 600;">{{ photo.license }}</span>
+          </div>
+          <h3 style="font-size: 1.1rem; margin-bottom: 0.35rem; color: var(--color-ink);">{{ photo.description }}</h3>
+          <p style="font-size: 0.85rem; color: var(--color-muted); margin-bottom: 0.5rem;">
+            Author: <strong>{{ photo.artist }}</strong> • Source: Wikimedia Commons / Creative Commons
+          </p>
+          <a href="{{ photo.source_url }}" target="_blank" rel="noopener noreferrer" style="font-size: 0.8rem; color: var(--color-primary); text-decoration: underline;">
+            View Original Source & Full License &rarr;
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
