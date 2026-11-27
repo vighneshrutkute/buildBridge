@@ -9,7 +9,7 @@
     <p style="color: var(--color-muted);">Browse excess inventory cataloged across 10 core construction trades.</p>
   </div>
 
-  <div style="display:grid; grid-template-columns:1fr; gap:1.5rem; @media(min-width:640px){grid-template-columns:repeat(2, 1fr);} @media(min-width:1024px){grid-template-columns:repeat(3, 1fr);}">
+  <div class="categories-responsive-grid">
     {% for cat in categories %}
       <a href="/listings?category={{ cat.slug }}" style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; text-decoration:none; display:flex; gap:1.25rem; align-items:flex-start; transition:transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='none'">
         <div style="width:64px; height:64px; flex-shrink:0;">

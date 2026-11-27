@@ -1270,3 +1270,127 @@ button, input, select, textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Responsive Grid & Utility Classes (Replacing invalid inline @media rules)
+   ========================================================================== */
+
+.desktop-post-btn {
+  display: none;
+}
+@media (min-width: 640px) {
+  .desktop-post-btn {
+    display: inline-flex;
+  }
+}
+
+.layout-sidebar-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+@media (min-width: 1024px) {
+  .layout-sidebar-grid {
+    grid-template-columns: 260px 1fr;
+  }
+}
+
+.listing-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.5rem;
+}
+@media (min-width: 1024px) {
+  .listing-detail-grid {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+.admin-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+@media (min-width: 1024px) {
+  .admin-dashboard-grid {
+    grid-template-columns: 1fr 340px;
+  }
+}
+
+.requests-grid-2col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+@media (min-width: 768px) {
+  .requests-grid-2col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.judge-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+@media (min-width: 640px) {
+  .judge-metrics-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.map-page-layout {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--nav-height-desktop) - var(--bottom-bar-height) - env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  .map-page-layout {
+    height: calc(100vh - var(--nav-height-desktop));
+  }
+}
+
+.categories-responsive-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+@media (min-width: 640px) {
+  .categories-responsive-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .categories-responsive-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Mobile Bottom Navigation Safe Area Support */
+.bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  height: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Form input 16px font-size to prevent iOS zoom */
+.form-control,
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+select,
+textarea {
+  font-size: 16px !important;
+  min-height: 44px;
+}
+
+/* Safe touch target size */
+.btn,
+.bottom-tab,
+.card-favorite-btn,
+.theme-menu-item {
+  min-height: 44px;
+  min-width: 44px;
+}

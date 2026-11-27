@@ -17,7 +17,7 @@
   </div>
 
   {% if requests %}
-    <div style="display:grid; grid-template-columns:1fr; gap:1.25rem; @media(min-width:768px){grid-template-columns:repeat(2, 1fr);}">
+    <div class="requests-grid-2col">
       {% for req in requests %}
         <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-card);">
           <div>
