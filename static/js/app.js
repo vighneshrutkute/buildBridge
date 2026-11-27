@@ -2,6 +2,63 @@
  * app.js – Core client JavaScript for BuildBridge PWA
  */
 
+// Theme Switcher System (Light, Dark, System)
+function applyTheme(theme) {
+  let effective = theme;
+  if (theme === 'system') {
+    effective = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', effective);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', effective === 'dark' ? '#12161E' : '#E4572E');
+  }
+
+  // Update theme toggle icons
+  const iconSun = document.getElementById('theme-icon-sun');
+  const iconMoon = document.getElementById('theme-icon-moon');
+  const iconSys = document.getElementById('theme-icon-system');
+  if (iconSun && iconMoon && iconSys) {
+    iconSun.style.display = theme === 'light' ? 'block' : 'none';
+    iconMoon.style.display = theme === 'dark' ? 'block' : 'none';
+    iconSys.style.display = theme === 'system' ? 'block' : 'none';
+  }
+}
+
+function setTheme(theme) {
+  localStorage.setItem('bb-theme', theme);
+  applyTheme(theme);
+  const menu = document.getElementById('theme-menu');
+  if (menu) menu.style.display = 'none';
+}
+
+function toggleThemeMenu() {
+  const menu = document.getElementById('theme-menu');
+  if (menu) {
+    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+  }
+}
+
+// Close theme menu when clicking outside
+document.addEventListener('click', (e) => {
+  const dropdown = document.querySelector('.theme-switcher-dropdown');
+  const menu = document.getElementById('theme-menu');
+  if (menu && dropdown && !dropdown.contains(e.target)) {
+    menu.style.display = 'none';
+  }
+});
+
+// Sync theme icon on load and listen for system preference changes
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('bb-theme') || 'system';
+  applyTheme(saved);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (localStorage.getItem('bb-theme') === 'system') {
+      applyTheme('system');
+    }
+  });
+});
+
 // PWA Service Worker Registration
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
