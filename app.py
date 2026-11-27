@@ -78,4 +78,4 @@ def create_app(config_class=Config):
 
 if __name__ == '__main__':
     application = create_app()
-    application.run(host='0.0.0.0', port=5002, debug=True)
+    application.run(host='0.0.0.0', port=5001, debug=True)

@@ -19,27 +19,39 @@ from security import (
 bp = Blueprint('auth', __name__, url_prefix='/auth')
 
 CITY_COORDINATES = {
-    "belagavi": (15.8497, 74.4977, "Karnataka"),
-    "hubballi": (15.3647, 75.1240, "Karnataka"),
-    "dharwad": (15.4589, 75.0078, "Karnataka"),
+    "delhi": (28.6139, 77.2090, "Delhi"),
+    "new delhi": (28.6139, 77.2090, "Delhi"),
+    "mumbai": (19.0760, 72.8777, "Maharashtra"),
     "bengaluru": (12.9716, 77.5946, "Karnataka"),
     "bangalore": (12.9716, 77.5946, "Karnataka"),
-    "mysuru": (12.2958, 76.6394, "Karnataka"),
-    "mysore": (12.2958, 76.6394, "Karnataka"),
-    "mangaluru": (12.9141, 74.8560, "Karnataka"),
-    "mangalore": (12.9141, 74.8560, "Karnataka"),
-    "kolhapur": (16.7050, 74.2433, "Maharashtra"),
-    "sangli": (16.8524, 74.5815, "Maharashtra"),
-    "pune": (18.5204, 73.8567, "Maharashtra"),
-    "panaji": (15.4909, 73.8278, "Goa"),
-    "goa": (15.4909, 73.8278, "Goa"),
-    "mumbai": (19.0760, 72.8777, "Maharashtra"),
+    "chennai": (13.0827, 80.2707, "Tamil Nadu"),
+    "kolkata": (22.5726, 88.3639, "West Bengal"),
+    "hyderabad": (17.3850, 78.4867, "Telangana"),
+    "ahmedabad": (23.0225, 72.5714, "Gujarat"),
+    "jaipur": (26.9124, 75.7873, "Rajasthan"),
+    "lucknow": (26.8467, 80.9462, "Uttar Pradesh"),
+    "patna": (25.5941, 85.1376, "Bihar"),
+    "bhopal": (23.2599, 77.4126, "Madhya Pradesh"),
+    "indore": (22.7196, 75.8577, "Madhya Pradesh"),
+    "nagpur": (21.1458, 79.0882, "Maharashtra"),
+    "bhubaneswar": (20.2961, 85.8245, "Odisha"),
+    "guwahati": (26.1445, 91.7362, "Assam"),
+    "chandigarh": (30.7333, 76.7794, "Chandigarh"),
+    "dehradun": (30.3165, 78.0322, "Uttarakhand"),
+    "kochi": (9.9312, 76.2673, "Kerala"),
+    "cochin": (9.9312, 76.2673, "Kerala"),
+    "visakhapatnam": (17.6868, 83.2185, "Andhra Pradesh"),
+    "coimbatore": (11.0168, 76.9558, "Tamil Nadu"),
+    "surat": (21.1702, 72.8311, "Gujarat"),
+    "ranchi": (23.3441, 85.3096, "Jharkhand"),
+    "raipur": (21.2514, 81.6296, "Chhattisgarh"),
+    "shimla": (31.1048, 77.1734, "Himachal Pradesh"),
 }
 
 def get_coords_for_city(city_name):
-    """Return (lat, lon, state) for recognized city, or defaults."""
+    """Return (lat, lon, state) for recognized city, or neutral central India default."""
     key = city_name.strip().lower()
-    return CITY_COORDINATES.get(key, (15.8497, 74.4977, "Karnataka"))
+    return CITY_COORDINATES.get(key, (22.5000, 79.0000, "India"))
 
 @bp.before_app_request
 def load_logged_in_user():

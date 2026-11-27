@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS Sites (
     name TEXT NOT NULL,
     address TEXT,
     city TEXT NOT NULL,
-    state TEXT NOT NULL DEFAULT 'Karnataka',
+    state TEXT NOT NULL DEFAULT '',
     latitude REAL NOT NULL,
     longitude REAL NOT NULL,
     contact TEXT,

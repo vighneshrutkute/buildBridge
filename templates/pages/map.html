@@ -61,8 +61,8 @@
   };
 
   function initMap() {
-    // Center initially on Karnataka / Western India (Belagavi region hub)
-    mainMap = L.map('main-leaflet-map').setView([15.8497, 74.4977], 9);
+    // Center initially on whole-India view
+    mainMap = L.map('main-leaflet-map').setView([22.5, 79.0], 5);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,

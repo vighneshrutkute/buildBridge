@@ -55,7 +55,7 @@ class TestBuildBridgeIntegration(unittest.TestCase):
         """Registered user logs in, posts a listing with image, and views it."""
         # Login
         login_res = self.client.post('/auth/login', data={
-            'email': 'sritej@kadaminfra.in',
+            'email': 'ramesh@deccaninfra.in',
             'password': 'BuilderPass123!',
         }, follow_redirects=True)
         self.assertEqual(login_res.status_code, 200)
@@ -87,9 +87,9 @@ class TestBuildBridgeIntegration(unittest.TestCase):
 
     def test_exchange_atomic_lifecycle(self):
         """Test exchange creation, seller acceptance, and stock decrement on completion."""
-        # Login as buyer (Tejas)
+        # Login as buyer (Arvind)
         self.client.post('/auth/login', data={
-            'email': 'tejas@huddarconstructions.in',
+            'email': 'arvind@vermaconstructions.in',
             'password': 'BuilderPass123!',
         }, follow_redirects=True)
 
@@ -121,7 +121,7 @@ class TestBuildBridgeIntegration(unittest.TestCase):
         # Switch to seller (Rajesh)
         self.client.get('/auth/logout')
         self.client.post('/auth/login', data={
-            'email': 'rajesh@belagavibricks.in',
+            'email': 'kavita@hyderabadbrickworks.in',
             'password': 'BuilderPass123!',
         }, follow_redirects=True)
 
@@ -196,7 +196,7 @@ class TestBuildBridgeIntegration(unittest.TestCase):
         """Test admin login, /admin access, and reset code generation."""
         # Non-admin cannot access /admin (returns 404 per security rules)
         self.client.post('/auth/login', data={
-            'email': 'sritej@kadaminfra.in',
+            'email': 'ramesh@deccaninfra.in',
             'password': 'BuilderPass123!',
         }, follow_redirects=True)
         self.assertEqual(self.client.get('/admin').status_code, 404)
@@ -218,7 +218,7 @@ class TestBuildBridgeIntegration(unittest.TestCase):
 
         res_gen = self.client.post('/admin/generate-reset', data={
             'csrf_token': csrf,
-            'email': 'sritej@kadaminfra.in'
+            'email': 'ramesh@deccaninfra.in'
         }, follow_redirects=True)
         self.assertEqual(res_gen.status_code, 200)
         self.assertIn(b"Reset code", res_gen.data)

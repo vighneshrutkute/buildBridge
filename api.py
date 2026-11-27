@@ -114,8 +114,8 @@ def post_match():
             lat, lon = row['latitude'], row['longitude']
 
     if lat is None or lon is None:
-        # Default to Belagavi center coordinates if unspecified
-        lat, lon = 15.8497, 74.4977
+        # Default to India geographical center if unspecified
+        lat, lon = 22.5000, 79.0000
 
     # Gather matching candidate listings
     cur_mat = conn.execute("""
