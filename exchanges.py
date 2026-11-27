@@ -294,6 +294,46 @@ def complete(tx_id):
 
     return redirect(url_for('exchanges.index'))
 
+@bp.route('/inquiries', methods=['GET'])
+@login_required
+def inquiries_inbox():
+    """Seller Inquiries Inbox showing direct questions and guest inquiries."""
+    conn = get_db()
+    uid = g.user['id']
+
+    cur = conn.execute("""
+        SELECT i.*, m.title as material_title, m.unit as material_unit,
+               u.name as sender_name, u.phone as sender_phone, u.email as sender_email
+        FROM Inquiries i
+        JOIN Materials m ON i.material_id = m.id
+        LEFT JOIN Users u ON i.sender_user_id = u.id
+        WHERE i.receiver_user_id = ?
+        ORDER BY i.id DESC
+    """, (uid,))
+    inquiries = cur.fetchall()
+
+    return render_template('exchanges/inquiries.html', inquiries=inquiries)
+
+@bp.route('/inquiries/<int:inq_id>/status', methods=['POST'])
+@login_required
+@csrf_protect
+def update_inquiry_status(inq_id):
+    """Mark an inquiry as Called back or Closed."""
+    new_status = request.form.get('status', 'Called back')
+    if new_status not in ('New', 'Called back', 'Closed'):
+        new_status = 'Called back'
+
+    conn = get_db()
+    cur = conn.execute("SELECT receiver_user_id FROM Inquiries WHERE id = ?", (inq_id,))
+    row = cur.fetchone()
+    if not row or (row['receiver_user_id'] != g.user['id'] and not g.user['is_admin']):
+        abort(403)
+
+    conn.execute("UPDATE Inquiries SET status = ? WHERE id = ?", (new_status, inq_id))
+    conn.commit()
+    flash(f"Inquiry #{inq_id} status updated to '{new_status}'.", "success")
+    return redirect(url_for('exchanges.inquiries_inbox'))
+
 @bp.route('/<int:tx_id>/reject', methods=['POST'])
 @login_required
 @csrf_protect

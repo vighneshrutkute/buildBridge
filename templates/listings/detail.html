@@ -118,12 +118,65 @@
             </div>
           {% endif %}
         {% else %}
-          <!-- Guest Access Control: Hide contact behind login (Section 4) -->
-          <div style="background:var(--surface-raised); border:1.5px dashed var(--border-color); border-radius:var(--radius-sm); padding:1.25rem; text-align:center;">
-            <p style="font-size:0.92rem; color:var(--color-muted); margin-bottom:0.75rem;">
-              Seller phone number, direct email, and exchange request dispatch are reserved for verified contractors and registered users.
+          <!-- Guest Inquiries Allowed (Section 7) -->
+          {% if listing.show_phone_publicly %}
+            <div style="margin-bottom:1rem; padding:0.75rem 1rem; background:var(--surface-raised); border-radius:var(--radius-sm); font-size:0.92rem;">
+              <strong>Direct Seller Contact:</strong> <a href="tel:{{ listing.seller_phone }}">{{ listing.seller_phone }}</a>
+            </div>
+          {% endif %}
+
+          <div style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1.25rem; margin-top:0.75rem;">
+            <h4 style="font-size:1rem; margin-bottom:0.5rem;">Contact Seller Without an Account</h4>
+            <p style="font-size:0.85rem; color:var(--color-muted); margin-bottom:1rem;">
+              No account needed to enquire. Submit your details below and the seller will receive your inquiry directly.
             </p>
-            <a href="/auth/login?next=/listings/{{ listing.id }}" class="btn btn-primary">Log in to contact seller</a>
+
+            <form action="/api/guest-inquiry" method="POST" id="guest-inquiry-form" onsubmit="handleGuestInquiry(event)">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="material_id" value="{{ listing.id }}">
+              <input type="hidden" name="_rendered_time" value="{{ current_time or 1732700000 }}">
+              
+              <!-- Anti-spam Honeypot -->
+              <div style="display:none !important;" aria-hidden="true">
+                <label for="fax_number">Do not fill this</label>
+                <input type="text" id="fax_number" name="fax_number" tabindex="-1" autocomplete="off">
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="g-name" style="font-size:0.8rem;">Your Name *</label>
+                  <input type="text" id="g-name" name="name" class="form-control" style="font-size:0.88rem; padding:0.4rem 0.6rem;" placeholder="e.g. Ramesh" required>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="g-phone" style="font-size:0.8rem;">Mobile Number *</label>
+                  <input type="tel" id="g-phone" name="phone" class="form-control" style="font-size:0.88rem; padding:0.4rem 0.6rem;" placeholder="10-digit mobile" pattern="[6-9][0-9]{9}" required>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.75rem;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="g-email" style="font-size:0.8rem;">Email (Optional)</label>
+                  <input type="email" id="g-email" name="email" class="form-control" style="font-size:0.88rem; padding:0.4rem 0.6rem;" placeholder="name@domain.com">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label class="form-label" for="g-qty" style="font-size:0.8rem;">Quantity ({{ listing.unit }})</label>
+                  <input type="number" id="g-qty" name="quantity_needed" class="form-control" style="font-size:0.88rem; padding:0.4rem 0.6rem;" placeholder="e.g. 50" min="1">
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom:0.75rem;">
+                <label class="form-label" for="g-msg" style="font-size:0.8rem;">Message *</label>
+                <textarea id="g-msg" name="message" class="form-control" rows="2" style="font-size:0.88rem; padding:0.4rem 0.6rem;" placeholder="Ask about batch availability, condition, or delivery..." required maxlength="400"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%; font-size:0.9rem; padding:0.5rem;">Send Inquiry to Seller</button>
+            </form>
+            <div id="guest-inquiry-status" style="display:none; margin-top:0.75rem;"></div>
+
+            <p style="font-size:0.78rem; color:var(--color-muted); text-align:center; margin-top:0.75rem; margin-bottom:0;">
+              Want to post requirements, get smart suggestions, or request atomic exchanges?
+              <a href="/auth/register" style="color:var(--color-primary); font-weight:600;">Create a free account</a>.
+            </p>
           </div>
         {% endif %}
       </div>
@@ -206,6 +259,49 @@
 {% endif %}
 
 <script>
+  async function handleGuestInquiry(e) {
+    e.preventDefault();
+    const form = e.target;
+    const statusBox = document.getElementById('guest-inquiry-status');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    const formData = new FormData(form);
+    try {
+      const res = await fetch('/api/guest-inquiry', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if (res.ok) {
+        statusBox.style.display = 'block';
+        statusBox.innerHTML = `
+          <div style="background:var(--color-success-light); border:1px solid var(--color-success); color:var(--color-success); padding:0.75rem; border-radius:var(--radius-sm); font-size:0.88rem;">
+            <strong>Inquiry Sent!</strong> Your inquiry reference is <strong>#${data.reference}</strong>. The seller has been notified and will contact your mobile.
+          </div>
+        `;
+        form.reset();
+        submitBtn.style.display = 'none';
+      } else {
+        statusBox.style.display = 'block';
+        statusBox.innerHTML = `
+          <div style="background:rgba(192,57,43,0.1); border:1px solid var(--color-danger); color:var(--color-danger); padding:0.75rem; border-radius:var(--radius-sm); font-size:0.88rem;">
+            ${data.error || 'Failed to submit inquiry. Please try again.'}
+          </div>
+        `;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Inquiry to Seller';
+      }
+    } catch(err) {
+      statusBox.style.display = 'block';
+      statusBox.innerHTML = `<div style="color:var(--color-danger); font-size:0.85rem;">Network error submitting inquiry.</div>`;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Send Inquiry to Seller';
+    }
+  }
+
   // Mini Leaflet Map
   window.addEventListener('load', function() {
     const lat = {{ listing.latitude }};

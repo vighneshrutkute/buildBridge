@@ -214,6 +214,146 @@ def profile():
     sites = cur_sites.fetchall()
     return render_template('auth/profile.html', user=g.user, sites=sites)
 
+@bp.route('/export-data')
+@login_required
+def export_data():
+    """Download my data: JSON export of profile, listings, requests, exchanges."""
+    import json
+    from flask import Response
+    conn = get_db()
+    uid = g.user['id']
+
+    user_info = dict(conn.execute("SELECT id, name, email, phone, organisation, city, gst_number, created_at FROM Users WHERE id = ?", (uid,)).fetchone())
+    sites = [dict(r) for r in conn.execute("SELECT * FROM Sites WHERE user_id = ?", (uid,)).fetchall()]
+    listings = [dict(r) for r in conn.execute("SELECT m.* FROM Materials m JOIN Sites s ON m.site_id = s.id WHERE s.user_id = ?", (uid,)).fetchall()]
+    requests = [dict(r) for r in conn.execute("SELECT r.* FROM Requests r JOIN Sites s ON r.site_id = s.id WHERE s.user_id = ?", (uid,)).fetchall()]
+    exchanges = [dict(r) for r in conn.execute("SELECT * FROM Transactions WHERE requester_user_id = ? OR seller_user_id = ?", (uid, uid)).fetchall()]
+
+    data = {
+        "profile": user_info,
+        "sites": sites,
+        "listings": listings,
+        "requests": requests,
+        "exchanges": exchanges,
+        "exported_at": datetime.utcnow().isoformat() + "Z",
+    }
+    json_str = json.dumps(data, indent=2, default=str)
+    return Response(
+        json_str,
+        mimetype="application/json",
+        headers={"Content-Disposition": f"attachment;filename=buildbridge_data_user_{uid}.json"}
+    )
+
+@bp.route('/delete-account', methods=['POST'])
+@login_required
+@csrf_protect
+def delete_account():
+    """Delete user account with atomic transaction, cascade cancellations, and image cleanup."""
+    password = request.form.get('password', '')
+    confirm_text = request.form.get('confirm_text', '').strip()
+    uid = g.user['id']
+
+    # 1. Validation
+    if not check_password_hash(g.user['password_hash'], password):
+        flash("Incorrect password. Account deletion aborted.", "danger")
+        return redirect(url_for('auth.profile'))
+
+    if confirm_text != "DELETE":
+        flash("You must type DELETE in all capitals to confirm deletion.", "danger")
+        return redirect(url_for('auth.profile'))
+
+    conn = get_db()
+
+    # 2. Prevent deleting the last remaining admin
+    if bool(g.user['is_admin']):
+        admin_count = conn.execute("SELECT COUNT(*) FROM Users WHERE is_admin = 1 AND (deleted_at IS NULL)").fetchone()[0]
+        if admin_count <= 1:
+            flash("Cannot delete the last remaining platform administrator account.", "danger")
+            return redirect(url_for('auth.profile'))
+
+    try:
+        from images import delete_image_file
+
+        # 3. Find and delete all listing images on disk
+        cur_imgs = conn.execute("""
+            SELECT li.path FROM ListingImages li
+            JOIN Materials m ON li.material_id = m.id
+            JOIN Sites s ON m.site_id = s.id
+            WHERE s.user_id = ?
+        """, (uid,))
+        for img_row in cur_imgs.fetchall():
+            delete_image_file(img_row['path'])
+
+        # 4. Cancel active exchange transactions involving this user and notify peers
+        cur_pending = conn.execute("""
+            SELECT id, requester_user_id, seller_user_id, material_id
+            FROM Transactions
+            WHERE (requester_user_id = ? OR seller_user_id = ?)
+              AND status IN ('Pending', 'Accepted')
+        """, (uid, uid))
+        for tx in cur_pending.fetchall():
+            other_uid = tx['seller_user_id'] if tx['requester_user_id'] == uid else tx['requester_user_id']
+            conn.execute("UPDATE Transactions SET status = 'Cancelled', notes = 'Exchange cancelled due to account closure.' WHERE id = ?", (tx['id'],))
+            conn.execute("""
+                INSERT INTO Notifications (user_id, title, message, link)
+                VALUES (?, 'Exchange Cancelled', 'An exchange request was cancelled because the partner account was closed.', '/exchanges')
+            """, (other_uid,))
+
+        # 5. Mark user's listings and requests as removed/cancelled
+        conn.execute("""
+            UPDATE Materials SET status = 'Removed'
+            WHERE site_id IN (SELECT id FROM Sites WHERE user_id = ?)
+        """, (uid,))
+        conn.execute("""
+            UPDATE Requests SET status = 'Cancelled'
+            WHERE site_id IN (SELECT id FROM Sites WHERE user_id = ?)
+        """, (uid,))
+
+        # 6. Delete user's favorites, notifications, inquiries, resets
+        conn.execute("DELETE FROM Favorites WHERE user_id = ?", (uid,))
+        conn.execute("DELETE FROM Notifications WHERE user_id = ?", (uid,))
+        conn.execute("DELETE FROM Inquiries WHERE sender_user_id = ? OR receiver_user_id = ?", (uid, uid))
+        conn.execute("DELETE FROM PasswordResets WHERE user_id = ?", (uid,))
+
+        # 7. Check if user is referenced in completed/historical exchanges
+        has_history = conn.execute("""
+            SELECT COUNT(*) FROM Transactions
+            WHERE requester_user_id = ? OR seller_user_id = ?
+        """, (uid, uid)).fetchone()[0] > 0
+
+        if has_history:
+            # Anonymize user row to preserve relational audit history
+            unusable_email = f"deleted_{uid}_{secrets.token_hex(4)}@deleted.invalid"
+            unusable_hash = generate_password_hash(secrets.token_hex(16), method='pbkdf2:sha256')
+            conn.execute("""
+                UPDATE Users SET
+                    name = 'Deleted user',
+                    email = ?,
+                    phone = NULL,
+                    organisation = NULL,
+                    city = 'Unknown',
+                    gst_number = NULL,
+                    password_hash = ?,
+                    deleted_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+            """, (unusable_email, unusable_hash, uid))
+        else:
+            # Physical delete if no foreign transaction records reference it
+            conn.execute("DELETE FROM Sites WHERE user_id = ?", (uid,))
+            conn.execute("DELETE FROM Users WHERE id = ?", (uid,))
+
+        conn.commit()
+
+        # Clear session
+        session.clear()
+        flash("Your account, active listings, and personal data have been completely deleted.", "info")
+        return redirect(url_for('pages.home'))
+
+    except Exception as e:
+        conn.rollback()
+        flash(f"Failed to delete account: {str(e)}", "danger")
+        return redirect(url_for('auth.profile'))
+
 @bp.route('/change-password', methods=['GET', 'POST'])
 @login_required
 @csrf_protect

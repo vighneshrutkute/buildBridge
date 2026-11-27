@@ -216,6 +216,7 @@ def create():
         condition = request.form.get('condition', 'GOOD').strip().upper()
         allow_partial = 1 if request.form.get('allow_partial') else 0
         min_order = request.form.get('min_order', 1, type=int)
+        show_phone_publicly = 1 if request.form.get('show_phone_publicly') else 0
 
         if not (title and site_id and category_id and material_name and quantity is not None and price_per_unit is not None):
             flash('All required fields must be filled.', 'danger')
@@ -229,9 +230,9 @@ def create():
             try:
                 cur = conn.execute("""
                     INSERT INTO Materials (site_id, category_id, title, material_name, description,
-                                           quantity, unit, price_per_unit, condition, allow_partial, min_order, status)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active')
-                """, (site_id, category_id, title, material_name, description, quantity, unit, price_per_unit, condition, allow_partial, min_order))
+                                           quantity, unit, price_per_unit, condition, allow_partial, min_order, show_phone_publicly, status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active')
+                """, (site_id, category_id, title, material_name, description, quantity, unit, price_per_unit, condition, allow_partial, min_order, show_phone_publicly))
                 material_id = cur.lastrowid
 
                 # Handle up to 3 image uploads
@@ -292,6 +293,7 @@ def edit(listing_id):
         condition = request.form.get('condition', 'GOOD').strip().upper()
         allow_partial = 1 if request.form.get('allow_partial') else 0
         min_order = request.form.get('min_order', 1, type=int)
+        show_phone_publicly = 1 if request.form.get('show_phone_publicly') else 0
 
         if not (title and category_id and material_name and quantity is not None and price_per_unit is not None):
             flash('All required fields must be filled.', 'danger')
@@ -300,9 +302,9 @@ def edit(listing_id):
                 UPDATE Materials
                 SET title = ?, category_id = ?, material_name = ?, description = ?,
                     quantity = ?, unit = ?, price_per_unit = ?, condition = ?,
-                    allow_partial = ?, min_order = ?, updated_at = CURRENT_TIMESTAMP
+                    allow_partial = ?, min_order = ?, show_phone_publicly = ?, updated_at = CURRENT_TIMESTAMP
                 WHERE id = ?
-            """, (title, category_id, material_name, description, quantity, unit, price_per_unit, condition, allow_partial, min_order, listing_id))
+            """, (title, category_id, material_name, description, quantity, unit, price_per_unit, condition, allow_partial, min_order, show_phone_publicly, listing_id))
 
             # Handle extra image uploads
             uploaded_files = request.files.getlist('images')[:3]

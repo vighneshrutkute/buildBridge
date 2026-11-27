@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Inquiries Inbox – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2.5rem; padding-bottom: 5rem; max-width: 900px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1 style="font-size:2rem; margin-bottom:0.25rem;">Inquiries Inbox</h1>
+      <p style="color:var(--color-muted); font-size:0.95rem; margin:0;">Direct questions and guest buyer inquiries on your surplus listings.</p>
+    </div>
+    <a href="/exchanges" class="btn btn-outline">View Exchange Requests</a>
+  </div>
+
+  {% if inquiries %}
+    <div style="display:flex; flex-direction:column; gap:1.25rem;">
+      {% for inq in inquiries %}
+        <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; box-shadow:var(--shadow-card);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+              <span class="card-category" style="font-size:0.75rem;">Listing</span>
+              <a href="/listings/{{ inq.material_id }}" style="font-weight:700; font-size:1.05rem; color:var(--color-ink); display:block; margin-top:2px;">
+                {{ inq.material_title }}
+              </a>
+            </div>
+            <div>
+              <span style="font-size:0.8rem; font-weight:700; padding:3px 10px; border-radius:var(--radius-full); 
+                {% if inq.status == 'New' %}background:rgba(233,162,59,0.15); color:var(--color-warning);
+                {% elif inq.status == 'Called back' %}background:rgba(58,110,165,0.15); color:var(--color-secondary);
+                {% else %}background:rgba(76,149,108,0.15); color:var(--color-success);{% endif %}">
+                {{ inq.status or 'New' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Message -->
+          <div style="background:var(--surface-raised); border-radius:var(--radius-sm); padding:1rem; margin-bottom:1rem; font-size:0.92rem; color:var(--color-ink); line-height:1.5;">
+            "{{ inq.message }}"
+          </div>
+
+          <!-- Contact details -->
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; font-size:0.88rem;">
+            <div>
+              {% if inq.guest_name %}
+                <div><strong>Guest Buyer:</strong> {{ inq.guest_name }}</div>
+                <div><strong>Mobile:</strong> <a href="tel:{{ inq.guest_phone }}">{{ inq.guest_phone }}</a></div>
+                {% if inq.guest_email %}<div><strong>Email:</strong> <a href="mailto:{{ inq.guest_email }}">{{ inq.guest_email }}</a></div>{% endif %}
+                {% if inq.quantity_needed %}<div><strong>Quantity Requested:</strong> {{ inq.quantity_needed }} {{ inq.material_unit }}</div>{% endif %}
+              {% else %}
+                <div><strong>Registered User:</strong> {{ inq.sender_name }}</div>
+                <div><strong>Mobile:</strong> <a href="tel:{{ inq.sender_phone }}">{{ inq.sender_phone or 'Not listed' }}</a></div>
+                <div><strong>Email:</strong> <a href="mailto:{{ inq.sender_email }}">{{ inq.sender_email }}</a></div>
+              {% endif %}
+              <div style="font-size:0.75rem; color:var(--color-muted); margin-top:0.25rem;">Received {{ inq.created_at }}</div>
+            </div>
+
+            <!-- Status Actions -->
+            <form action="/exchanges/inquiries/{{ inq.id }}/status" method="POST" style="display:flex; gap:0.5rem; align-items:center;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="status" class="form-control" style="font-size:0.85rem; padding:0.35rem 0.6rem; min-height:34px;">
+                <option value="New" {% if inq.status == 'New' %}selected{% endif %}>New</option>
+                <option value="Called back" {% if inq.status == 'Called back' %}selected{% endif %}>Called back</option>
+                <option value="Closed" {% if inq.status == 'Closed' %}selected{% endif %}>Closed</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline">Update</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div style="text-align:center; padding:4rem 1rem; background:var(--surface-card); border:1px dashed var(--border-color); border-radius:var(--radius-card);">
+      <h3 style="font-size:1.2rem; margin-bottom:0.5rem;">No Inquiries Yet</h3>
+      <p style="color:var(--color-muted); font-size:0.9rem;">When potential buyers ask questions or send guest inquiries on your listings, they will show up here.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -49,10 +49,36 @@
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem;">
-          <a href="/auth/change-password" class="btn btn-outline">Change Password</a>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; flex-wrap:wrap; gap:0.5rem;">
+          <div style="display:flex; gap:0.5rem;">
+            <a href="/auth/change-password" class="btn btn-outline">Change Password</a>
+            <a href="/auth/export-data" class="btn btn-outline" title="Download your personal profile, listings and exchange history">Download My Data</a>
+          </div>
           <button type="submit" class="btn btn-primary">Save Profile</button>
         </div>
+      </form>
+    </div>
+
+    <!-- Danger Zone: Delete Account -->
+    <div style="background: var(--surface-card); border: 1px solid var(--color-danger); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+      <h3 style="font-size: 1.2rem; color: var(--color-danger); margin-bottom: 0.5rem;">Danger Zone: Delete Account</h3>
+      <p style="color:var(--color-muted); font-size:0.88rem; line-height:1.6; margin-bottom:1.25rem;">
+        Permanently remove your account, all active surplus listings, open requirements, and uploaded photos. Any active pending exchange requests will be cancelled automatically. This action cannot be undone.
+      </p>
+
+      <form action="/auth/delete-account" method="POST" onsubmit="return confirm('Are you completely sure you want to delete your account? All active listings and requirements will be removed.');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
+          <div class="form-group">
+            <label class="form-label" for="del-password">Your Password *</label>
+            <input type="password" id="del-password" name="password" class="form-control" placeholder="Enter account password" required autocomplete="current-password">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="del-confirm">Type DELETE to confirm *</label>
+            <input type="text" id="del-confirm" name="confirm_text" class="form-control" placeholder="DELETE" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-danger">Permanently Delete My Account</button>
       </form>
     </div>
 

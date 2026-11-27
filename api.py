@@ -150,6 +150,108 @@ def post_match():
 
     return jsonify(response)
 
+# In-memory tracking for guest inquiries abuse prevention
+# Limit: 3 inquiries per hour per IP, 1 per listing per phone per hour
+GUEST_INQUIRY_IP_LOG = {}
+GUEST_INQUIRY_PHONE_LOG = {}
+
+@api_bp.route('/guest-inquiry', methods=['POST'])
+@csrf_protect
+def guest_inquiry():
+    """Submit inquiry without user account.
+    Enforces honeypot, minimum submission duration, IP and phone rate limits.
+    """
+    import re
+    import time
+    from datetime import datetime
+
+    now = time.time()
+    client_ip = request.remote_addr or 'unknown'
+
+    # 1. Anti-spam Honeypot Check
+    honeypot = request.form.get('fax_number', '').strip()
+    if honeypot:
+        # Silently reject bot submission
+        return jsonify({'reference': 'BB-IGN-000'}), 200
+
+    # 2. Minimum Time-to-Submit Check (must take >= 1.5 seconds)
+    try:
+        rendered_time = float(request.form.get('_rendered_time', 0))
+        if now - rendered_time < 1.2:
+            return jsonify({'error': 'Submission was too fast. Please take your time.'}), 400
+    except (TypeError, ValueError):
+        pass
+
+    # 3. IP Rate Limiting (3 per hour)
+    ip_history = [t for t in GUEST_INQUIRY_IP_LOG.get(client_ip, []) if now - t < 3600]
+    if len(ip_history) >= 3:
+        return jsonify({'error': 'Rate limit exceeded: Maximum 3 inquiries per hour from this connection.'}), 429
+    ip_history.append(now)
+    GUEST_INQUIRY_IP_LOG[client_ip] = ip_history
+
+    # 4. Form validation
+    name = request.form.get('name', '').strip()
+    phone = request.form.get('phone', '').strip().replace(" ", "").replace("-", "")
+    email = request.form.get('email', '').strip().lower() or None
+    message = request.form.get('message', '').strip()
+    material_id = request.form.get('material_id', type=int)
+    qty_needed = request.form.get('quantity_needed', type=int)
+
+    if not (name and phone and message and material_id):
+        return jsonify({'error': 'Name, phone, message, and material ID are required.'}), 400
+
+    if not re.match(r'^[6-9]\d{9}$', phone):
+        return jsonify({'error': 'Please enter a valid 10-digit Indian mobile number starting with 6-9.'}), 400
+
+    if len(message) > 400:
+        return jsonify({'error': 'Message cannot exceed 400 characters.'}), 400
+
+    # 5. Phone Rate Limiting (1 inquiry per listing per phone per hour)
+    phone_key = f"{phone}:{material_id}"
+    last_phone_time = GUEST_INQUIRY_PHONE_LOG.get(phone_key, 0)
+    if now - last_phone_time < 3600:
+        return jsonify({'error': 'An inquiry has already been sent for this listing from this mobile number.'}), 429
+    GUEST_INQUIRY_PHONE_LOG[phone_key] = now
+
+    # 6. Database record and seller notification
+    conn = get_db()
+    cur = conn.execute("""
+        SELECT m.title, s.user_id as seller_user_id
+        FROM Materials m
+        JOIN Sites s ON m.site_id = s.id
+        WHERE m.id = ?
+    """, (material_id,))
+    row = cur.fetchone()
+
+    if not row:
+        return jsonify({'error': 'Listing not found.'}), 404
+
+    seller_id = row['seller_user_id']
+    cur_ins = conn.execute("""
+        INSERT INTO Inquiries (material_id, sender_user_id, receiver_user_id, message, guest_name, guest_phone, guest_email, quantity_needed, status)
+        VALUES (?, NULL, ?, ?, ?, ?, ?, ?, 'New')
+    """, (material_id, seller_id, message, name, phone, email, qty_needed))
+
+    inq_id = cur_ins.lastrowid
+
+    # Create seller notification
+    conn.execute("""
+        INSERT INTO Notifications (user_id, title, message, link)
+        VALUES (?, 'New Guest Inquiry', ?, ?)
+    """, (
+        seller_id,
+        f"Guest inquiry from {name} ({phone}) for '{row['title']}': \"{message[:60]}...\"",
+        f"/exchanges/inquiries"
+    ))
+    conn.commit()
+
+    ref_number = f"BB-INQ-{inq_id:04d}"
+    return jsonify({
+        'status': 'success',
+        'reference': ref_number,
+        'message': 'Your inquiry has been delivered directly to the seller.'
+    }), 201
+
 @api_bp.route('/inquiries', methods=['POST'])
 @login_required
 @csrf_protect

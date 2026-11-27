@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS Users (
     gst_number TEXT,
     password_hash TEXT NOT NULL,
     is_admin INTEGER NOT NULL DEFAULT 0 CHECK (is_admin IN (0, 1)),
+    deleted_at DATETIME DEFAULT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -66,7 +67,8 @@ CREATE TABLE IF NOT EXISTS Materials (
     condition TEXT NOT NULL CHECK (condition IN ('NEW', 'GOOD', 'FAIR', 'SALVAGED')),
     allow_partial INTEGER NOT NULL DEFAULT 1 CHECK (allow_partial IN (0, 1)),
     min_order INTEGER NOT NULL DEFAULT 1 CHECK (min_order >= 1),
-    status TEXT NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Paused', 'Sold Out', 'Deleted')),
+    show_phone_publicly INTEGER NOT NULL DEFAULT 0 CHECK (show_phone_publicly IN (0, 1)),
+    status TEXT NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Paused', 'Sold Out', 'Deleted', 'Removed')),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (site_id) REFERENCES Sites(id) ON DELETE CASCADE,
@@ -120,13 +122,18 @@ CREATE TABLE IF NOT EXISTS Transactions (
     FOREIGN KEY (seller_user_id) REFERENCES Users(id) ON DELETE CASCADE
 );
 
--- 9. Inquiries (Direct Messaging on Listings)
+-- 9. Inquiries (Direct Messaging on Listings & Guest Inquiries)
 CREATE TABLE IF NOT EXISTS Inquiries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     material_id INTEGER NOT NULL,
-    sender_user_id INTEGER NOT NULL,
+    sender_user_id INTEGER,
     receiver_user_id INTEGER NOT NULL,
     message TEXT NOT NULL,
+    guest_name TEXT,
+    guest_phone TEXT,
+    guest_email TEXT,
+    quantity_needed INTEGER,
+    status TEXT NOT NULL DEFAULT 'New' CHECK (status IN ('New', 'Called back', 'Closed')),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (material_id) REFERENCES Materials(id) ON DELETE CASCADE,
     FOREIGN KEY (sender_user_id) REFERENCES Users(id) ON DELETE CASCADE,

@@ -15,7 +15,13 @@
       <strong>2. Location Data:</strong> Construction site coordinates are used strictly for distance computation and map visualization within the exchange platform.
     </p>
     <p>
-      <strong>3. Data Security:</strong> Passwords are cryptographically salted and hashed. Session cookies are secured with HttpOnly and SameSite=Lax flags. We never sell contractor information to commercial ad networks.
+      <strong>3. Data Security:</strong> Passwords are cryptographically salted and hashed using PBKDF2:SHA256. Session cookies are secured with HttpOnly and SameSite=Lax flags. We never sell contractor information to commercial ad networks.
+    </p>
+    <p>
+      <strong>4. Account Deletion & Right to Erasure:</strong> Registered users can permanently delete their account at any time via Profile &rarr; Settings &rarr; Danger Zone. Upon deletion, all active surplus listings, open requirements, and uploaded photos are purged from storage. Active pending exchange requests are cancelled automatically. To protect transactional and tax audit continuity, historical completed exchange records are preserved by anonymizing the user identifier (clearing phone, organisation, GSTIN, and replacing the name with "Deleted user").
+    </p>
+    <p>
+      <strong>5. Data Portability:</strong> Users can download an export of their complete account data, listings, site details, and exchange history in standard JSON format via the "Download My Data" feature.
     </p>
   </div>
 </div>
