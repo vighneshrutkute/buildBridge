@@ -11,7 +11,7 @@ This guide describes the complete, step-by-step procedure for deploying **BuildB
    `https://yourusername.pythonanywhere.com`
 
 > [!NOTE]
-> On PythonAnywhere's free "Beginner" plan, external outbound internet access is restricted to an allowlist of public sites. BuildBridge is 100% self-contained and uses local SQLite with WAL mode, requiring zero paid external database or background worker services. Leaflet and Google Fonts load on the client browser.
+> On PythonAnywhere's free "Beginner" plan, external outbound internet access is restricted to an allowlist of public sites. BuildBridge is 100% self-contained and uses local SQLite with WAL mode, requiring zero paid external database or background worker services. Leaflet and Google Fonts load directly in the client browser.
 
 ---
 
@@ -70,34 +70,37 @@ EOF
 Initialize the database schema and load realistic Indian construction surplus data:
 
 ```bash
-# Reset and populate schema with realistic datasets
+# Ensure upload folder exists
+mkdir -p static/uploads
+
+# Seed database with 31 nationwide sites across 20+ cities
 python seed.py --reset
 ```
 
-Verify that the CLI demo outputs the optimal plan:
-
+Verify that `buildbridge.db` has been created with WAL mode active:
 ```bash
-python demo_matching.py
+sqlite3 buildbridge.db "PRAGMA journal_mode;"
+# Expected output: wal
 ```
 
 ---
 
-## 5. Configure Web App & WSGI File
+## 5. Configure WSGI Application in PythonAnywhere Web Tab
 
-1. Navigate to the **Web** tab on the PythonAnywhere dashboard.
+1. Go to the **Web** tab in the PythonAnywhere dashboard.
 2. Click **Add a new web app**, choose **Manual configuration**, and select **Python 3.11**.
-3. Under the **Virtualenv** section, set the path:
+3. Under **Virtualenv**, set the path to your virtual environment:
    `/home/yourusername/.virtualenvs/buildbridge-venv`
-4. Under the **Code** section, set:
+4. Under **Code**, set:
    - **Source code**: `/home/yourusername/buildbridge`
    - **Working directory**: `/home/yourusername/buildbridge`
-5. Click on the **WSGI configuration file** link (e.g. `/var/www/yourusername_pythonanywhere_com_wsgi.py`), clear all default contents, and paste:
+5. Click on the **WSGI configuration file** link (`/var/www/yourusername_pythonanywhere_com_wsgi.py`). Delete everything in that file and paste:
 
 ```python
 import sys
 import os
 
-# Project root directory
+# Define project home
 project_home = '/home/yourusername/buildbridge'
 if project_home not in sys.path:
     sys.path.insert(0, project_home)
@@ -106,35 +109,35 @@ if project_home not in sys.path:
 from dotenv import load_dotenv
 load_dotenv(os.path.join(project_home, '.env'))
 
-# Set explicit paths
-os.environ['DATABASE_PATH'] = os.path.join(project_home, 'buildbridge.db')
-os.environ['UPLOAD_FOLDER'] = os.path.join(project_home, 'static', 'uploads')
-os.environ['JUDGE_PIN'] = 'bridge2026'
-
-# Import WSGI application factory
-from wsgi import application
+# Import application factory
+from app import create_app
+application = create_app()
 ```
 
-Click **Save**.
+6. Click **Save** in the top-right corner.
 
 ---
 
-## 6. Static File Mappings
+## 6. Configure Static Files Mappings
 
-In the **Web** tab under **Static files**, configure static routing to let the PythonAnywhere web server serve CSS, JS, icons, and uploads directly:
+In the **Web** tab, scroll down to the **Static files** section and add the following two URL mappings:
 
-| URL | Directory |
+| URL | Directory Path |
 |---|---|
 | `/static/` | `/home/yourusername/buildbridge/static` |
 | `/static/uploads/` | `/home/yourusername/buildbridge/static/uploads` |
 
+*PythonAnywhere's Nginx web server will now serve all static CSS, JS, category photography WebP images, and PWA icons directly with zero Python overhead.*
+
 ---
 
-## 7. Enable HTTPS & Reload
+## 7. Reload and Test the Live Site
 
-1. Under the **Security** section on the Web tab, toggle **Force HTTPS** to `ON`.
-2. Scroll to the top and click the green **Reload yourusername.pythonanywhere.com** button.
-3. Open `https://yourusername.pythonanywhere.com` in your browser.
-
-> [!IMPORTANT]
-> **Monthly Free Tier Extension**: Free PythonAnywhere web apps run for 3 months at a time. Click the **Run until 3 months from today** button on the Web tab once per month to keep the app active.
+1. Scroll to the top of the **Web** tab and click the green **Reload yourusername.pythonanywhere.com** button.
+2. Open your live site: `https://yourusername.pythonanywhere.com`
+3. Verify the features:
+   - Cold-start arch animation displays on first visit.
+   - Nationwide India Leaflet map renders at `[22.5, 79.0]`.
+   - Browse listings displays authentic category photos.
+   - PWA manifest loads at `/manifest.webmanifest`.
+   - About page has the hidden dot button (`.`) that opens the Judge modal with PIN `bridge2026`.

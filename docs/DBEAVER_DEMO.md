@@ -28,17 +28,20 @@ This guide explains how to connect to `buildbridge.db` using **DBeaver Community
 4. Inspect the foreign key links:
    - `Sites.user_id` -> `Users.id` (ON DELETE CASCADE)
    - `Materials.site_id` -> `Sites.id` (ON DELETE CASCADE)
+   - `ListingImages.material_id` -> `Materials.id` (ON DELETE CASCADE)
    - `Transactions.material_id` -> `Materials.id` (ON DELETE CASCADE)
    - `Transactions.request_id` -> `Requests.id` (ON DELETE SET NULL)
+   - `Inquiries.material_id` -> `Materials.id` (ON DELETE CASCADE)
+   - `Inquiries.user_id` -> `Users.id` (ON DELETE SET NULL for guest inquiries)
 
 ---
 
-## 3. Three Demonstration Queries
+## 3. Four Demonstration Queries
 
 Open a new SQL script editor in DBeaver (`Command + ]` or right-click connection -> **SQL Editor**):
 
 ### Query 1: Multi-Table JOIN (Active Surplus with Yard Coordinates & Seller Details)
-Demonstrates 3NF relational normalization by combining materials, categories, yard locations, and contractor contacts:
+Demonstrates 3NF relational normalization by combining materials, categories, yard locations, and contractor contacts across India:
 
 ```sql
 SELECT
@@ -54,12 +57,12 @@ SELECT
     s.latitude,
     s.longitude,
     u.name AS seller_name,
-    u.phone AS seller_contact
+    CASE WHEN m.show_phone_publicly = 1 THEN u.phone ELSE 'Contact via Platform' END AS seller_contact
 FROM Materials m
 JOIN Sites s ON m.site_id = s.id
 JOIN Users u ON s.user_id = u.id
 JOIN Categories c ON m.category_id = c.id
-WHERE m.status = 'Active'
+WHERE m.status = 'Active' AND u.deleted_at IS NULL
 ORDER BY m.id ASC;
 ```
 
@@ -70,11 +73,11 @@ Demonstrates aggregation and environmental impact computation across completed s
 
 ```sql
 SELECT
-    c.name AS category,
+    c.name AS category_name,
     COUNT(t.id) AS completed_exchanges,
     SUM(t.allocated_quantity) AS total_units_reused,
-    ROUND(SUM(t.total_price), 2) AS total_economic_value_inr,
-    ROUND(SUM(t.allocated_quantity) * 2.40, 2) AS co2e_avoided_kg
+    ROUND(SUM(t.allocated_quantity) * 2.4, 2) AS estimated_avoided_co2_kg,
+    ROUND(SUM(t.allocated_quantity * m.price_per_unit), 2) AS total_value_exchanged_inr
 FROM Transactions t
 JOIN Materials m ON t.material_id = m.id
 JOIN Categories c ON m.category_id = c.id
@@ -85,46 +88,38 @@ ORDER BY total_units_reused DESC;
 
 ---
 
-### Query 3: Audit & Transaction Consistency Check
-Inspects the automated trigger entries recorded in `ChangeLog` for material updates and inventory decrements:
+### Query 3: Audit Trail & Trigger Log Verification
+Demonstrates DBMS triggers (`trg_materials_audit`, `trg_transactions_audit`) capturing automatic mutation records in `ChangeLog`:
 
 ```sql
 SELECT
-    cl.Change_ID,
-    cl.Table_Name,
-    cl.Record_ID,
-    cl.Action,
-    cl.Changed_At,
-    CASE
-        WHEN cl.Table_Name = 'Materials' THEN (SELECT title FROM Materials WHERE id = cl.Record_ID)
-        WHEN cl.Table_Name = 'Transactions' THEN (SELECT status FROM Transactions WHERE id = cl.Record_ID)
-        ELSE NULL
-    END AS details
-FROM ChangeLog cl
-ORDER BY cl.Change_ID DESC
-LIMIT 20;
+    id AS audit_id,
+    table_name,
+    action,
+    record_id,
+    timestamp,
+    payload
+FROM ChangeLog
+ORDER BY id DESC
+LIMIT 15;
 ```
 
 ---
 
-## 4. Running the Same in Terminal `sqlite3`
+### Query 4: Guest Inquiries and Account Anonymization Inspection
+Demonstrates Phase 4 guest inquiry logging and user deletion integrity:
 
-You can also run these checks directly in the macOS terminal:
-
-```bash
-# Open interactive terminal session
-sqlite3 buildbridge.db
-
-# Enable pretty column headers
-.headers on
-.mode column
-
-# Verify schema
-.schema
-
-# Run transaction check
-SELECT id, material_id, allocated_quantity, status, total_price FROM Transactions;
-
-# Exit
-.quit
+```sql
+SELECT
+    i.id AS inquiry_id,
+    m.title AS material_title,
+    i.guest_name,
+    i.guest_phone,
+    i.quantity_needed,
+    i.status,
+    i.created_at
+FROM Inquiries i
+JOIN Materials m ON i.material_id = m.id
+WHERE i.user_id IS NULL
+ORDER BY i.id DESC;
 ```

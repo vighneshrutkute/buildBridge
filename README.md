@@ -1,22 +1,16 @@
 # BuildBridge – Construction Surplus Material Exchange and Reuse Platform
 
-> **A lightweight, mobile-first web app (installable PWA) for construction sites, contractors, and material yards in India to exchange surplus building inventory through intelligent algorithmic matching.**
+> **A lightweight, mobile-first web app (installable PWA) for construction sites, contractors, and material yards across India to exchange surplus building inventory through intelligent smart matching.**
 
 ---
 
 ## 1. Project Overview
 
-**BuildBridge** is an engineering-first construction surplus material exchange and reuse platform built as a 5th-semester CSE mini project (Data Structures & Algorithms + Database Management Systems + Computer Networks + Software Engineering). In India, construction projects generate over 150 million tonnes of building surplus annually—much of which ends up in landfills due to supply-demand fragmentation. BuildBridge connects nearby yards and contractors to catalog excess materials (bricks, cement bags, TMT steel, vitrified tiles, sand, timber, pipes, and fixtures) and find matching supplies. Its central algorithmic innovation is **Smart Suggestions**: given a buyer requirement (such as "1,000 bricks"), the platform formulates the optimal combination of nearby suppliers that fulfills the required quantity with minimal leftover and the shortest cumulative transit distance.
-
-**Engineering Team (5th Sem CSE):**
-- **Sritej Kadam** – Full-Stack Engineering & Geodesic Calculation
-- **Tejas Ajit Huddar** – Database Architecture & Transactional Lifecycle
-- **Vighnesh Ashok Rutkute** – DSA Matching Pipeline & Heuristic Optimization
-- **Vrushabh Patil** – Mobile-First PWA & Component UI Engineering
+**BuildBridge** is an engineering-first construction surplus material exchange and reuse platform developed by 5th-semester engineering students (Data Structures & Algorithms + Database Management Systems + Computer Networks + Software Engineering). In India, construction projects generate over 150 million tonnes of building surplus annually—much of which ends up in landfills due to supply-demand fragmentation. BuildBridge connects yards, builders, and contractors across the country to catalog excess materials (bricks, cement bags, TMT steel, vitrified tiles, sand, timber, pipes, and fixtures) and find matching supplies. Its central capability is **Smart Suggestions**: given a buyer requirement (such as "1,000 bricks"), the platform formulates the optimal combination of nearby suppliers that fulfills the required quantity with minimal leftover and the shortest cumulative transit distance.
 
 ---
 
-## 2. Core Architecture & Curriculum Highlights
+## 2. Core Architecture Highlights
 
 - **No AI/ML**: Built strictly on deterministic Data Structures, Algorithms, and Relational Database principles.
 - **DSA Constraint**: **Zero use of Python's built-in `sorted()`, `list.sort()`, or `heapq`** anywhere in the matching engine:
@@ -33,12 +27,13 @@
   - Flask application factory with modular Blueprints (`auth`, `listings`, `requests`, `exchanges`, `api`, `judge`, `admin`, `pages`)
   - Session-bound cryptographic CSRF protection on all mutating requests
   - Password hashing via `werkzeug.security` (`pbkdf2:sha256`)
-  - In-memory rate limiting against brute-force attempts (5 failed attempts per 10 minutes)
+  - In-memory rate limiting against brute-force attempts and guest inquiry spam (honeypot + IP/phone limits)
   - `HttpOnly` and `SameSite=Lax` cookie hardening
+  - Account deletion with historical transaction anonymization and "Download My Data" JSON export
 - **Client & PWA**:
-  - Progressive Web Application (`manifest.webmanifest`, service worker offline caching at `/offline`, custom splash screen, standalone installation prompt)
-  - "Blueprint & Brick" visual design system with CSS custom properties and light/dark theme adaptation
-  - Pinned Leaflet 1.9.4 OpenStreetMap integration with real-time short-polling (`/api/changes?since=<id>`)
+  - Progressive Web Application (`manifest.webmanifest`, service worker offline caching at `/offline`, cold-start arch bridge animation, standalone installation prompt)
+  - "Blueprint & Brick" visual design system with CSS custom properties, instant light/dark boot without flash, and system theme auto-detection
+  - Pinned Leaflet 1.9.4 OpenStreetMap nationwide India view (`[22.5, 79.0]`) with real-time short-polling (`/api/changes?since=<id>`)
 
 ---
 
@@ -57,14 +52,14 @@ cd buildbridge
 # Install pinned dependencies
 pip install -r requirements.txt
 
-# Rebuild database with comprehensive Indian surplus seed data
+# Rebuild database with comprehensive nationwide Indian surplus seed data (31 sites across 20+ cities)
 python seed.py --reset
 
 # Start local development server
 python app.py
 ```
 
-The application will be live at **`http://127.0.0.1:5002`**.
+The application will be live at **`http://127.0.0.1:5001`** (or `5002`).
 
 ---
 
@@ -74,7 +69,7 @@ The application will be live at **`http://127.0.0.1:5002`**.
 ```bash
 python -m unittest discover -s tests -v
 ```
-*Executes all 24 test suites covering MinHeap, Binary Search, Merge Sort, Matching Heuristics, Guest/User/Admin workflows, and Hidden Judge verification.*
+*Executes all 38 test suites covering MinHeap, Binary Search, Merge Sort, Matching Heuristics, Guest/User/Admin workflows, Account Deletion & Guest Inquiries, Theme System, and Hidden Judge verification.*
 
 ### Run CLI Matching Demonstration
 ```bash
@@ -88,14 +83,15 @@ python demo_matching.py
 
 All accounts are created by `python seed.py --reset`:
 
-| Role | Email | Password | Site / Organization |
+| Role | Email | Password | Location / Organization |
 |---|---|---|---|
-| **System Admin** | `admin@buildbridge.in` | `AdminPass123!` | BuildBridge Foundation, Belagavi |
-| **Contractor 1** | `sritej@kadaminfra.in` | `BuilderPass123!` | Kadam Infrastructure, Belagavi (Site R & B) |
-| **Contractor 2** | `tejas@huddarconstructions.in` | `BuilderPass123!` | Huddar & Sons, Hubballi Logistics Yard |
-| **Contractor 3** | `vighnesh@rutkuteprojects.in` | `BuilderPass123!` | Rutkute Civil Engineering, Dharwad |
-| **Contractor 4** | `vrushabh@patilbuild.in` | `BuilderPass123!` | Patil Builders, Bengaluru TechPark |
-| **Supplier 5** | `rajesh@belagavibricks.in` | `BuilderPass123!` | Belagavi Kiln Suppliers (Sites A & C) |
+| **System Admin** | `admin@buildbridge.in` | `AdminPass123!` | BuildBridge National Operations, New Delhi |
+| **Contractor 1 (Hyderabad)** | `ramesh@deccaninfra.in` | `BuilderPass123!` | Deccan Infrastructure (Sites R & B - Hyderabad) |
+| **Contractor 2 (Hyderabad)** | `rajesh@hyderabadkilns.in` | `BuilderPass123!` | Hyderabad Brick Kilns (Sites A & C - Hyderabad) |
+| **Contractor 3 (Bengaluru)** | `anand@mysorebuild.in` | `BuilderPass123!` | Mysore Constructions, Bengaluru Tech Hub |
+| **Contractor 4 (Chennai)** | `priya@cholaepc.in` | `BuilderPass123!` | Chola EPC Projects, Chennai Harbour Yard |
+| **Contractor 5 (Kolkata)** | `amit@bengalconstruct.in` | `BuilderPass123!` | Bengal Construction Syndicate, Kolkata New Town |
+| **Contractor 6 (Mumbai)** | `sunita@konkaninfra.in` | `BuilderPass123!` | Konkan Infrastructure, Mumbai BKC Depot |
 
 ---
 
@@ -104,8 +100,8 @@ All accounts are created by `python seed.py --reset`:
 Per project requirements, academic evaluators have access to a dedicated evaluation console with full DSA and DBMS inspection:
 
 1. Navigate to the **About Page** (`/about`).
-2. Near the bottom footer line, locate the discreet symbol (`●` / `©`).
-3. Click the symbol to open the security modal.
+2. At the end of the student mini project sentence, locate the tiny discreet low-contrast dot (`.`).
+3. Click the dot to open the Judge Security Modal.
 4. Enter the **Judge PIN**: **`bridge2026`**
 5. Upon authentication, you will be redirected to **`/judge`**:
    - **DSA Lab Visualizer**: Stepper through Filter $\to$ Merge Sort $\to$ Greedy Builds $\to$ Min-Heap $\to$ Binary Search $\to$ Bounded Exact Check with real data state snapshots.
