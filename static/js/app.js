@@ -3,12 +3,18 @@
  */
 
 // Theme Switcher System (Light, Dark, System)
+function getEffectiveTheme(theme) {
+  if (theme === 'dark' || theme === 'light') return theme;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
 function applyTheme(theme) {
-  let effective = theme;
-  if (theme === 'system') {
-    effective = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  }
+  const pref = (theme === 'light' || theme === 'dark' || theme === 'system') ? theme : 'system';
+  const effective = getEffectiveTheme(pref);
+
   document.documentElement.setAttribute('data-theme', effective);
+  document.documentElement.setAttribute('data-theme-pref', pref);
+
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
     metaTheme.setAttribute('content', effective === 'dark' ? '#12161E' : '#E4572E');
@@ -19,9 +25,23 @@ function applyTheme(theme) {
   const iconMoon = document.getElementById('theme-icon-moon');
   const iconSys = document.getElementById('theme-icon-system');
   if (iconSun && iconMoon && iconSys) {
-    iconSun.style.display = theme === 'light' ? 'block' : 'none';
-    iconMoon.style.display = theme === 'dark' ? 'block' : 'none';
-    iconSys.style.display = theme === 'system' ? 'block' : 'none';
+    iconSun.style.display = pref === 'light' ? 'block' : 'none';
+    iconMoon.style.display = pref === 'dark' ? 'block' : 'none';
+    iconSys.style.display = pref === 'system' ? 'block' : 'none';
+  }
+
+  // Highlight active item in dropdown menu
+  document.querySelectorAll('.theme-menu-item').forEach(btn => {
+    btn.classList.toggle('active-theme', btn.dataset.themeOption === pref);
+  });
+
+  // Sync profile radio buttons if present
+  const radio = document.getElementById('theme-radio-' + pref);
+  if (radio) radio.checked = true;
+
+  // Sync map theme if set to 'auto'
+  if (typeof syncMapTheme === 'function') {
+    syncMapTheme();
   }
 }
 
@@ -32,11 +52,47 @@ function setTheme(theme) {
   if (menu) menu.style.display = 'none';
 }
 
-function toggleThemeMenu() {
+function toggleThemeMenu(e) {
+  if (e) e.stopPropagation();
   const menu = document.getElementById('theme-menu');
   if (menu) {
-    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+    const isOpen = menu.style.display === 'block';
+    menu.style.display = isOpen ? 'none' : 'block';
   }
+}
+
+// Separate Map Theme Control
+function applyMapTheme(mapThemePref) {
+  const pref = mapThemePref || localStorage.getItem('bb-map-theme') || 'auto';
+  const mapEls = [
+    document.getElementById('main-leaflet-map'),
+    document.getElementById('plan-leaflet-map')
+  ].filter(Boolean);
+
+  const appTheme = document.documentElement.getAttribute('data-theme') || 'light';
+  let resolved = pref;
+  if (pref === 'auto') {
+    resolved = appTheme === 'dark' ? 'dark' : 'light';
+  }
+
+  mapEls.forEach(el => {
+    el.classList.remove('map-theme-light', 'map-theme-dark', 'map-theme-blueprint', 'map-theme-warm');
+    el.classList.add('map-theme-' + resolved);
+  });
+
+  const sel = document.getElementById('map-theme-select');
+  if (sel && sel.value !== pref) {
+    sel.value = pref;
+  }
+}
+
+function setMapTheme(mapThemePref) {
+  localStorage.setItem('bb-map-theme', mapThemePref);
+  applyMapTheme(mapThemePref);
+}
+
+function syncMapTheme() {
+  applyMapTheme(localStorage.getItem('bb-map-theme') || 'auto');
 }
 
 // Close theme menu when clicking outside
@@ -48,14 +104,26 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Sync theme icon on load and listen for system preference changes
+// Sync theme icon on load, watch system theme, and auto-dismiss toasts
 window.addEventListener('DOMContentLoaded', () => {
   const saved = localStorage.getItem('bb-theme') || 'system';
   applyTheme(saved);
+
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (localStorage.getItem('bb-theme') === 'system') {
+    if ((localStorage.getItem('bb-theme') || 'system') === 'system') {
       applyTheme('system');
     }
+  });
+
+  // Toast Auto-Dismiss
+  const toasts = document.querySelectorAll('.toast');
+  toasts.forEach(toast => {
+    setTimeout(() => {
+      toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(-10px)';
+      setTimeout(() => toast.remove(), 400);
+    }, 4500);
   });
 });
 
@@ -76,23 +144,10 @@ if ('serviceWorker' in navigator) {
 window.addEventListener('load', () => {
   const splash = document.getElementById('bb-launch-splash');
   if (splash) {
-    // Ensure splash DOM node is removed smoothly after animation completes (1.55s)
     setTimeout(() => {
       splash.remove();
-    }, 1550);
+    }, 2950);
   }
-});
-
-  // Toast Auto-Dismiss
-  const toasts = document.querySelectorAll('.toast');
-  toasts.forEach(toast => {
-    setTimeout(() => {
-      toast.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateY(-10px)';
-      setTimeout(() => toast.remove(), 400);
-    }, 4500);
-  });
 });
 
 // PWA Install Prompt Banner

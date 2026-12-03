@@ -44,6 +44,25 @@ class TestThemeSystem(unittest.TestCase):
         self.assertIn(':root[data-theme="dark"]', css)
         self.assertIn('--bg-paper', css)
         self.assertIn('--map-tile-filter', css)
+        self.assertIn('.map-theme-dark', css)
+        self.assertIn('.map-theme-light', css)
+
+    def test_map_separate_theme_control(self):
+        """Ensure /map offers independent map theme options."""
+        res = self.client.get('/map')
+        html = res.get_data(as_text=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('map-theme-select', html)
+        self.assertIn('setMapTheme', html)
+
+    def test_app_js_no_syntax_errors(self):
+        """Verify app.js balanced delimiters and presence of theme functions."""
+        res = self.client.get('/static/js/app.js')
+        js = res.get_data(as_text=True)
+        self.assertIn('function applyTheme', js)
+        self.assertIn('function setMapTheme', js)
+        self.assertEqual(js.count('{'), js.count('}'))
+        self.assertEqual(js.count('('), js.count(')'))
 
 if __name__ == '__main__':
     unittest.main()

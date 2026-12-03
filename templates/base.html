@@ -85,7 +85,7 @@
   </script>
 
   <!-- PWA Install Banner -->
-  <div id="pwa-install-banner" style="display:none; background-color:var(--color-ink); color:#FFFFFF; padding:0.6rem 1.25rem; align-items:center; justify-content:space-between; font-size:0.88rem; z-index:95;">
+  <div id="pwa-install-banner" style="display:none; background-color:#14213D; color:#FFFFFF; padding:0.6rem 1.25rem; align-items:center; justify-content:space-between; font-size:0.88rem; z-index:95;">
     <div style="display:flex; align-items:center; gap:0.6rem;">
       <span style="background:var(--color-primary); padding:3px 7px; border-radius:4px; font-weight:700;">App</span>
       <span>Install BuildBridge on your home screen for quick offline access!</span>
@@ -130,19 +130,19 @@
       <div class="header-actions">
         <!-- Theme Toggle Switcher -->
         <div class="theme-switcher-dropdown" style="position:relative;">
-          <button type="button" class="btn btn-sm btn-outline theme-toggle-btn" onclick="toggleThemeMenu()" aria-label="Toggle theme mode" style="padding:0.4rem; display:flex; align-items:center; justify-content:center;">
+          <button type="button" class="btn btn-sm btn-outline theme-toggle-btn" onclick="toggleThemeMenu(event)" aria-label="Toggle theme mode" title="Change Theme (Light / Dark / System)" style="padding:0.4rem; display:flex; align-items:center; justify-content:center;">
             <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
             <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <svg id="theme-icon-system" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           </button>
-          <div id="theme-menu" style="display:none; position:absolute; right:0; top:calc(100% + 6px); background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-sm); box-shadow:var(--shadow-hover); z-index:1000; min-width:130px; padding:0.25rem 0;">
-            <button type="button" onclick="setTheme('light')" class="theme-menu-item" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
+          <div id="theme-menu" style="display:none; position:absolute; right:0; top:calc(100% + 6px); background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-sm); box-shadow:var(--shadow-hover); z-index:1000; min-width:140px; padding:0.25rem 0;">
+            <button type="button" data-theme-option="light" onclick="setTheme('light')" class="theme-menu-item" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
               <span>☀️ Light</span>
             </button>
-            <button type="button" onclick="setTheme('dark')" class="theme-menu-item" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
+            <button type="button" data-theme-option="dark" onclick="setTheme('dark')" class="theme-menu-item" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
               <span>🌙 Dark</span>
             </button>
-            <button type="button" onclick="setTheme('system')" class="theme-menu-item" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
+            <button type="button" data-theme-option="system" onclick="setTheme('system')" class="theme-menu-item" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
               <span>💻 System</span>
             </button>
           </div>

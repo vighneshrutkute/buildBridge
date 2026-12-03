@@ -56,92 +56,161 @@
   --transition-fast: 0.18s ease;
 }
 
-/* Explicit Dark Theme */
+/* Explicit Dark Theme (Always overrides system when chosen) */
 :root[data-theme="dark"] {
   --bg-paper: #12161E;
   --surface-card: #1B2230;
   --surface-raised: #232B3D;
   --color-ink: #EAEFF5;
-  --color-muted: #9AA5B8;
-  --color-subtle: #68758A;
+  --color-muted: #A4B0C2;
+  --color-subtle: #78869B;
   --color-primary: #F0653B;
-  --color-primary-hover: #E4572E;
-  --color-primary-light: rgba(240, 101, 59, 0.18);
-  --color-secondary: #4D88C7;
-  --color-secondary-hover: #3A6EA5;
-  --color-secondary-light: rgba(77, 136, 199, 0.18);
+  --color-primary-hover: #FF784E;
+  --color-primary-light: rgba(240, 101, 59, 0.20);
+  --color-secondary: #5B99DB;
+  --color-secondary-hover: #427EC0;
+  --color-secondary-light: rgba(91, 153, 219, 0.20);
   --color-success: #5DB884;
   --color-success-light: rgba(93, 184, 132, 0.18);
   --color-warning: #F5AF47;
   --color-warning-light: rgba(245, 175, 71, 0.18);
-  --color-danger: #E04E3F;
-  --color-danger-light: rgba(224, 78, 63, 0.18);
+  --color-danger: #EB5E50;
+  --color-danger-light: rgba(235, 94, 80, 0.18);
   --border-color: #2B3547;
-  --border-color-dark: #3A475E;
+  --border-color-dark: #3C4961;
 
   --blueprint-grid-color: rgba(234, 239, 245, 0.04);
-  --blueprint-line-color: rgba(234, 239, 245, 0.08);
+  --blueprint-line-color: rgba(234, 239, 245, 0.09);
 
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.65);
 
-  --map-tile-filter: brightness(0.7) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3);
+  --map-tile-filter: brightness(0.65) invert(1) contrast(2.4) hue-rotate(200deg) saturate(0.35);
   --photo-brightness: 0.88;
 }
 
-/* System Preference (when no explicit theme stored or data-theme="system") */
+/* System Preference Fallback (only when no explicit light/dark data-theme is set) */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
     --bg-paper: #12161E;
     --surface-card: #1B2230;
     --surface-raised: #232B3D;
     --color-ink: #EAEFF5;
-    --color-muted: #9AA5B8;
-    --color-subtle: #68758A;
+    --color-muted: #A4B0C2;
+    --color-subtle: #78869B;
     --color-primary: #F0653B;
-    --color-primary-hover: #E4572E;
-    --color-primary-light: rgba(240, 101, 59, 0.18);
-    --color-secondary: #4D88C7;
-    --color-secondary-hover: #3A6EA5;
-    --color-secondary-light: rgba(77, 136, 199, 0.18);
+    --color-primary-hover: #FF784E;
+    --color-primary-light: rgba(240, 101, 59, 0.20);
+    --color-secondary: #5B99DB;
+    --color-secondary-hover: #427EC0;
+    --color-secondary-light: rgba(91, 153, 219, 0.20);
     --color-success: #5DB884;
     --color-success-light: rgba(93, 184, 132, 0.18);
     --color-warning: #F5AF47;
     --color-warning-light: rgba(245, 175, 71, 0.18);
-    --color-danger: #E04E3F;
-    --color-danger-light: rgba(224, 78, 63, 0.18);
+    --color-danger: #EB5E50;
+    --color-danger-light: rgba(235, 94, 80, 0.18);
     --border-color: #2B3547;
-    --border-color-dark: #3A475E;
+    --border-color-dark: #3C4961;
 
     --blueprint-grid-color: rgba(234, 239, 245, 0.04);
-    --blueprint-line-color: rgba(234, 239, 245, 0.08);
+    --blueprint-line-color: rgba(234, 239, 245, 0.09);
 
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
-    --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.5);
-    --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.6);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.55);
+    --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.65);
 
-    --map-tile-filter: brightness(0.7) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3);
+    --map-tile-filter: brightness(0.65) invert(1) contrast(2.4) hue-rotate(200deg) saturate(0.35);
     --photo-brightness: 0.88;
   }
 }
 
-/* Subtle tile layer filter for dark mode Leaflet maps & photo dimming */
+/* Subtle tile layer filter for dark mode & independent Map Theme classes */
 .leaflet-tile-pane {
   filter: var(--map-tile-filter);
+  transition: filter 0.25s ease;
 }
+
+.map-theme-light .leaflet-tile-pane {
+  filter: none !important;
+}
+
+.map-theme-dark .leaflet-tile-pane {
+  filter: brightness(0.65) invert(1) contrast(2.4) hue-rotate(200deg) saturate(0.35) !important;
+}
+
+.map-theme-blueprint .leaflet-tile-pane {
+  filter: brightness(0.72) invert(1) contrast(2.0) hue-rotate(195deg) saturate(0.65) !important;
+}
+
+.map-theme-warm .leaflet-tile-pane {
+  filter: sepia(0.28) contrast(1.04) brightness(0.97) !important;
+}
+
+.map-theme-dark .leaflet-popup-content-wrapper,
+.map-theme-dark .leaflet-popup-tip,
+.map-theme-blueprint .leaflet-popup-content-wrapper,
+.map-theme-blueprint .leaflet-popup-tip {
+  background: #1B2230;
+  color: #EAEFF5;
+}
+
+.map-theme-dark .map-popup-title,
+.map-theme-blueprint .map-popup-title {
+  color: #EAEFF5 !important;
+}
+
+.map-theme-dark .map-popup-meta,
+.map-theme-blueprint .map-popup-meta {
+  color: #A4B0C2 !important;
+}
+
+.map-theme-light .leaflet-popup-content-wrapper,
+.map-theme-light .leaflet-popup-tip {
+  background: #FFFFFF;
+  color: #14213D;
+}
+
 .card-media-wrap img,
 #main-product-img {
   filter: brightness(var(--photo-brightness));
 }
 
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
-    --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.45);
-    --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.6);
-  }
+:root[data-theme="dark"] .card-favorite-btn {
+  background-color: rgba(27, 34, 48, 0.9);
+  color: #EAEFF5;
+}
+
+:root[data-theme="dark"] .card-favorite-btn.active {
+  background-color: #1B2230;
+  color: var(--color-primary);
+}
+
+:root[data-theme="dark"] .suggestions-strip {
+  background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+  border: 1px solid var(--border-color);
+}
+
+:root[data-theme="dark"] .theme-menu-item:hover {
+  background-color: var(--surface-raised);
+}
+
+.theme-menu-item:hover {
+  background-color: var(--surface-raised);
+}
+
+.theme-menu-item.active-theme {
+  font-weight: 700;
+  color: var(--color-primary) !important;
+  background-color: var(--color-primary-light);
+}
+
+:root[data-theme="dark"] select.form-control option {
+  background-color: #1B2230;
+  color: #EAEFF5;
 }
 
 /* ==========================================================================
@@ -373,7 +442,26 @@ button, input, select, textarea {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .header-inner {
+    gap: 0.5rem;
+  }
+  .brand-link {
+    font-size: 1.15rem;
+    gap: 0.45rem;
+  }
+  .brand-logo-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .header-actions .btn-sm {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.8rem;
+  }
 }
 
 /* ==========================================================================
