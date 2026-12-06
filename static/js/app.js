@@ -38,11 +38,6 @@ function applyTheme(theme) {
   // Sync profile radio buttons if present
   const radio = document.getElementById('theme-radio-' + pref);
   if (radio) radio.checked = true;
-
-  // Sync map theme if set to 'auto'
-  if (typeof syncMapTheme === 'function') {
-    syncMapTheme();
-  }
 }
 
 function setTheme(theme) {
@@ -59,40 +54,6 @@ function toggleThemeMenu(e) {
     const isOpen = menu.style.display === 'block';
     menu.style.display = isOpen ? 'none' : 'block';
   }
-}
-
-// Separate Map Theme Control
-function applyMapTheme(mapThemePref) {
-  const pref = mapThemePref || localStorage.getItem('bb-map-theme') || 'auto';
-  const mapEls = [
-    document.getElementById('main-leaflet-map'),
-    document.getElementById('plan-leaflet-map')
-  ].filter(Boolean);
-
-  const appTheme = document.documentElement.getAttribute('data-theme') || 'light';
-  let resolved = pref;
-  if (pref === 'auto') {
-    resolved = appTheme === 'dark' ? 'dark' : 'light';
-  }
-
-  mapEls.forEach(el => {
-    el.classList.remove('map-theme-light', 'map-theme-dark', 'map-theme-blueprint', 'map-theme-warm');
-    el.classList.add('map-theme-' + resolved);
-  });
-
-  const sel = document.getElementById('map-theme-select');
-  if (sel && sel.value !== pref) {
-    sel.value = pref;
-  }
-}
-
-function setMapTheme(mapThemePref) {
-  localStorage.setItem('bb-map-theme', mapThemePref);
-  applyMapTheme(mapThemePref);
-}
-
-function syncMapTheme() {
-  applyMapTheme(localStorage.getItem('bb-map-theme') || 'auto');
 }
 
 // Close theme menu when clicking outside

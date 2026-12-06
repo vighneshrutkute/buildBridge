@@ -128,50 +128,24 @@
   }
 }
 
-/* Subtle tile layer filter for dark mode & independent Map Theme classes */
+/* Subtle tile layer filter for dark mode Leaflet maps */
 .leaflet-tile-pane {
   filter: var(--map-tile-filter);
   transition: filter 0.25s ease;
 }
 
-.map-theme-light .leaflet-tile-pane {
-  filter: none !important;
-}
-
-.map-theme-dark .leaflet-tile-pane {
-  filter: brightness(0.65) invert(1) contrast(2.4) hue-rotate(200deg) saturate(0.35) !important;
-}
-
-.map-theme-blueprint .leaflet-tile-pane {
-  filter: brightness(0.72) invert(1) contrast(2.0) hue-rotate(195deg) saturate(0.65) !important;
-}
-
-.map-theme-warm .leaflet-tile-pane {
-  filter: sepia(0.28) contrast(1.04) brightness(0.97) !important;
-}
-
-.map-theme-dark .leaflet-popup-content-wrapper,
-.map-theme-dark .leaflet-popup-tip,
-.map-theme-blueprint .leaflet-popup-content-wrapper,
-.map-theme-blueprint .leaflet-popup-tip {
+:root[data-theme="dark"] .leaflet-popup-content-wrapper,
+:root[data-theme="dark"] .leaflet-popup-tip {
   background: #1B2230;
   color: #EAEFF5;
 }
 
-.map-theme-dark .map-popup-title,
-.map-theme-blueprint .map-popup-title {
+:root[data-theme="dark"] .map-popup-title {
   color: #EAEFF5 !important;
 }
 
-.map-theme-dark .map-popup-meta,
-.map-theme-blueprint .map-popup-meta {
+:root[data-theme="dark"] .map-popup-meta {
   color: #A4B0C2 !important;
-}
-
-.map-theme-light .leaflet-popup-content-wrapper,
-.map-theme-light .leaflet-popup-tip {
-  background: #FFFFFF;
-  color: #14213D;
 }
 
 .card-media-wrap img,
@@ -1484,22 +1458,48 @@ textarea {
 }
 
 /* ==========================================================================
-   Cold-Start Launch Splash Screen & Arch Animation
+   Cold-Start Launch Splash Screen & Engineered Arch Animation (~2.85s)
    ========================================================================== */
 .bb-launch-splash {
   position: fixed;
   inset: 0;
   z-index: 99999;
-  background-color: #14213D;
+  background-color: var(--bg-paper);
+  color: var(--color-ink);
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: auto;
   overflow: hidden;
-  animation: bbSplashContainer 0.4s ease 1.1s forwards, bbSplashDismiss 0.1s linear 1.8s forwards;
+  cursor: pointer;
+  animation: bbSplashContainer 0.45s cubic-bezier(0.4, 0, 0.2, 1) 2.4s forwards, bbSplashDismiss 0.05s linear 2.9s forwards;
+}
+
+:root[data-theme="dark"] .bb-launch-splash {
+  background-color: #14213D;
+  color: #F6F1E9;
+}
+
+.bb-launch-splash.bb-splash-fast-exit {
+  animation: bbSplashContainer 0.25s ease forwards, bbSplashDismiss 0.05s linear 0.26s forwards !important;
+}
+
+.bb-splash-blueprint-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--blueprint-grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--blueprint-grid-color) 1px, transparent 1px),
+    linear-gradient(var(--blueprint-line-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--blueprint-line-color) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+  opacity: 0;
+  animation: bbGridReveal 0.8s ease 0s forwards;
 }
 
 .bb-splash-inner {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1512,149 +1512,230 @@ textarea {
   overflow: visible;
 }
 
-.bb-stone-base {
+.bb-deck-beam,
+.bb-deck-accent {
   opacity: 0;
-  animation: bbFadeIn 0.35s ease 0.05s forwards;
+  transform-origin: center center;
+  animation: bbDeckExpand 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+}
+
+.bb-tower {
+  opacity: 0;
+  transform-origin: center bottom;
+}
+
+.bb-tower-left {
+  animation: bbTowerRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards;
+}
+
+.bb-tower-right {
+  animation: bbTowerRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+}
+
+.bb-cable {
+  opacity: 0;
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: bbCableDraw 0.55s ease 0.85s forwards;
 }
 
 .bb-stone-1 {
   opacity: 0;
-  animation: bbSlideFromLeft 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0s forwards;
-}
-
-.bb-stone-2 {
-  opacity: 0;
-  animation: bbSlideFromLeft 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards;
-}
-
-.bb-stone-4 {
-  opacity: 0;
-  animation: bbSlideFromRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.06s forwards;
+  animation: bbSlideFromLeft 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
 }
 
 .bb-stone-5 {
   opacity: 0;
-  animation: bbSlideFromRight 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0s forwards;
+  animation: bbSlideFromRight 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.52s forwards;
+}
+
+.bb-stone-2 {
+  opacity: 0;
+  animation: bbSlideFromLeft 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.68s forwards;
+}
+
+.bb-stone-4 {
+  opacity: 0;
+  animation: bbSlideFromRight 0.48s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards;
 }
 
 .bb-keystone {
   opacity: 0;
   transform-origin: center center;
-  animation: bbDropKeystone 0.3s cubic-bezier(0.34, 1.45, 0.64, 1) 0.5s forwards;
+  animation: bbDropKeystone 0.55s cubic-bezier(0.34, 1.55, 0.64, 1) 1.15s forwards;
+}
+
+.bb-keystone-ring {
+  opacity: 0;
+  transform-origin: 256px 146px;
+  animation: bbKeystonePulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) 1.48s forwards;
+}
+
+.bb-keystone-ring-2 {
+  animation-delay: 1.58s;
 }
 
 .bb-splash-text {
   opacity: 0;
-  margin-top: 1.25rem;
-  animation: bbFadeUpText 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.8s forwards;
+  margin-top: 0.9rem;
+  animation: bbFadeUpText 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.55s forwards;
 }
 
 .bb-splash-wordmark {
-  color: #FFFFFF;
   font-family: var(--font-heading);
-  font-size: 2rem;
+  font-size: 2.35rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.bb-word-build {
+  color: var(--color-ink);
+}
+
+:root[data-theme="dark"] .bb-word-build {
+  color: #F6F1E9;
+}
+
+.bb-word-bridge {
+  color: #E4572E;
+}
+
+.bb-splash-rule {
+  width: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #3A6EA5, #E4572E);
+  margin: 0.45rem auto;
+  animation: bbRuleGrow 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.75s forwards;
 }
 
 .bb-splash-tagline {
-  color: #E4572E;
+  color: var(--color-muted);
   font-family: var(--font-body);
-  font-size: 0.95rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-top: 0.3rem;
+}
+
+.bb-splash-progress-track {
+  width: 180px;
+  height: 3px;
+  border-radius: 99px;
+  background-color: var(--border-color);
+  margin-top: 1.25rem;
+  overflow: hidden;
+  opacity: 0;
+  animation: bbFadeIn 0.3s ease 0.25s forwards;
+}
+
+.bb-splash-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #3A6EA5, #E4572E);
+  animation: bbProgressFill 2.35s cubic-bezier(0.25, 0.8, 0.25, 1) 0.1s forwards;
+}
+
+@keyframes bbGridReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes bbFadeIn {
   from { opacity: 0; }
-  to { opacity: 0.95; }
+  to { opacity: 1; }
+}
+
+@keyframes bbDeckExpand {
+  from { opacity: 0; transform: scaleX(0.15); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes bbTowerRise {
+  from { opacity: 0; transform: translateY(36px) scaleY(0.4); }
+  to { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+
+@keyframes bbCableDraw {
+  from { opacity: 0.3; stroke-dashoffset: 160; }
+  to { opacity: 1; stroke-dashoffset: 0; }
 }
 
 @keyframes bbSlideFromLeft {
-  from {
-    opacity: 0;
-    transform: translate(-45px, 20px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(0, 0);
-  }
+  from { opacity: 0; transform: translate(-55px, 24px) rotate(-10deg); }
+  to { opacity: 1; transform: translate(0, 0) rotate(0deg); }
 }
 
 @keyframes bbSlideFromRight {
-  from {
-    opacity: 0;
-    transform: translate(45px, 20px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(0, 0);
-  }
+  from { opacity: 0; transform: translate(55px, 24px) rotate(10deg); }
+  to { opacity: 1; transform: translate(0, 0) rotate(0deg); }
 }
 
 @keyframes bbDropKeystone {
-  0% {
-    opacity: 0;
-    transform: translateY(-90px);
-  }
-  15% {
-    opacity: 1;
-  }
-  75% {
-    transform: translateY(6px);
-  }
-  88% {
-    transform: translateY(-3px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  0% { opacity: 0; transform: translateY(-110px) scale(0.9); }
+  20% { opacity: 1; }
+  68% { transform: translateY(8px) scale(1.03); }
+  84% { transform: translateY(-4px) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes bbKeystonePulse {
+  0% { opacity: 0.85; transform: scale(0.5); stroke-width: 6; }
+  100% { opacity: 0; transform: scale(3.4); stroke-width: 1; }
 }
 
 @keyframes bbFadeUpText {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bbRuleGrow {
+  from { width: 0; }
+  to { width: 140px; }
+}
+
+@keyframes bbProgressFill {
+  from { width: 0%; }
+  to { width: 100%; }
 }
 
 @keyframes bbSplashContainer {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.05);
-    pointer-events: none;
-    visibility: hidden;
-  }
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.04); pointer-events: none; visibility: hidden; }
 }
 
 @keyframes bbSplashDismiss {
-  100% {
-    display: none;
-    visibility: hidden;
-  }
+  100% { display: none; visibility: hidden; }
 }
 
 /* Reduced Motion Preference Override */
 @media (prefers-reduced-motion: reduce) {
   .bb-stone,
+  .bb-tower,
+  .bb-deck-beam,
+  .bb-deck-accent,
+  .bb-cable,
   .bb-keystone,
-  .bb-splash-text {
+  .bb-splash-text,
+  .bb-splash-rule,
+  .bb-splash-blueprint-grid,
+  .bb-splash-progress-fill {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .bb-keystone-ring {
+    display: none !important;
+  }
+  .bb-splash-rule {
+    width: 140px !important;
+  }
+  .bb-splash-progress-fill {
+    width: 100% !important;
   }
   .bb-launch-splash {
-    animation: bbSplashContainer 0.3s ease 0.4s forwards, bbSplashDismiss 0.1s linear 0.75s forwards !important;
+    animation: bbSplashContainer 0.3s ease 0.45s forwards, bbSplashDismiss 0.05s linear 0.8s forwards !important;
   }
 }

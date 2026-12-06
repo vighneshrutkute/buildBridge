@@ -14,6 +14,7 @@
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-iphone12.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
   <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-iphone14pro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-ipad11.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="BuildBridge">
@@ -50,28 +51,52 @@
 </head>
 <body>
 
-  <!-- Cold-Start Launch Animation Splash Screen (Once per session) -->
-  <div id="bb-launch-splash" class="bb-launch-splash" aria-hidden="true">
+  <!-- Cold-Start Architectural Launch Splash Screen (Once per browser session, ~2.85s) -->
+  <div id="bb-launch-splash" class="bb-launch-splash" aria-hidden="true" onclick="this.classList.add('bb-splash-fast-exit')">
+    <div class="bb-splash-blueprint-grid"></div>
     <div class="bb-splash-inner">
-      <svg class="bb-splash-svg" viewBox="0 0 512 512" width="160" height="160" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g class="bb-splash-arch" transform="translate(0, 20)">
-          <!-- Ground baseline -->
-          <rect class="bb-stone bb-stone-base" x="70" y="364" width="372" height="12" rx="4" fill="#F6F1E9" />
-          <!-- 1. Left Abutment -->
-          <path class="bb-stone bb-stone-1" d="M 86 360 L 140 360 L 152 284 L 98 284 Z" fill="#F6F1E9" />
-          <!-- 2. Left Arch Haunch -->
-          <path class="bb-stone bb-stone-2" d="M 160 274 L 210 292 L 230 220 L 180 202 Z" fill="#F6F1E9" />
-          <!-- 4. Right Arch Haunch -->
-          <path class="bb-stone bb-stone-4" d="M 302 292 L 352 274 L 332 202 L 282 220 Z" fill="#F6F1E9" />
-          <!-- 5. Right Abutment -->
-          <path class="bb-stone bb-stone-5" d="M 372 360 L 426 360 L 414 284 L 360 284 Z" fill="#F6F1E9" />
-          <!-- 3. Centre Keystone (Drops in from above with bounce) -->
-          <path class="bb-keystone" d="M 234 190 L 278 190 L 288 120 L 224 120 Z" fill="#E4572E" />
+      <svg class="bb-splash-svg" viewBox="0 0 512 420" width="240" height="196" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Expanding Blueprint Ring Pulse centered on keystone -->
+        <circle class="bb-keystone-ring" cx="256" cy="146" r="24" stroke="#E4572E" stroke-width="5" />
+        <circle class="bb-keystone-ring bb-keystone-ring-2" cx="256" cy="146" r="24" stroke="#3A6EA5" stroke-width="3" />
+
+        <!-- Twin Structural Towers -->
+        <rect class="bb-tower bb-tower-left" x="92" y="138" width="28" height="178" rx="4" fill="#3A6EA5" />
+        <rect class="bb-tower bb-tower-left" x="86" y="130" width="40" height="14" rx="3" fill="currentColor" />
+        <rect class="bb-tower bb-tower-right" x="392" y="138" width="28" height="178" rx="4" fill="#3A6EA5" />
+        <rect class="bb-tower bb-tower-right" x="386" y="130" width="40" height="14" rx="3" fill="currentColor" />
+
+        <!-- Truss Tension Cables -->
+        <path class="bb-cable" d="M 120 144 Q 180 176 232 160" stroke="#5B99DB" stroke-width="4" stroke-linecap="round" />
+        <path class="bb-cable" d="M 392 144 Q 332 176 280 160" stroke="#5B99DB" stroke-width="4" stroke-linecap="round" />
+
+        <!-- Arch Voussoirs (Left & Right assembling inward) -->
+        <path class="bb-stone bb-stone-1" d="M 126 306 L 168 306 L 178 240 L 138 236 Z" fill="currentColor" />
+        <path class="bb-stone bb-stone-2" d="M 176 230 L 212 246 L 230 198 L 196 180 Z" fill="currentColor" />
+        <path class="bb-stone bb-stone-4" d="M 300 246 L 336 230 L 316 180 L 282 198 Z" fill="currentColor" />
+        <path class="bb-stone bb-stone-5" d="M 344 306 L 386 306 L 374 236 L 334 240 Z" fill="currentColor" />
+
+        <!-- Central Brick Orange Keystone (Drops & locks arch) -->
+        <g class="bb-keystone">
+          <path d="M 230 198 L 282 198 L 294 126 L 218 126 Z" fill="#E4572E" />
+          <rect x="240" y="138" width="32" height="7" rx="2" fill="#FFFFFF" opacity="0.85" />
         </g>
+
+        <!-- Horizontal Bridge Deck Beam & Orange Tie -->
+        <rect class="bb-deck-beam" x="74" y="314" width="364" height="16" rx="5" fill="currentColor" />
+        <rect class="bb-deck-accent" x="74" y="330" width="364" height="7" rx="3" fill="#E4572E" />
       </svg>
+
       <div class="bb-splash-text">
-        <div class="bb-splash-wordmark">BuildBridge</div>
-        <div class="bb-splash-tagline">Connecting Surplus to Sites</div>
+        <div class="bb-splash-wordmark">
+          <span class="bb-word-build">build</span><span class="bb-word-bridge">Bridge</span>
+        </div>
+        <div class="bb-splash-rule"></div>
+        <div class="bb-splash-tagline">SURPLUS CONSTRUCTION EXCHANGE • INDIA</div>
+      </div>
+
+      <div class="bb-splash-progress-track">
+        <div class="bb-splash-progress-fill"></div>
       </div>
     </div>
   </div>
@@ -100,13 +125,19 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="brand-link" aria-label="BuildBridge Home">
-        <svg class="brand-logo-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="15" y="45" width="70" height="35" rx="6" fill="#E4572E"/>
-          <path d="M15 65 Q50 35 85 65" stroke="#FFFFFF" stroke-width="5" fill="none"/>
-          <rect x="25" y="25" width="22" height="15" rx="3" fill="#3A6EA5"/>
-          <rect x="53" y="25" width="22" height="15" rx="3" fill="#3A6EA5"/>
+        <svg class="brand-logo-icon" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="512" height="512" rx="112" fill="#14213D"/>
+          <rect x="82" y="138" width="32" height="194" rx="4" fill="#3A6EA5"/>
+          <rect x="398" y="138" width="32" height="194" rx="4" fill="#3A6EA5"/>
+          <path d="M126 322 L170 322 L182 252 L138 248 Z" fill="#F6F1E9"/>
+          <path d="M178 242 L214 258 L232 204 L196 186 Z" fill="#F6F1E9"/>
+          <path d="M298 258 L334 242 L316 186 L280 204 Z" fill="#F6F1E9"/>
+          <path d="M342 322 L386 322 L374 248 L330 252 Z" fill="#F6F1E9"/>
+          <path d="M228 202 L284 202 L298 122 L214 122 Z" fill="#E4572E"/>
+          <rect x="64" y="330" width="384" height="22" rx="6" fill="#F6F1E9"/>
+          <rect x="64" y="352" width="384" height="12" rx="4" fill="#E4572E"/>
         </svg>
-        <span>BuildBridge</span>
+        <span>build<span style="color:var(--color-primary);">Bridge</span></span>
       </a>
 
       <!-- Desktop Search Bar -->
@@ -202,13 +233,19 @@
       <div class="footer-grid">
         <div>
           <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
-            <svg width="28" height="28" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="15" y="45" width="70" height="35" rx="6" fill="#E4572E"/>
-              <path d="M15 65 Q50 35 85 65" stroke="#FFFFFF" stroke-width="5" fill="none"/>
-              <rect x="25" y="25" width="22" height="15" rx="3" fill="#3A6EA5"/>
-              <rect x="53" y="25" width="22" height="15" rx="3" fill="#3A6EA5"/>
+            <svg width="30" height="30" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="512" height="512" rx="112" fill="#14213D"/>
+              <rect x="82" y="138" width="32" height="194" rx="4" fill="#3A6EA5"/>
+              <rect x="398" y="138" width="32" height="194" rx="4" fill="#3A6EA5"/>
+              <path d="M126 322 L170 322 L182 252 L138 248 Z" fill="#F6F1E9"/>
+              <path d="M178 242 L214 258 L232 204 L196 186 Z" fill="#F6F1E9"/>
+              <path d="M298 258 L334 242 L316 186 L280 204 Z" fill="#F6F1E9"/>
+              <path d="M342 322 L386 322 L374 248 L330 252 Z" fill="#F6F1E9"/>
+              <path d="M228 202 L284 202 L298 122 L214 122 Z" fill="#E4572E"/>
+              <rect x="64" y="330" width="384" height="22" rx="6" fill="#F6F1E9"/>
+              <rect x="64" y="352" width="384" height="12" rx="4" fill="#E4572E"/>
             </svg>
-            <span style="font-family:var(--font-heading); font-size:1.25rem; font-weight:800;">BuildBridge</span>
+            <span style="font-family:var(--font-heading); font-size:1.25rem; font-weight:800;">build<span style="color:var(--color-primary);">Bridge</span></span>
           </div>
           <p style="color:var(--color-muted); font-size:0.9rem; line-height:1.6; margin-bottom:1rem;">
             Surplus construction materials, exchanged across India. Connecting builders, contractors, and material yards to eliminate surplus waste through intelligent multi-supplier exchange.

@@ -25,18 +25,6 @@
         <option value="50">Within 50 km</option>
         <option value="100">Within 100 km</option>
       </select>
-
-      <!-- Independent Map Theme Control -->
-      <div style="display:flex; align-items:center; gap:0.35rem;">
-        <label for="map-theme-select" style="font-size:0.8rem; color:var(--color-muted); font-weight:600; white-space:nowrap;">Map Theme:</label>
-        <select id="map-theme-select" class="form-control" style="width:auto; padding:0.35rem 0.75rem; font-size:0.88rem;" onchange="setMapTheme(this.value)" aria-label="Select map theme">
-          <option value="auto">Auto (Match App)</option>
-          <option value="light">☀️ Light Street</option>
-          <option value="dark">🌙 Dark Night</option>
-          <option value="blueprint">📐 Blueprint Navy</option>
-          <option value="warm">🗺️ Warm Paper</option>
-        </select>
-      </div>
     </div>
 
     <div style="display:flex; align-items:center; gap:0.5rem;">
@@ -82,9 +70,6 @@
     }).addTo(mainMap);
 
     markerLayer = L.layerGroup().addTo(mainMap);
-    if (typeof syncMapTheme === 'function') {
-      syncMapTheme();
-    }
     fetchAndRenderMarkers();
 
     // Listen for real-time changes
