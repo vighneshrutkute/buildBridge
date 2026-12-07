@@ -95,6 +95,7 @@ def console():
         ORDER BY r.id ASC
     """)
     open_reqs = cur_reqs.fetchall()
+    sites = conn.execute("SELECT id, name, city, latitude, longitude FROM Sites ORDER BY id ASC").fetchall()
 
     # Read source code of core algorithms for read-only inspection
     dsa_dir = Config.BASE_DIR / "dsa"
@@ -110,13 +111,21 @@ def console():
     except Exception:
         sorting_source = "# Error reading sorting.py"
 
+    try:
+        with open(dsa_dir / "graph.py", "r", encoding="utf-8") as f:
+            graph_source = f.read()
+    except Exception:
+        graph_source = "# Error reading graph.py"
+
     return render_template(
         'judge/console.html',
         table_stats=table_stats,
         recent_changes=recent_changes,
         open_reqs=open_reqs,
+        sites=sites,
         heap_source=heap_source,
         sorting_source=sorting_source,
+        graph_source=graph_source,
     )
 
 @bp.route('/trace/<int:request_id>', methods=['GET'])

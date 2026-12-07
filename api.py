@@ -8,6 +8,7 @@ from db import get_db
 from security import login_required, csrf_protect
 from dsa.matching import find_best_plans
 from dsa.geo import haversine
+from dsa.graph import build_corridor_graph, dijkstra_shortest_path
 
 api_bp = Blueprint('api', __name__, url_prefix='/api')
 
@@ -307,3 +308,54 @@ def mark_all_notifications_read():
     conn.execute("UPDATE Notifications SET is_read = 1 WHERE user_id = ?", (g.user['id'],))
     conn.commit()
     return jsonify({'status': 'All notifications marked as read'})
+
+
+@api_bp.route('/route', methods=['GET'])
+def get_route():
+    """Compute weighted shortest corridor route from src to dest on the Leaflet map."""
+    conn = get_db()
+    sites = [row_to_dict(r) for r in conn.execute("SELECT id, name, city, latitude, longitude FROM Sites ORDER BY name ASC").fetchall()]
+
+    src_site_id = request.args.get('src_site_id', type=int)
+    dest_site_id = request.args.get('dest_site_id', type=int)
+    src_lat = request.args.get('src_lat', type=float)
+    src_lon = request.args.get('src_lon', type=float)
+    dest_lat = request.args.get('dest_lat', type=float)
+    dest_lon = request.args.get('dest_lon', type=float)
+
+    extra_nodes = []
+    if src_site_id:
+        src_node_id = f"site_{src_site_id}"
+    elif src_lat is not None and src_lon is not None:
+        src_node_id = "custom_src"
+        extra_nodes.append({"node_id": src_node_id, "name": request.args.get("src_name", "Origin Point"), "city": "", "lat": src_lat, "lon": src_lon, "kind": "custom"})
+    else:
+        return jsonify({'error': 'Source site or coordinates required'}), 400
+
+    if dest_site_id:
+        dest_node_id = f"site_{dest_site_id}"
+    elif dest_lat is not None and dest_lon is not None:
+        dest_node_id = "custom_dest"
+        extra_nodes.append({"node_id": dest_node_id, "name": request.args.get("dest_name", "Destination"), "city": "", "lat": dest_lat, "lon": dest_lon, "kind": "custom"})
+    else:
+        return jsonify({'error': 'Destination site or coordinates required'}), 400
+
+    nodes, adj = build_corridor_graph(sites, extra_nodes=extra_nodes)
+    route = dijkstra_shortest_path(nodes, adj, src_node_id, dest_node_id)
+    if not route:
+        return jsonify({'error': 'No corridor route found between selected points'}), 404
+
+    payload = {
+        'src': route['src'],
+        'dest': route['dest'],
+        'path_coords': route['path_coords'],
+        'hop_segments': route['hop_segments'],
+        'total_distance_km': route['total_distance_km'],
+        'explored_edges': route['explored_edges'],
+    }
+    if session.get('judge'):
+        payload['trace_steps'] = route['trace_steps']
+        payload['visited_count'] = route['visited_count']
+        payload['node_count'] = route['node_count']
+
+    return jsonify(payload)

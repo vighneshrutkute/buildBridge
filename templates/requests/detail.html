@@ -187,13 +187,47 @@
             .addTo(planLayerGroup)
             .bindPopup(`<strong>${s.site_name || 'Supplier'}</strong><br>Taking: ${s.allocated_quantity} units<br>Distance: ${s._distance} km`);
 
-          // Geodesic route polyline
-          L.polyline([[requesterLat, requesterLon], [sLat, sLon]], {
-            color: '#3A6EA5',
-            weight: 3,
-            dashArray: '6, 6',
-            opacity: 0.85
-          }).addTo(planLayerGroup);
+          // Animated shortest transit path via /api/route (fading alternate explored branches)
+          fetch(`/api/route?src_lat=${encodeURIComponent(sLat)}&src_lon=${encodeURIComponent(sLon)}&src_name=${encodeURIComponent(s.site_name || 'Supplier')}&dest_lat=${encodeURIComponent(requesterLat)}&dest_lon=${encodeURIComponent(requesterLon)}&dest_name=${encodeURIComponent(requesterName)}`)
+            .then(r => r.json())
+            .then(route => {
+              const exploredLines = [];
+              (route.explored_edges || []).forEach(e => {
+                const bg = L.polyline([[e.from_lat, e.from_lon], [e.to_lat, e.to_lon]], {
+                  color: '#3A6EA5',
+                  weight: 1.5,
+                  dashArray: '4, 6',
+                  opacity: 0.38
+                }).addTo(planLayerGroup);
+                exploredLines.push(bg);
+              });
+              setTimeout(() => {
+                exploredLines.forEach(line => line.setStyle({ opacity: 0.12 }));
+              }, 600);
+
+              const pathLatLngs = (route.path_coords || []).map(p => [p.lat, p.lon]);
+              if (pathLatLngs.length >= 2) {
+                L.polyline(pathLatLngs, {
+                  color: '#E4572E',
+                  weight: 4,
+                  opacity: 0.92
+                }).addTo(planLayerGroup);
+              } else {
+                L.polyline([[sLat, sLon], [requesterLat, requesterLon]], {
+                  color: '#E4572E',
+                  weight: 4,
+                  opacity: 0.92
+                }).addTo(planLayerGroup);
+              }
+            })
+            .catch(() => {
+              L.polyline([[requesterLat, requesterLon], [sLat, sLon]], {
+                color: '#3A6EA5',
+                weight: 3,
+                dashArray: '6, 6',
+                opacity: 0.85
+              }).addTo(planLayerGroup);
+            });
         }
       });
 

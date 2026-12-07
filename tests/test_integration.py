@@ -223,5 +223,52 @@ class TestBuildBridgeIntegration(unittest.TestCase):
         self.assertEqual(res_gen.status_code, 200)
         self.assertIn(b"Reset code", res_gen.data)
 
+        # Admin removes a listing cleanly
+        conn = get_standalone_db()
+        sample_mat = conn.execute("SELECT id, title FROM Materials WHERE status = 'Active' ORDER BY id DESC LIMIT 1").fetchone()
+        conn.close()
+        res_del_mat = self.client.post(f"/admin/listings/{sample_mat['id']}/delete", data={
+            'csrf_token': csrf
+        }, follow_redirects=True)
+        self.assertEqual(res_del_mat.status_code, 200)
+        self.assertIn(b"deleted by administrator", res_del_mat.data)
+
+        # Admin creates/finds a removable non-admin account and deletes it cleanly
+        conn = get_standalone_db()
+        from werkzeug.security import generate_password_hash
+        conn.execute(
+            "INSERT INTO Users (name, email, phone, organisation, city, password_hash, is_admin) VALUES (?, ?, ?, ?, ?, ?, 0)",
+            ("Temp Delete User", "tempdelete@example.in", "+91 90000 00001", "Temp Builders", "Pune", generate_password_hash("Pass1234!", method="pbkdf2:sha256")),
+        )
+        conn.commit()
+        temp_uid = conn.execute("SELECT id FROM Users WHERE email = 'tempdelete@example.in'").fetchone()['id']
+        conn.close()
+
+        res_del_usr = self.client.post(f"/admin/users/{temp_uid}/delete", data={
+            'csrf_token': csrf
+        }, follow_redirects=True)
+        self.assertEqual(res_del_usr.status_code, 200)
+        self.assertIn(b"permanently removed", res_del_usr.data)
+        conn = get_standalone_db()
+        self.assertIsNone(conn.execute("SELECT id FROM Users WHERE id = ?", (temp_uid,)).fetchone())
+        conn.close()
+
+    def test_public_and_judge_route_api(self):
+        """Verify /api/route returns path_coords without DSA leak for public, and trace_steps for Judge."""
+        res = self.client.get('/api/route?src_site_id=2&dest_site_id=1')
+        self.assertEqual(res.status_code, 200)
+        pub_data = res.get_json()
+        self.assertIn('path_coords', pub_data)
+        self.assertIn('total_distance_km', pub_data)
+        self.assertNotIn('trace_steps', pub_data)
+
+        # Unlock Judge mode and verify trace_steps are returned
+        self.client.post('/judge/auth', data={'judge_pin': 'bridge2026'}, follow_redirects=True)
+        jres = self.client.get('/api/route?src_site_id=2&dest_site_id=1')
+        self.assertEqual(jres.status_code, 200)
+        jdata = jres.get_json()
+        self.assertIn('trace_steps', jdata)
+        self.assertTrue(len(jdata['trace_steps']) >= 2)
+
 if __name__ == '__main__':
     unittest.main()

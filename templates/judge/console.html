@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex, nofollow">
 <style>
   .judge-tab-btn {
-    padding: 0.6rem 1.25rem;
+    padding: 0.6rem 1.15rem;
     font-family: var(--font-heading);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 700;
     border: 1px solid var(--border-color);
     background: var(--surface-card);
@@ -30,27 +30,122 @@
     background: var(--surface-card);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-card);
-    padding: 1.75rem;
-    margin-bottom: 2rem;
+    padding: 1.5rem;
+    margin-bottom: 1.75rem;
     box-shadow: var(--shadow-card);
   }
   .code-terminal {
     background: #0F172A;
     color: #38BDF8;
     font-family: var(--font-mono);
-    font-size: 0.85rem;
-    padding: 1rem 1.25rem;
+    font-size: 0.84rem;
+    padding: 0.9rem 1.15rem;
     border-radius: var(--radius-sm);
     overflow-x: auto;
-    line-height: 1.6;
-    margin: 0.5rem 0;
+    line-height: 1.55;
+    margin: 0.45rem 0;
   }
   .stage-card {
     border: 1.5px solid var(--border-color);
     border-radius: var(--radius-card);
-    padding: 1.25rem;
+    padding: 1.15rem;
     background: var(--surface-raised);
-    margin-bottom: 1rem;
+    margin-bottom: 0.9rem;
+  }
+  .pipeline-flow {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+    padding: 0.85rem;
+    background: var(--surface-raised);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+  }
+  .flow-node {
+    background: var(--surface-card);
+    border: 1.5px solid var(--color-secondary);
+    color: var(--color-ink);
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .flow-arrow {
+    color: var(--color-primary);
+    font-weight: 800;
+  }
+  .viz-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+  .viz-panel {
+    background: var(--surface-raised);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+  }
+  .bar-row {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+  }
+  .bar-track {
+    height: 10px;
+    background: var(--border-color);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 0.2rem;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3A6EA5, #E4572E);
+    border-radius: 99px;
+  }
+  .heap-root {
+    background: #14213D;
+    color: #FFF;
+    border: 2px solid #E4572E;
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.8rem;
+    font-size: 0.8rem;
+    text-align: center;
+    margin-bottom: 0.65rem;
+  }
+  .heap-children {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 0.5rem;
+  }
+  .heap-child {
+    background: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0.5rem;
+    font-size: 0.76rem;
+    text-align: center;
+  }
+  .bsearch-strip {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+  .bsearch-cell {
+    background: var(--surface-card);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  .bsearch-cell.hit {
+    border-color: var(--color-success);
+    background: rgba(76, 149, 108, 0.16);
+    font-weight: 800;
   }
 </style>
 {% endblock %}
@@ -58,15 +153,15 @@
 {% block content %}
 <div class="container" style="padding-top: 2rem; padding-bottom: 5rem;">
   <!-- Console Header -->
-  <div style="background:linear-gradient(135deg, #14213D 0%, #1E293B 100%); color:#FFFFFF; border-radius:var(--radius-card); padding:2rem; margin-bottom:2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem;">
+  <div style="background:linear-gradient(135deg, #14213D 0%, #1E293B 100%); color:#FFFFFF; border-radius:var(--radius-card); padding:1.75rem; margin-bottom:1.75rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
     <div>
       <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
         <span style="background:#E4572E; color:#FFF; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:4px; text-transform:uppercase;">Evaluator Portal</span>
         <span style="color:#94A3B8; font-size:0.85rem;">Session Active (2 Hours)</span>
       </div>
-      <h1 style="color:#FFFFFF; font-size:2rem; margin:0;">Technical & DSA Verification Console</h1>
-      <p style="color:#94A3B8; font-size:0.92rem; margin-top:0.25rem;">
-        Simple 6-concept DSA matching walkthrough, custom test form, and live database inspection.
+      <h1 style="color:#FFFFFF; font-size:1.9rem; margin:0;">Technical & DSA Verification Console</h1>
+      <p style="color:#94A3B8; font-size:0.9rem; margin-top:0.25rem;">
+        Interactive DSA visual walkthrough: 6-step smart matching, visual data structures, Dijkstra shortest path map, and SQLite audit inspection.
       </p>
     </div>
 
@@ -75,52 +170,49 @@
     </div>
   </div>
 
-  <!-- Terminal CLI Quick-Runner -->
-  <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.25rem; margin-bottom:2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-    <div>
-      <strong style="font-size:0.95rem;">Terminal CLI Commands:</strong>
-      <div style="font-family:var(--font-mono); font-size:0.82rem; color:var(--color-muted); margin-top:0.2rem;">
-        <code>python demo_matching.py</code> &nbsp;|&nbsp; <code>python -m unittest discover -s tests -v</code>
-      </div>
-    </div>
-    <div style="display:flex; gap:0.5rem;">
-      <button type="button" class="btn btn-sm btn-outline" onclick="navigator.clipboard.writeText('python demo_matching.py'); showToast('Copied: python demo_matching.py', 'success')">Copy Demo Command</button>
-      <button type="button" class="btn btn-sm btn-outline" onclick="navigator.clipboard.writeText('python -m unittest discover -s tests -v'); showToast('Copied: python -m unittest discover -s tests -v', 'success')">Copy Test Command</button>
-    </div>
-  </div>
-
   <!-- Navigation Tabs -->
-  <div style="display:flex; gap:0.5rem; margin-bottom:2rem; flex-wrap:wrap;">
-    <button type="button" class="judge-tab-btn active" onclick="switchJudgeTab('lab', this)">6-Stage DSA Visualizer</button>
-    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('trace', this)">Live Requirement Trace</button>
-    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('algo', this)">6-Concept Reference & Code</button>
-    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('db', this)">Database & Schema Inspector</button>
+  <div style="display:flex; gap:0.5rem; margin-bottom:1.75rem; flex-wrap:wrap;">
+    <button type="button" class="judge-tab-btn active" onclick="switchJudgeTab('lab', this)">1. Smart Matching Visual Lab</button>
+    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('graph', this)">2. Map Graph Shortest Path (Dijkstra)</button>
+    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('trace', this)">3. Live DB Trace</button>
+    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('algo', this)">4. Algorithms &amp; Code</button>
+    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('db', this)">5. Database Inspector</button>
   </div>
 
-  <!-- TAB 1: 6-CONCEPT DSA VISUALIZER (PRESET + CUSTOM INPUT FORM) -->
+  <!-- TAB 1: VISUAL 6-STAGE MATCHING LAB -->
   <div id="judge-tab-lab" class="judge-tab-content">
     <div class="tech-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
         <div>
           <h2 style="font-size:1.35rem;">Smart Matching Pipeline (6 Simple Steps)</h2>
-          <p style="color:var(--color-muted); font-size:0.9rem; margin-top:0.25rem;">
-            Greedy gives a good plan quickly but is not guaranteed to be perfect, so we rank several plans.
+          <p class="bb-muted" style="font-size:0.88rem; margin-top:0.2rem;">
+            Greedy gives a good plan quickly but is not guaranteed to be perfect, so we rank several plans in a Min-Heap. Zero built-in sort() or heapq.
           </p>
         </div>
         <button type="button" class="btn btn-sm btn-secondary" onclick="loadBenchmarkPreset()">Load 1,000-Bricks Preset</button>
       </div>
 
+      <!-- Visual Flow Strip -->
+      <div class="pipeline-flow" aria-label="Algorithm Pipeline Flow">
+        <span class="flow-node">1. Filter</span><span class="flow-arrow">→</span>
+        <span class="flow-node">2. Haversine (km)</span><span class="flow-arrow">→</span>
+        <span class="flow-node">3. Merge Sort</span><span class="flow-arrow">→</span>
+        <span class="flow-node">4. Greedy Selection</span><span class="flow-arrow">→</span>
+        <span class="flow-node">5. Min-Heap Rank</span><span class="flow-arrow">→</span>
+        <span class="flow-node">6. Binary Search</span>
+      </div>
+
       <!-- Custom Input Form -->
       <form onsubmit="runCustomMatch(event)" style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1rem; margin-bottom:1.5rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.75rem; align-items:end;">
-        <div class="form-group" style="margin:0;">
+        <div class="form-group bb-m0">
           <label class="form-label" for="judge-mat" style="font-size:0.8rem;">Material</label>
           <input type="text" id="judge-mat" class="form-control" value="Bricks" required>
         </div>
-        <div class="form-group" style="margin:0;">
+        <div class="form-group bb-m0">
           <label class="form-label" for="judge-qty" style="font-size:0.8rem;">Quantity Needed</label>
           <input type="number" id="judge-qty" class="form-control" value="1000" min="1" required>
         </div>
-        <div class="form-group" style="margin:0;">
+        <div class="form-group bb-m0">
           <label class="form-label" for="judge-cond" style="font-size:0.8rem;">Condition</label>
           <select id="judge-cond" class="form-control">
             <option value="GOOD" selected>GOOD</option>
@@ -129,27 +221,128 @@
             <option value="ANY">ANY</option>
           </select>
         </div>
-        <button type="submit" class="btn btn-primary">Run Custom Trace</button>
+        <button type="submit" class="btn btn-primary">Run Visual Trace</button>
       </form>
 
-      <!-- All 6 Stage Cards (Concept, Plain-English Line, Before & After) -->
-      <div id="stage-cards-container">
-        <p class="bb-muted">Loading pipeline stages...</p>
+      <!-- Live Visual Diagrams (Bars + Min-Heap Tree + Binary Search Strip) -->
+      <div class="viz-grid" id="visual-dsa-widgets">
+        <div class="viz-panel">
+          <h4 style="font-size:0.95rem; margin-bottom:0.6rem;">Distance Ranking (Merge Sort)</h4>
+          <div id="viz-distance-bars" class="bb-muted" style="font-size:0.82rem;">Running trace...</div>
+        </div>
+        <div class="viz-panel">
+          <h4 style="font-size:0.95rem; margin-bottom:0.6rem;">Min-Heap Priority Tree</h4>
+          <div id="viz-heap-tree" class="bb-muted" style="font-size:0.82rem;">Running trace...</div>
+        </div>
+        <div class="viz-panel">
+          <h4 style="font-size:0.95rem; margin-bottom:0.6rem;">Binary Search (Single-Supplier Fit)</h4>
+          <div id="viz-binary-search" class="bb-muted" style="font-size:0.82rem;">Running trace...</div>
+        </div>
       </div>
 
       <!-- Result Outcome Summary -->
-      <div id="lab-final-outcome" style="margin-top:1.5rem; background:var(--surface-raised); border-radius:var(--radius-sm); padding:1.25rem; border:1px solid var(--border-color);">
-        <h4 style="font-size:1rem; margin-bottom:0.5rem;">Ranked Supplier Plans</h4>
-        <div id="lab-outcome-text" style="font-size:0.92rem; color:var(--color-ink);"></div>
+      <div id="lab-final-outcome" style="margin-top:1.25rem; margin-bottom:1.5rem; background:var(--surface-raised); border-radius:var(--radius-sm); padding:1.15rem; border:1px solid var(--border-color);">
+        <h4 style="font-size:1rem; margin-bottom:0.45rem;">Ranked Supplier Plans</h4>
+        <div id="lab-outcome-text" style="font-size:0.9rem; color:var(--color-ink);"></div>
+      </div>
+
+      <!-- All 6 Stage Cards -->
+      <div id="stage-cards-container">
+        <p class="bb-muted">Loading pipeline stages...</p>
       </div>
     </div>
   </div>
 
-  <!-- TAB 2: LIVE REQUIREMENT TRACE -->
-  <div id="judge-tab-trace" class="judge-tab-content" style="display:none;">
+  <!-- TAB 2: GRAPH SHORTEST PATH (DIJKSTRA + PATH FADING MAP) -->
+  <div id="judge-tab-graph" class="judge-tab-content bb-hidden">
+    <div class="tech-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+        <div>
+          <h2 style="font-size:1.35rem;">Graph Shortest-Path Explorer (Dijkstra + Min-Heap)</h2>
+          <p class="bb-muted" style="font-size:0.88rem; margin-top:0.2rem;">
+            Models Indian highway &amp; intra-city corridor junctions as a weighted graph G = (V, E). Explored candidate edges fade softly while the shortest source-to-destination path animates hop-by-hop.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="loadGraphPreset('Site D', 'Site R')">Local: Site D → Site R</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="loadGraphPreset('Mumbai BKC Site', 'Delhi NCR Logistics Yard')">Cross-India: Mumbai → Delhi</button>
+        </div>
+      </div>
+
+      <!-- Graph Controls -->
+      <div style="display:flex; gap:0.65rem; flex-wrap:wrap; align-items:end; background:var(--surface-raised); padding:0.9rem; border-radius:var(--radius-sm); border:1px solid var(--border-color); margin-bottom:1rem;">
+        <div class="form-group bb-m0" style="flex:1; min-width:190px;">
+          <label class="form-label" for="judge-graph-src" style="font-size:0.78rem;">Source Node (src)</label>
+          <select id="judge-graph-src" class="form-control">
+            {% for s in sites %}
+              <option value="{{ s.id }}" data-name="{{ s.name }}" {% if s.name == 'Site D' %}selected{% endif %}>{{ s.name }} ({{ s.city }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group bb-m0" style="flex:1; min-width:190px;">
+          <label class="form-label" for="judge-graph-dest" style="font-size:0.78rem;">Destination Node (dest)</label>
+          <select id="judge-graph-dest" class="form-control">
+            {% for s in sites %}
+              <option value="{{ s.id }}" data-name="{{ s.name }}" {% if s.name == 'Site R' %}selected{% endif %}>{{ s.name }} ({{ s.city }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="button" onclick="runJudgeGraphRoute()" class="btn btn-primary">Animate Dijkstra Path</button>
+      </div>
+
+      <!-- KPI Strip -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
+        <div class="viz-panel">
+          <div class="bb-muted" style="font-size:0.75rem;">Shortest Path Distance</div>
+          <strong id="graph-kpi-dist" style="font-size:1.2rem; color:var(--color-primary);">-- km</strong>
+        </div>
+        <div class="viz-panel">
+          <div class="bb-muted" style="font-size:0.75rem;">Path Hops</div>
+          <strong id="graph-kpi-hops" style="font-size:1.2rem;">--</strong>
+        </div>
+        <div class="viz-panel">
+          <div class="bb-muted" style="font-size:0.75rem;">Nodes Settled (MinHeap)</div>
+          <strong id="graph-kpi-visited" style="font-size:1.2rem;">--</strong>
+        </div>
+        <div class="viz-panel">
+          <div class="bb-muted" style="font-size:0.75rem;">Time Complexity</div>
+          <strong style="font-size:1.1rem; font-family:var(--font-mono);">O((V + E) log V)</strong>
+        </div>
+      </div>
+
+      <!-- Interactive Leaflet Map -->
+      <div id="judge-graph-map" style="height:410px; width:100%; border-radius:var(--radius-sm); border:1px solid var(--border-color); margin-bottom:1rem;"></div>
+
+      <!-- Path Breadcrumb -->
+      <div id="graph-path-strip" style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.85rem; margin-bottom:1rem; font-size:0.88rem; font-weight:600;">
+        Click "Animate Dijkstra Path" to trace the shortest corridor route.
+      </div>
+
+      <!-- Min-Heap Relaxation Log Table -->
+      <h3 style="font-size:1.05rem; margin-bottom:0.5rem;">Dijkstra Priority Queue &amp; Relaxation Trace</h3>
+      <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.84rem; font-family:var(--font-mono);">
+          <thead>
+            <tr style="background:var(--surface-raised); border-bottom:1px solid var(--border-color); text-align:left;">
+              <th style="padding:0.5rem 0.7rem;">Pop #</th>
+              <th style="padding:0.5rem 0.7rem;">Settled Node</th>
+              <th style="padding:0.5rem 0.7rem;">Dist from Src</th>
+              <th style="padding:0.5rem 0.7rem;">Relaxed Neighbors</th>
+            </tr>
+          </thead>
+          <tbody id="judge-graph-trace-body">
+            <tr><td colspan="4" class="bb-muted" style="padding:0.75rem;">Run a graph route to see MinHeap pops and edge relaxations.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: LIVE REQUIREMENT TRACE -->
+  <div id="judge-tab-trace" class="judge-tab-content bb-hidden">
     <div class="tech-card">
       <h2 style="font-size:1.35rem; margin-bottom:0.5rem;">Live Database Requirement Trace</h2>
-      <p style="color:var(--color-muted); font-size:0.88rem; margin-bottom:1.5rem;">Select any open requirement from SQLite to inspect each of the 6 stages in real time.</p>
+      <p class="bb-muted" style="font-size:0.88rem; margin-bottom:1.25rem;">Select any open requirement from SQLite to inspect all 6 pipeline stages in real time.</p>
 
       <div class="form-group" style="max-width:480px;">
         <label class="form-label" for="trace-req-select">Select Open Database Requirement</label>
@@ -161,73 +354,80 @@
         </select>
       </div>
 
-      <div id="trace-results-container" style="display:none; margin-top:2rem;">
+      <div id="trace-results-container" class="bb-hidden" style="margin-top:1.75rem;">
         <h3 style="font-size:1.15rem; margin-bottom:1rem;">Execution Steps Log</h3>
         <div id="trace-steps-list" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 3: 6-CONCEPT REFERENCE & SOURCE CODE -->
-  <div id="judge-tab-algo" class="judge-tab-content" style="display:none;">
+  <!-- TAB 4: ALGORITHMS & CODE -->
+  <div id="judge-tab-algo" class="judge-tab-content bb-hidden">
     <div class="tech-card">
-      <h2 style="font-size:1.35rem; margin-bottom:0.75rem;">Six Core DSA Concepts Used</h2>
-      <p style="color:var(--color-muted); font-size:0.88rem; margin-bottom:1.5rem;">
-        Strict rule: <strong>No built-in sorted(), list.sort(), or heapq</strong> anywhere in the matching pipeline.
+      <h2 style="font-size:1.35rem; margin-bottom:0.75rem;">Core DSA Modules Implemented from Scratch</h2>
+      <p class="bb-muted" style="font-size:0.88rem; margin-bottom:1.25rem;">
+        Strict rule: <strong>Zero built-in sorted(), list.sort(), or heapq</strong> anywhere inside <code>dsa/</code>.
       </p>
 
-      <div style="overflow-x:auto; margin-bottom:2.5rem;">
+      <div style="overflow-x:auto; margin-bottom:2rem;">
         <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
           <thead>
             <tr style="background:var(--surface-raised); border-bottom:2px solid var(--border-color); text-align:left;">
-              <th style="padding:0.75rem 1rem;">Concept</th>
-              <th style="padding:0.75rem 1rem;">Job in BuildBridge</th>
+              <th style="padding:0.7rem 0.9rem;">Concept / Module</th>
+              <th style="padding:0.7rem 0.9rem;">Role in BuildBridge</th>
             </tr>
           </thead>
           <tbody>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Filtering</strong></td>
-              <td style="padding:0.75rem 1rem;">Drop listings with the wrong material or condition, or sold out</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Filtering</strong> (<code>dsa/filtering.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;">Drop inactive listings, wrong material/condition, or out-of-range yards</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Merge sort</strong></td>
-              <td style="padding:0.75rem 1rem;">Order listings by distance (nearest first) and by quantity</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Haversine Distance</strong> (<code>dsa/geo.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;">Compute great-circle distance in km between supplier and requester coordinates</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Binary search</strong></td>
-              <td style="padding:0.75rem 1rem;">Find the smallest single listing that is big enough</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Merge Sort</strong> (<code>dsa/sorting.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;">Stable O(n log n) ordering by distance (nearest) and quantity</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Greedy method</strong></td>
-              <td style="padding:0.75rem 1rem;">Go down the sorted list taking from each supplier until the need is met</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Greedy Allocation</strong> (<code>dsa/matching.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;">Build multi-supplier plans across 3 sorted orderings (Nearest, Largest, Smallest)</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Min-heap (priority queue)</strong></td>
-              <td style="padding:0.75rem 1rem;">Keep the best plan on top: least leftover, then shortest distance</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Min-Heap</strong> (<code>dsa/heap.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;">Rank matching plans by (leftover, distance) and power Dijkstra edge relaxation</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Distance formula</strong></td>
-              <td style="padding:0.75rem 1rem;">Kilometres between two latitude/longitude points (Haversine)</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Binary Search</strong> (<code>dsa/searching.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;">O(log n) single-supplier lower-bound check</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-color);">
+              <td style="padding:0.7rem 0.9rem;"><strong>Dijkstra Graph Routing</strong> (<code>dsa/graph.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;">O((V + E) log V) shortest corridor path from Source Yard to Destination Yard</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3 style="font-size:1.15rem; margin-bottom:0.5rem;">Pure Python Min-Heap (dsa/heap.py)</h3>
+      <h3 style="font-size:1.1rem; margin-bottom:0.4rem;">Min-Heap (dsa/heap.py)</h3>
       <div class="code-terminal">{{ heap_source }}</div>
 
-      <h3 style="font-size:1.15rem; margin-top:2rem; margin-bottom:0.5rem;">Pure Python Merge Sort (dsa/sorting.py)</h3>
+      <h3 style="font-size:1.1rem; margin-top:1.75rem; margin-bottom:0.4rem;">Merge Sort (dsa/sorting.py)</h3>
       <div class="code-terminal">{{ sorting_source }}</div>
+
+      <h3 style="font-size:1.1rem; margin-top:1.75rem; margin-bottom:0.4rem;">Dijkstra Graph Routing (dsa/graph.py)</h3>
+      <div class="code-terminal">{{ graph_source }}</div>
     </div>
   </div>
 
-  <!-- TAB 4: DATABASE & SCHEMA INSPECTOR -->
-  <div id="judge-tab-db" class="judge-tab-content" style="display:none;">
+  <!-- TAB 5: DATABASE & SCHEMA INSPECTOR -->
+  <div id="judge-tab-db" class="judge-tab-content bb-hidden">
     <div class="tech-card">
       <h2 style="font-size:1.35rem; margin-bottom:0.5rem;">SQLite 3 Database Inspector (WAL Mode)</h2>
-      <p style="color:var(--color-muted); font-size:0.88rem; margin-bottom:1.5rem;">Foreign keys enforced, WAL journal mode enabled, and audit triggers logging DML changes.</p>
+      <p class="bb-muted" style="font-size:0.88rem; margin-bottom:1.5rem;">Foreign keys enforced, WAL journal mode enabled, and audit triggers logging DML changes.</p>
 
-      <h3 style="font-size:1.1rem; margin-bottom:0.75rem;">Database Tables & Live Row Counts</h3>
+      <h3 style="font-size:1.1rem; margin-bottom:0.75rem;">Database Tables &amp; Live Row Counts</h3>
       <div class="judge-metrics-grid">
         {% for stat in table_stats %}
           <div style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:0.75rem 1rem;">
@@ -267,11 +467,108 @@
 </div>
 
 <script>
+  let judgeGraphMap = null;
+  let judgeGraphLayer = null;
+  let judgeGraphTimers = [];
+
   function switchJudgeTab(tabId, btnEl) {
-    document.querySelectorAll('.judge-tab-content').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.judge-tab-content').forEach(el => {
+      el.style.display = 'none';
+      el.classList.add('bb-hidden');
+    });
     document.querySelectorAll('.judge-tab-btn').forEach(btn => btn.classList.remove('active'));
-    document.getElementById(`judge-tab-${tabId}`).style.display = 'block';
+    const target = document.getElementById(`judge-tab-${tabId}`);
+    if (target) {
+      target.style.display = 'block';
+      target.classList.remove('bb-hidden');
+    }
     if (btnEl) btnEl.classList.add('active');
+
+    if (tabId === 'graph') {
+      setTimeout(() => {
+        initJudgeGraphMap();
+        runJudgeGraphRoute();
+      }, 120);
+    }
+  }
+
+  function renderVisualMatchDiagrams(data, reqQty) {
+    // 1. Merge sort bars from Distance step output ("Site D: 400u @ 1.92km, ...")
+    const steps = data.steps || [];
+    const mergeStep = steps.find(s => s.stage === 'Merge sort');
+    const barBox = document.getElementById('viz-distance-bars');
+    if (barBox && mergeStep) {
+      const entries = (mergeStep.output || '').split(',').map(s => s.trim()).filter(Boolean);
+      const parsed = entries.map(item => {
+        const m = item.match(/^(.+?):\s*(\d+)u\s*@\s*([\d.]+)km/);
+        return m ? { name: m[1], qty: Number(m[2]), km: Number(m[3]) } : null;
+      }).filter(Boolean);
+      if (parsed.length > 0) {
+        const maxKm = Math.max(...parsed.map(p => p.km), 1);
+        barBox.innerHTML = parsed.map((p, idx) => `
+          <div class="bar-row">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${idx + 1}. ${p.name}</strong>
+              <span>${p.km} km (${p.qty}u)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.max(12, Math.round((p.km / maxKm) * 100))}%;"></div></div>
+          </div>
+        `).join('');
+      } else {
+        barBox.textContent = mergeStep.output;
+      }
+    }
+
+    // 2. Min-Heap tree diagram from ranked plans
+    const heapBox = document.getElementById('viz-heap-tree');
+    const plans = data.plans || [];
+    if (heapBox) {
+      if (plans.length === 0) {
+        heapBox.textContent = 'Heap empty (no matching candidates).';
+      } else {
+        const root = plans[0];
+        const children = plans.slice(1);
+        heapBox.innerHTML = `
+          <div class="heap-root">
+            <div style="font-size:0.7rem; color:#F59E0B; text-transform:uppercase;">Heap Root (Min)</div>
+            <strong>${root.label || 'Plan 1'}</strong><br>
+            leftover: ${root.leftover} • ${root.total_distance} km
+          </div>
+          ${children.length ? `
+            <div class="heap-children">
+              ${children.map(ch => `
+                <div class="heap-child">
+                  <strong>${ch.label || 'Candidate'}</strong><br>
+                  left: ${ch.leftover} • ${ch.total_distance} km
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+      }
+    }
+
+    // 3. Binary search sorted-quantity strip
+    const bsBox = document.getElementById('viz-binary-search');
+    const bsStep = steps.find(s => s.stage === 'Binary search');
+    if (bsBox && bsStep) {
+      const cells = (bsStep.input || '').split(',').map(s => s.trim()).filter(Boolean);
+      const fitQty = data.single_fit ? Number(data.single_fit.quantity) : null;
+      bsBox.innerHTML = `
+        <div style="font-size:0.8rem; margin-bottom:0.35rem;">Sorted Quantities vs Target <strong>${reqQty}</strong>:</div>
+        <div class="bsearch-strip">
+          ${cells.map(c => {
+            const m = c.match(/^(.+?):\s*(\d+)u/);
+            const qty = m ? Number(m[2]) : 0;
+            const isHit = fitQty !== null && qty === fitQty;
+            return `<div class="bsearch-cell ${isHit ? 'hit' : ''}">${m ? `${m[1]}<br>${qty}` : c}</div>`;
+          }).join('')}
+        </div>
+        <div style="margin-top:0.55rem; font-size:0.82rem; font-weight:700; color:${fitQty ? 'var(--color-success)' : 'var(--color-primary)'};">
+          Result: ${bsStep.output}
+        </div>
+      `;
+    }
   }
 
   function renderStageCards(containerId, steps) {
@@ -287,16 +584,16 @@
       card.className = 'stage-card';
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-          <strong style="font-size:1.05rem; color:var(--color-ink);">${idx + 1}. ${st.concept}</strong>
+          <strong style="font-size:1.02rem; color:var(--color-ink);">${idx + 1}. ${st.concept}</strong>
         </div>
-        <p style="font-size:0.9rem; color:var(--color-muted); margin-bottom:0.75rem;">${st.explanation}</p>
+        <p style="font-size:0.88rem; color:var(--color-muted); margin-bottom:0.65rem;">${st.explanation}</p>
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; font-size:0.82rem;">
           <div>
-            <strong style="color:var(--color-muted); text-transform:uppercase; font-size:0.75rem;">Before:</strong>
+            <strong style="color:var(--color-muted); text-transform:uppercase; font-size:0.73rem;">Before:</strong>
             <div class="code-terminal">${st.input}</div>
           </div>
           <div>
-            <strong style="color:var(--color-muted); text-transform:uppercase; font-size:0.75rem;">After:</strong>
+            <strong style="color:var(--color-muted); text-transform:uppercase; font-size:0.73rem;">After:</strong>
             <div class="code-terminal">${st.output}</div>
           </div>
         </div>
@@ -319,6 +616,7 @@
         })
       });
       const data = await res.json();
+      renderVisualMatchDiagrams(data, Number(quantity));
       renderStageCards('stage-cards-container', data.steps || []);
 
       const outEl = document.getElementById('lab-outcome-text');
@@ -356,11 +654,132 @@
       const res = await fetch(`/judge/trace/${reqId}`);
       if (!res.ok) return;
       const data = await res.json();
-      document.getElementById('trace-results-container').style.display = 'block';
+      const box = document.getElementById('trace-results-container');
+      box.style.display = 'block';
+      box.classList.remove('bb-hidden');
       renderStageCards('trace-steps-list', data.steps || []);
     } catch (e) {
       console.warn('Trace error:', e);
     }
+  }
+
+  function initJudgeGraphMap() {
+    if (judgeGraphMap) {
+      judgeGraphMap.invalidateSize();
+      return;
+    }
+    judgeGraphMap = L.map('judge-graph-map').setView([20.5, 78.9], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(judgeGraphMap);
+    judgeGraphLayer = L.layerGroup().addTo(judgeGraphMap);
+  }
+
+  function loadGraphPreset(srcName, destName) {
+    const srcSel = document.getElementById('judge-graph-src');
+    const destSel = document.getElementById('judge-graph-dest');
+    for (const opt of srcSel.options) {
+      if (opt.dataset.name === srcName) srcSel.value = opt.value;
+    }
+    for (const opt of destSel.options) {
+      if (opt.dataset.name === destName) destSel.value = opt.value;
+    }
+    runJudgeGraphRoute();
+  }
+
+  async function runJudgeGraphRoute() {
+    initJudgeGraphMap();
+    judgeGraphTimers.forEach(t => clearTimeout(t));
+    judgeGraphTimers = [];
+    if (judgeGraphLayer) judgeGraphLayer.clearLayers();
+
+    const srcId = document.getElementById('judge-graph-src').value;
+    const destId = document.getElementById('judge-graph-dest').value;
+    if (!srcId || !destId || srcId === destId) {
+      showToast('Pick different Source and Destination nodes.', 'info');
+      return;
+    }
+
+    const res = await fetch(`/api/route?src_site_id=${encodeURIComponent(srcId)}&dest_site_id=${encodeURIComponent(destId)}`);
+    const data = await res.json();
+    if (!res.ok) return;
+
+    const hops = data.hop_segments || [];
+    document.getElementById('graph-kpi-dist').textContent = `${data.total_distance_km} km`;
+    document.getElementById('graph-kpi-hops').textContent = `${hops.length}`;
+    document.getElementById('graph-kpi-visited').textContent = `${data.visited_count || hops.length} / ${data.node_count || '--'}`;
+
+    const chainNames = (data.path_coords || []).map(p => p.name);
+    document.getElementById('graph-path-strip').innerHTML =
+      `<span style="color:var(--color-muted); margin-right:6px;">Shortest Path:</span>` +
+      chainNames.map(n => `<span style="color:var(--color-ink);">${n}</span>`).join(' <span style="color:var(--color-primary);">→</span> ') +
+      ` <strong style="color:var(--color-primary); margin-left:8px;">(${data.total_distance_km} km)</strong>`;
+
+    // Render MinHeap relaxation log
+    const tbody = document.getElementById('judge-graph-trace-body');
+    const steps = data.trace_steps || [];
+    tbody.innerHTML = steps.map(st => `
+      <tr style="border-bottom:1px solid var(--border-color); ${st.reached_dest ? 'background:rgba(228,87,46,0.12);' : ''}">
+        <td style="padding:0.45rem 0.7rem;">#${st.step}</td>
+        <td style="padding:0.45rem 0.7rem;"><strong>${st.node_name}</strong>${st.reached_dest ? ' (DEST)' : ''}</td>
+        <td style="padding:0.45rem 0.7rem;">${st.dist_km} km</td>
+        <td style="padding:0.45rem 0.7rem; color:var(--color-muted);">${(st.relaxed && st.relaxed.length) ? st.relaxed.join(' | ') : 'Target settled'}</td>
+      </tr>
+    `).join('');
+
+    // Draw explored edges first, then fade non-optimal branches
+    const explored = [];
+    (data.explored_edges || []).forEach(e => {
+      const l = L.polyline([[e.from_lat, e.from_lon], [e.to_lat, e.to_lon]], {
+        color: '#3A6EA5',
+        weight: 2,
+        dashArray: '4, 6',
+        opacity: 0.55
+      }).addTo(judgeGraphLayer);
+      explored.push(l);
+    });
+
+    judgeGraphTimers.push(setTimeout(() => {
+      explored.forEach(l => l.setStyle({ opacity: 0.14, weight: 1.5 }));
+    }, 700));
+
+    const bounds = (data.path_coords || []).map(p => [p.lat, p.lon]);
+    if (bounds.length) judgeGraphMap.fitBounds(bounds, { padding: [45, 45] });
+
+    const srcIcon = L.divIcon({
+      className: 'judge-src-pin',
+      html: `<div style="background:#2A9D8F; color:#FFF; font-weight:800; font-size:10px; padding:3px 7px; border-radius:99px; border:2px solid #FFF;">SRC</div>`,
+      iconSize: [42, 22],
+      iconAnchor: [21, 11]
+    });
+    const destIcon = L.divIcon({
+      className: 'judge-dest-pin',
+      html: `<div style="background:#E4572E; color:#FFF; font-weight:800; font-size:10px; padding:3px 7px; border-radius:99px; border:2px solid #FFF;">DEST</div>`,
+      iconSize: [46, 22],
+      iconAnchor: [23, 11]
+    });
+    L.marker([data.src.lat, data.src.lon], { icon: srcIcon }).addTo(judgeGraphLayer);
+    L.marker([data.dest.lat, data.dest.lon], { icon: destIcon }).addTo(judgeGraphLayer);
+
+    hops.forEach((hop, i) => {
+      judgeGraphTimers.push(setTimeout(() => {
+        L.polyline([[hop.from_lat, hop.from_lon], [hop.to_lat, hop.to_lon]], {
+          color: '#E4572E',
+          weight: 5,
+          opacity: 0.95
+        }).addTo(judgeGraphLayer).bindTooltip(`${hop.from_name} → ${hop.to_name}: ${hop.distance_km} km`);
+        if (i > 0) {
+          L.circleMarker([hop.from_lat, hop.from_lon], {
+            radius: 5,
+            color: '#FFF',
+            weight: 2,
+            fillColor: '#E4572E',
+            fillOpacity: 1
+          }).addTo(judgeGraphLayer);
+        }
+      }, 220 * (i + 1)));
+    });
   }
 
   window.addEventListener('load', loadBenchmarkPreset);

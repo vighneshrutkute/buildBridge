@@ -3,9 +3,11 @@ from datetime import datetime, timedelta
 import secrets
 from flask import Blueprint, render_template, request, redirect, url_for, flash, g, abort
 from db import get_db
+from images import delete_image_file
 from security import admin_required, csrf_protect
 
 bp = Blueprint('admin', __name__, url_prefix='/admin')
+
 
 @bp.before_request
 def check_admin():
@@ -14,52 +16,47 @@ def check_admin():
     if not user or not bool(user["is_admin"]):
         abort(404)
 
+
 @bp.route('', methods=['GET'])
 def dashboard():
-    """Admin summary metrics, user list, and listing moderation."""
+    """Admin summary metrics, searchable user list, and listing moderation."""
     conn = get_db()
 
-    # Aggregate counts
-    user_count = conn.execute("SELECT COUNT(*) FROM Users").fetchone()[0]
+    user_count = conn.execute("SELECT COUNT(*) FROM Users WHERE deleted_at IS NULL").fetchone()[0]
     site_count = conn.execute("SELECT COUNT(*) FROM Sites").fetchone()[0]
     active_mat_count = conn.execute("SELECT COUNT(*) FROM Materials WHERE status = 'Active'").fetchone()[0]
     total_tx_count = conn.execute("SELECT COUNT(*) FROM Transactions").fetchone()[0]
     completed_tx_count = conn.execute("SELECT COUNT(*) FROM Transactions WHERE status = 'Completed'").fetchone()[0]
 
-    # Reused materials metric
-    cur_reused = conn.execute("SELECT IFNULL(SUM(allocated_quantity), 0) FROM Transactions WHERE status = 'Completed'")
-    reused_qty = cur_reused.fetchone()[0]
+    reused_qty = conn.execute(
+        "SELECT IFNULL(SUM(allocated_quantity), 0) FROM Transactions WHERE status = 'Completed'"
+    ).fetchone()[0]
 
-    # Recent users
-    cur_users = conn.execute("""
-        SELECT u.*, (SELECT COUNT(*) FROM Sites WHERE user_id = u.id) as site_count,
-               (SELECT COUNT(*) FROM Materials m JOIN Sites s ON m.site_id = s.id WHERE s.user_id = u.id) as listing_count
+    users = conn.execute("""
+        SELECT u.*,
+               (SELECT COUNT(*) FROM Sites WHERE user_id = u.id) as site_count,
+               (SELECT COUNT(*) FROM Materials m JOIN Sites s ON m.site_id = s.id
+                WHERE s.user_id = u.id AND m.status != 'Deleted') as listing_count
         FROM Users u
-        ORDER BY u.id DESC
-        LIMIT 20
-    """)
-    users = cur_users.fetchall()
+        ORDER BY u.is_admin DESC, u.id DESC
+    """).fetchall()
 
-    # Recent listings
-    cur_listings = conn.execute("""
-        SELECT m.*, s.name as site_name, s.city as site_city, u.name as seller_name
+    listings = conn.execute("""
+        SELECT m.*, s.name as site_name, s.city as site_city, u.name as seller_name, u.email as seller_email
         FROM Materials m
         JOIN Sites s ON m.site_id = s.id
         JOIN Users u ON s.user_id = u.id
+        WHERE m.status != 'Deleted'
         ORDER BY m.id DESC
-        LIMIT 25
-    """)
-    listings = cur_listings.fetchall()
+    """).fetchall()
 
-    # Active reset codes
-    cur_resets = conn.execute("""
+    resets = conn.execute("""
         SELECT pr.*, u.email as user_email, u.name as user_name
         FROM PasswordResets pr
         JOIN Users u ON pr.user_id = u.id
         ORDER BY pr.id DESC
         LIMIT 10
-    """)
-    resets = cur_resets.fetchall()
+    """).fetchall()
 
     return render_template(
         'admin/dashboard.html',
@@ -74,29 +71,104 @@ def dashboard():
         resets=resets,
     )
 
+
 @bp.route('/listings/<int:listing_id>/delete', methods=['POST'])
 @csrf_protect
 def delete_listing(listing_id):
-    """Admin moderation: delete any listing."""
+    """Admin moderation: remove a listing, cancel open exchanges, and delete uploaded files."""
     conn = get_db()
-    conn.execute("UPDATE Materials SET status = 'Deleted', updated_at = CURRENT_TIMESTAMP WHERE id = ?", (listing_id,))
+    row = conn.execute("SELECT id, title FROM Materials WHERE id = ?", (listing_id,)).fetchone()
+    if not row:
+        flash(f"Listing #{listing_id} not found.", "warning")
+        return redirect(url_for('admin.dashboard'))
+
+    # Remove any user-uploaded disk images linked to this listing
+    img_rows = conn.execute("SELECT path FROM ListingImages WHERE material_id = ?", (listing_id,)).fetchall()
+    for img in img_rows:
+        delete_image_file(img['path'])
+
+    # Cancel any open transactions and notify requester
+    pending_txs = conn.execute("""
+        SELECT id, requester_user_id FROM Transactions
+        WHERE material_id = ? AND status IN ('Pending', 'Accepted')
+    """, (listing_id,)).fetchall()
+    for tx in pending_txs:
+        conn.execute(
+            "UPDATE Transactions SET status = 'Cancelled', notes = 'Cancelled by administrator moderation.' WHERE id = ?",
+            (tx['id'],)
+        )
+        conn.execute("""
+            INSERT INTO Notifications (user_id, title, message, link)
+            VALUES (?, 'Listing Removed', ?, '/exchanges')
+        """, (tx['requester_user_id'], f"Listing '{row['title']}' was removed by moderation."))
+
+    # Hard-delete row if it has no completed historical transactions; otherwise soft-delete
+    has_history = conn.execute(
+        "SELECT COUNT(*) FROM Transactions WHERE material_id = ? AND status = 'Completed'",
+        (listing_id,)
+    ).fetchone()[0] > 0
+
+    if has_history:
+        conn.execute(
+            "UPDATE Materials SET status = 'Deleted', updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            (listing_id,)
+        )
+    else:
+        conn.execute("DELETE FROM Materials WHERE id = ?", (listing_id,))
+
     conn.commit()
-    flash(f"Listing #{listing_id} deleted by administrator.", "info")
+    flash(f"Listing #{listing_id} ('{row['title']}') deleted by administrator.", "info")
     return redirect(url_for('admin.dashboard'))
+
 
 @bp.route('/users/<int:user_id>/delete', methods=['POST'])
 @csrf_protect
 def delete_user(user_id):
-    """Admin moderation: delete a user account."""
+    """Admin moderation: delete a user account and clean up all linked assets."""
     if user_id == g.user['id']:
         flash("Cannot delete your own administrative account.", "danger")
         return redirect(url_for('admin.dashboard'))
 
     conn = get_db()
+    target = conn.execute("SELECT id, name, email, is_admin FROM Users WHERE id = ?", (user_id,)).fetchone()
+    if not target:
+        flash(f"User #{user_id} not found.", "warning")
+        return redirect(url_for('admin.dashboard'))
+
+    if bool(target['is_admin']):
+        flash("Cannot delete another administrator account from the console.", "danger")
+        return redirect(url_for('admin.dashboard'))
+
+    # 1. Remove any user-uploaded listing image files from disk
+    img_rows = conn.execute("""
+        SELECT li.path FROM ListingImages li
+        JOIN Materials m ON li.material_id = m.id
+        JOIN Sites s ON m.site_id = s.id
+        WHERE s.user_id = ?
+    """, (user_id,)).fetchall()
+    for img in img_rows:
+        delete_image_file(img['path'])
+
+    # 2. Notify counterparties on active exchanges before cascade delete
+    pending_txs = conn.execute("""
+        SELECT requester_user_id, seller_user_id FROM Transactions
+        WHERE (requester_user_id = ? OR seller_user_id = ?)
+          AND status IN ('Pending', 'Accepted')
+    """, (user_id, user_id)).fetchall()
+    for tx in pending_txs:
+        other_uid = tx['seller_user_id'] if tx['requester_user_id'] == user_id else tx['requester_user_id']
+        if other_uid != user_id:
+            conn.execute("""
+                INSERT INTO Notifications (user_id, title, message, link)
+                VALUES (?, 'Exchange Cancelled', 'An exchange was cancelled because the account was removed.', '/exchanges')
+            """, (other_uid,))
+
+    # 3. Delete user (cascades Sites, Materials, ListingImages, Requests, Transactions, Inquiries, Favorites, Notifications, PasswordResets)
     conn.execute("DELETE FROM Users WHERE id = ?", (user_id,))
     conn.commit()
-    flash(f"User account #{user_id} removed.", "info")
+    flash(f"User account #{user_id} ({target['name']}) permanently removed.", "info")
     return redirect(url_for('admin.dashboard'))
+
 
 @bp.route('/generate-reset', methods=['POST'])
 @csrf_protect

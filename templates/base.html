@@ -51,40 +51,15 @@
 </head>
 <body>
 
-  <!-- Cold-Start Architectural Launch Splash Screen (Once per browser session, ~2.85s) -->
+  <!-- Cold-Start Minimalist Launch Splash Screen (~2.2s, >= 1.5s) -->
   <div id="bb-launch-splash" class="bb-launch-splash" aria-hidden="true" onclick="this.classList.add('bb-splash-fast-exit')">
-    <div class="bb-splash-blueprint-grid"></div>
     <div class="bb-splash-inner">
-      <svg class="bb-splash-svg" viewBox="0 0 512 420" width="240" height="196" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- Expanding Blueprint Ring Pulse centered on keystone -->
-        <circle class="bb-keystone-ring" cx="256" cy="146" r="24" stroke="#E4572E" stroke-width="5" />
-        <circle class="bb-keystone-ring bb-keystone-ring-2" cx="256" cy="146" r="24" stroke="#3A6EA5" stroke-width="3" />
-
-        <!-- Twin Structural Towers -->
-        <rect class="bb-tower bb-tower-left" x="92" y="138" width="28" height="178" rx="4" fill="#3A6EA5" />
-        <rect class="bb-tower bb-tower-left" x="86" y="130" width="40" height="14" rx="3" fill="currentColor" />
-        <rect class="bb-tower bb-tower-right" x="392" y="138" width="28" height="178" rx="4" fill="#3A6EA5" />
-        <rect class="bb-tower bb-tower-right" x="386" y="130" width="40" height="14" rx="3" fill="currentColor" />
-
-        <!-- Truss Tension Cables -->
-        <path class="bb-cable" d="M 120 144 Q 180 176 232 160" stroke="#5B99DB" stroke-width="4" stroke-linecap="round" />
-        <path class="bb-cable" d="M 392 144 Q 332 176 280 160" stroke="#5B99DB" stroke-width="4" stroke-linecap="round" />
-
-        <!-- Arch Voussoirs (Left & Right assembling inward) -->
-        <path class="bb-stone bb-stone-1" d="M 126 306 L 168 306 L 178 240 L 138 236 Z" fill="currentColor" />
-        <path class="bb-stone bb-stone-2" d="M 176 230 L 212 246 L 230 198 L 196 180 Z" fill="currentColor" />
-        <path class="bb-stone bb-stone-4" d="M 300 246 L 336 230 L 316 180 L 282 198 Z" fill="currentColor" />
-        <path class="bb-stone bb-stone-5" d="M 344 306 L 386 306 L 374 236 L 334 240 Z" fill="currentColor" />
-
-        <!-- Central Brick Orange Keystone (Drops & locks arch) -->
-        <g class="bb-keystone">
-          <path d="M 230 198 L 282 198 L 294 126 L 218 126 Z" fill="#E4572E" />
-          <rect x="240" y="138" width="32" height="7" rx="2" fill="#FFFFFF" opacity="0.85" />
-        </g>
-
-        <!-- Horizontal Bridge Deck Beam & Orange Tie -->
-        <rect class="bb-deck-beam" x="74" y="314" width="364" height="16" rx="5" fill="currentColor" />
-        <rect class="bb-deck-accent" x="74" y="330" width="364" height="7" rx="3" fill="#E4572E" />
+      <svg class="bb-splash-svg" viewBox="0 0 512 512" width="112" height="112" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect class="bb-mark-bg" width="512" height="512" rx="112" fill="#14213D"/>
+        <path class="bb-mark-arch" d="M 122 308 C 160 162, 352 162, 390 308" stroke="#E4572E" stroke-width="28" stroke-linecap="round"/>
+        <line class="bb-mark-pier bb-mark-pier-l" x1="158" y1="176" x2="158" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
+        <line class="bb-mark-pier bb-mark-pier-r" x1="354" y1="176" x2="354" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
+        <line class="bb-mark-deck" x1="92" y1="308" x2="420" y2="308" stroke="#F6F1E9" stroke-width="28" stroke-linecap="round"/>
       </svg>
 
       <div class="bb-splash-text">
@@ -92,11 +67,7 @@
           <span class="bb-word-build">build</span><span class="bb-word-bridge">Bridge</span>
         </div>
         <div class="bb-splash-rule"></div>
-        <div class="bb-splash-tagline">SURPLUS CONSTRUCTION EXCHANGE • INDIA</div>
-      </div>
-
-      <div class="bb-splash-progress-track">
-        <div class="bb-splash-progress-fill"></div>
+        <div class="bb-splash-tagline">MATERIAL EXCHANGE</div>
       </div>
     </div>
   </div>
@@ -127,15 +98,10 @@
       <a href="/" class="brand-link" aria-label="BuildBridge Home">
         <svg class="brand-logo-icon" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
           <rect width="512" height="512" rx="112" fill="#14213D"/>
-          <rect x="82" y="138" width="32" height="194" rx="4" fill="#3A6EA5"/>
-          <rect x="398" y="138" width="32" height="194" rx="4" fill="#3A6EA5"/>
-          <path d="M126 322 L170 322 L182 252 L138 248 Z" fill="#F6F1E9"/>
-          <path d="M178 242 L214 258 L232 204 L196 186 Z" fill="#F6F1E9"/>
-          <path d="M298 258 L334 242 L316 186 L280 204 Z" fill="#F6F1E9"/>
-          <path d="M342 322 L386 322 L374 248 L330 252 Z" fill="#F6F1E9"/>
-          <path d="M228 202 L284 202 L298 122 L214 122 Z" fill="#E4572E"/>
-          <rect x="64" y="330" width="384" height="22" rx="6" fill="#F6F1E9"/>
-          <rect x="64" y="352" width="384" height="12" rx="4" fill="#E4572E"/>
+          <path d="M 122 308 C 160 162, 352 162, 390 308" stroke="#E4572E" stroke-width="28" stroke-linecap="round"/>
+          <line x1="158" y1="176" x2="158" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
+          <line x1="354" y1="176" x2="354" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
+          <line x1="92" y1="308" x2="420" y2="308" stroke="#F6F1E9" stroke-width="28" stroke-linecap="round"/>
         </svg>
         <span>build<span style="color:var(--color-primary);">Bridge</span></span>
       </a>
@@ -192,6 +158,9 @@
           </a>
 
           <div style="display:flex; align-items:center; gap:0.5rem;">
+            {% if current_user['is_admin'] %}
+              <a href="/admin" class="btn btn-sm btn-secondary" title="Admin Console">Admin</a>
+            {% endif %}
             <a href="/auth/profile" class="btn btn-sm btn-outline" title="{{ current_user['name'] }}">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               <span style="max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ current_user['name'].split(' ')[0] }}</span>
@@ -235,15 +204,10 @@
           <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
             <svg width="30" height="30" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect width="512" height="512" rx="112" fill="#14213D"/>
-              <rect x="82" y="138" width="32" height="194" rx="4" fill="#3A6EA5"/>
-              <rect x="398" y="138" width="32" height="194" rx="4" fill="#3A6EA5"/>
-              <path d="M126 322 L170 322 L182 252 L138 248 Z" fill="#F6F1E9"/>
-              <path d="M178 242 L214 258 L232 204 L196 186 Z" fill="#F6F1E9"/>
-              <path d="M298 258 L334 242 L316 186 L280 204 Z" fill="#F6F1E9"/>
-              <path d="M342 322 L386 322 L374 248 L330 252 Z" fill="#F6F1E9"/>
-              <path d="M228 202 L284 202 L298 122 L214 122 Z" fill="#E4572E"/>
-              <rect x="64" y="330" width="384" height="22" rx="6" fill="#F6F1E9"/>
-              <rect x="64" y="352" width="384" height="12" rx="4" fill="#E4572E"/>
+              <path d="M 122 308 C 160 162, 352 162, 390 308" stroke="#E4572E" stroke-width="28" stroke-linecap="round"/>
+              <line x1="158" y1="176" x2="158" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
+              <line x1="354" y1="176" x2="354" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
+              <line x1="92" y1="308" x2="420" y2="308" stroke="#F6F1E9" stroke-width="28" stroke-linecap="round"/>
             </svg>
             <span style="font-family:var(--font-heading); font-size:1.25rem; font-weight:800;">build<span style="color:var(--color-primary);">Bridge</span></span>
           </div>

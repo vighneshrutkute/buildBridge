@@ -1,4 +1,4 @@
-const CACHE_NAME = 'buildbridge-cache-v3';
+const CACHE_NAME = 'buildbridge-cache-v4';
 const APP_SHELL = [
   '/',
   '/offline',

@@ -4,13 +4,16 @@
 
 {% block content %}
 <div class="container" style="padding-top: 2rem; padding-bottom: 5rem;">
-  <div class="bb-mb2">
-    <h1 style="font-size: 1.85rem;">Platform Administration</h1>
-    <p class="bb-muted">System statistics, listing moderation, and user account maintenance.</p>
+  <div class="bb-mb2" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1 style="font-size: 1.85rem;">Platform Administration</h1>
+      <p class="bb-muted">Manage contractor accounts, remove unwanted listings, and issue password reset codes.</p>
+    </div>
+    <a href="/listings" class="btn btn-sm btn-outline">View Public Marketplace</a>
   </div>
 
   <!-- Metric Counters -->
-  <div class="impact-counter-bar" style="margin-bottom: 2.5rem;">
+  <div class="impact-counter-bar" style="margin-bottom: 2rem;">
     <div class="counter-item">
       <div class="counter-num">{{ user_count }}</div>
       <div class="counter-label">Total Users</div>
@@ -32,8 +35,11 @@
   <div class="admin-dashboard-grid">
     <div>
       <!-- Listings Moderation -->
-      <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; margin-bottom:2rem; box-shadow:var(--shadow-card);">
-        <h3 style="font-size:1.15rem; margin-bottom:1rem;">Recent Listings Moderation</h3>
+      <div class="bb-card-box" style="margin-bottom:2rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <h3 style="font-size:1.15rem; margin:0;">Listings Moderation ({{ listings|length }})</h3>
+          <input type="search" id="admin-listing-filter" class="form-control" style="max-width:240px; padding:0.4rem 0.7rem; font-size:0.85rem;" placeholder="Filter title, city, seller..." oninput="filterAdminTable('admin-listing-filter', 'admin-listings-body')">
+        </div>
         <div style="overflow-x:auto;">
           <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
             <thead>
@@ -45,7 +51,7 @@
                 <th style="padding:0.6rem 0.75rem;">Action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="admin-listings-body">
               {% for m in listings %}
                 <tr style="border-bottom:1px solid var(--border-color);">
                   <td style="padding:0.6rem 0.75rem;">
@@ -57,48 +63,53 @@
                     <span style="font-size:0.75rem; font-weight:700; padding:2px 6px; border-radius:3px; background:var(--surface-raised);">{{ m.status }}</span>
                   </td>
                   <td style="padding:0.6rem 0.75rem;">
-                    {% if m.status != 'Deleted' %}
-                      <form action="/admin/listings/{{ m.id }}/delete" method="POST" class="bb-m0" onsubmit="return confirm('Moderation: delete listing?');">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn btn-sm btn-outline" style="color:var(--color-danger); padding:2px 6px; font-size:0.75rem;">Delete</button>
-                      </form>
-                    {% endif %}
+                    <form action="/admin/listings/{{ m.id }}/delete" method="POST" class="bb-m0" onsubmit="return confirm('Delete listing {{ m.title }}?');">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-sm btn-outline" style="color:var(--color-danger); border-color:var(--color-danger); padding:3px 9px; font-size:0.78rem;">Remove Listing</button>
+                    </form>
                   </td>
                 </tr>
+              {% else %}
+                <tr><td colspan="5" class="bb-muted" style="padding:1rem; text-align:center;">No active listings remaining.</td></tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Users Table -->
-      <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; box-shadow:var(--shadow-card);">
-        <h3 style="font-size:1.15rem; margin-bottom:1rem;">Registered Contractors & Users</h3>
+      <!-- Users Management -->
+      <div class="bb-card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+          <h3 style="font-size:1.15rem; margin:0;">Registered Accounts ({{ users|length }})</h3>
+          <input type="search" id="admin-user-filter" class="form-control" style="max-width:240px; padding:0.4rem 0.7rem; font-size:0.85rem;" placeholder="Filter name, email, city..." oninput="filterAdminTable('admin-user-filter', 'admin-users-body')">
+        </div>
         <div style="overflow-x:auto;">
           <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
             <thead>
               <tr style="background:var(--surface-raised); border-bottom:1px solid var(--border-color); text-align:left;">
                 <th style="padding:0.6rem 0.75rem;">Name</th>
                 <th style="padding:0.6rem 0.75rem;">Email / Phone</th>
-                <th style="padding:0.6rem 0.75rem;">Org & City</th>
+                <th style="padding:0.6rem 0.75rem;">Org &amp; Listings</th>
                 <th style="padding:0.6rem 0.75rem;">Action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody id="admin-users-body">
               {% for u in users %}
                 <tr style="border-bottom:1px solid var(--border-color);">
                   <td style="padding:0.6rem 0.75rem;">
                     <strong>{{ u.name }}</strong>
-                    {% if u.is_admin %}<span style="background:var(--color-primary); color:#FFF; font-size:0.7rem; padding:1px 4px; border-radius:3px; margin-left:4px;">ADMIN</span>{% endif %}
+                    {% if u.is_admin %}<span style="background:var(--color-primary); color:#FFF; font-size:0.7rem; padding:1px 5px; border-radius:3px; margin-left:4px;">ADMIN</span>{% endif %}
                   </td>
-                  <td style="padding:0.6rem 0.75rem;">{{ u.email }}<br><span style="color:var(--color-muted); font-size:0.78rem;">{{ u.phone }}</span></td>
-                  <td style="padding:0.6rem 0.75rem;">{{ u.organisation or 'Independent' }} ({{ u.city }})</td>
+                  <td style="padding:0.6rem 0.75rem;">{{ u.email }}<br><span class="bb-muted" style="font-size:0.78rem;">{{ u.phone or 'No phone' }}</span></td>
+                  <td style="padding:0.6rem 0.75rem;">{{ u.organisation or 'Independent' }} ({{ u.city }}) • {{ u.listing_count }} listings</td>
                   <td style="padding:0.6rem 0.75rem;">
                     {% if not u.is_admin %}
-                      <form action="/admin/users/{{ u.id }}/delete" method="POST" class="bb-m0" onsubmit="return confirm('Remove user account?');">
+                      <form action="/admin/users/{{ u.id }}/delete" method="POST" class="bb-m0" onsubmit="return confirm('Permanently delete user {{ u.name }} and all their sites/listings?');">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn btn-sm btn-outline" style="color:var(--color-danger); padding:2px 6px; font-size:0.75rem;">Remove</button>
+                        <button type="submit" class="btn btn-sm btn-outline" style="color:var(--color-danger); border-color:var(--color-danger); padding:3px 9px; font-size:0.78rem;">Delete Account</button>
                       </form>
+                    {% else %}
+                      <span class="bb-muted" style="font-size:0.75rem;">Protected</span>
                     {% endif %}
                   </td>
                 </tr>
@@ -111,9 +122,9 @@
 
     <!-- Sidebar: Reset Code Generator -->
     <div>
-      <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; margin-bottom:2rem; box-shadow:var(--shadow-card);">
+      <div class="bb-card-box" style="margin-bottom:2rem;">
         <h3 style="font-size:1.15rem; margin-bottom:0.75rem;">Generate Reset Code</h3>
-        <p style="font-size:0.85rem; color:var(--color-muted); margin-bottom:1rem;">Issue a self-service password reset code for any user email.</p>
+        <p class="bb-muted" style="font-size:0.85rem; margin-bottom:1rem;">Issue a self-service password reset code for any user email.</p>
         <form action="/admin/generate-reset" method="POST">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="form-group">
@@ -125,7 +136,7 @@
       </div>
 
       <!-- Active Reset Codes -->
-      <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; box-shadow:var(--shadow-card);">
+      <div class="bb-card-box">
         <h3 style="font-size:1.1rem; margin-bottom:0.75rem;">Active Reset Codes</h3>
         {% if resets %}
           <div style="display:flex; flex-direction:column; gap:0.5rem; font-size:0.82rem;">
@@ -138,10 +149,21 @@
             {% endfor %}
           </div>
         {% else %}
-          <div style="color:var(--color-muted); font-size:0.85rem;">No active reset codes.</div>
+          <div class="bb-muted" style="font-size:0.85rem;">No active reset codes.</div>
         {% endif %}
       </div>
     </div>
   </div>
 </div>
+
+<script>
+  function filterAdminTable(inputId, tbodyId) {
+    const q = (document.getElementById(inputId)?.value || '').trim().toLowerCase();
+    const rows = document.querySelectorAll(`#${tbodyId} tr`);
+    rows.forEach(row => {
+      const txt = row.textContent.toLowerCase();
+      row.style.display = (!q || txt.includes(q)) ? '' : 'none';
+    });
+  }
+</script>
 {% endblock %}

@@ -101,13 +101,13 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Cold-Start Launch Splash Screen clean-up
+// Cold-Start Launch Splash Screen clean-up (~2.2s)
 window.addEventListener('load', () => {
   const splash = document.getElementById('bb-launch-splash');
   if (splash) {
     setTimeout(() => {
       splash.remove();
-    }, 2950);
+    }, 2250);
   }
 });
 

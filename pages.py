@@ -82,7 +82,9 @@ def map_view():
     categories = cur_cats.fetchall()
     cur_cities = conn.execute("SELECT DISTINCT city FROM Sites ORDER BY city ASC")
     cities = [r['city'] for r in cur_cities.fetchall()]
-    return render_template('pages/map.html', categories=categories, cities=cities)
+    cur_sites = conn.execute("SELECT id, name, city, latitude, longitude FROM Sites ORDER BY name ASC")
+    sites = cur_sites.fetchall()
+    return render_template('pages/map.html', categories=categories, cities=cities, sites=sites)
 
 @bp.route('/how-it-works')
 def how_it_works():
