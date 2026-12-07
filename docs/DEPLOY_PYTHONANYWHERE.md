@@ -73,7 +73,7 @@ Initialize the database schema and load realistic Indian construction surplus da
 # Ensure upload folder exists
 mkdir -p static/uploads
 
-# Seed database with 31 nationwide sites across 20+ cities
+# Seed database with nationwide surplus listings and sites across India
 python seed.py --reset
 ```
 

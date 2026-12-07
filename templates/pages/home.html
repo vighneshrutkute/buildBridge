@@ -18,8 +18,8 @@
 
     <!-- Hero Search Bar -->
     <form action="/listings" method="GET" class="hero-search-box">
-      <div style="display:flex; align-items:center; flex:1; gap:0.5rem; padding-left:0.5rem;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <div style="display:flex; align-items:center; flex:1; min-width:0; gap:0.5rem; padding-left:0.5rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-muted)" stroke-width="2" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" name="q" class="hero-search-input" placeholder="What surplus materials do you need today?">
       </div>
       <button type="submit" class="btn btn-primary btn-lg">Search Materials</button>
