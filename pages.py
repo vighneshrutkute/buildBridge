@@ -10,9 +10,11 @@ def home():
     """Home page with hero, search, category chips, latest listings, impact counter."""
     conn = get_db()
 
-    # Fetch all categories
+    # Fetch all active categories that have active listings (or all seeded verified categories)
     cur_cats = conn.execute("""
-        SELECT c.*, (SELECT COUNT(*) FROM Materials WHERE category_id = c.id AND status = 'Active') as item_count
+        SELECT c.*,
+               (SELECT COUNT(*) FROM Materials WHERE category_id = c.id AND status = 'Active') as item_count,
+               (SELECT li.path FROM ListingImages li JOIN Materials m ON li.material_id = m.id WHERE m.category_id = c.id AND m.status = 'Active' AND li.is_primary = 1 LIMIT 1) as thumb_image
         FROM Categories c
         ORDER BY c.id ASC
     """)
@@ -64,7 +66,8 @@ def categories():
     cur = conn.execute("""
         SELECT c.*,
                (SELECT COUNT(*) FROM Materials WHERE category_id = c.id AND status = 'Active') as listing_count,
-               (SELECT COUNT(*) FROM Requests WHERE category_id = c.id AND status = 'Open') as request_count
+               (SELECT COUNT(*) FROM Requests WHERE category_id = c.id AND status = 'Open') as request_count,
+               (SELECT li.path FROM ListingImages li JOIN Materials m ON li.material_id = m.id WHERE m.category_id = c.id AND m.status = 'Active' AND li.is_primary = 1 LIMIT 1) as thumb_image
         FROM Categories c
         ORDER BY c.name ASC
     """)

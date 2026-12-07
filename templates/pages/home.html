@@ -51,7 +51,11 @@
   <div class="category-tiles">
     {% for cat in categories %}
       <a href="/listings?category={{ cat.slug }}" class="category-card">
-        {{ category_svg(cat.slug or cat.icon)|safe }}
+        {% if cat.thumb_image %}
+          <img src="{{ cat.thumb_image }}" alt="{{ cat.name }}" class="category-thumb-img" loading="lazy">
+        {% else %}
+          {{ category_svg(cat.slug or cat.icon)|safe }}
+        {% endif %}
         <span class="category-card-name">{{ cat.name }}</span>
         <span class="category-card-count">{{ cat.item_count }} listings</span>
       </a>
@@ -103,7 +107,7 @@
 <section class="container">
   <div style="text-align:center; max-width:640px; margin:0 auto 2.5rem;">
     <h2>How BuildBridge Works</h2>
-    <p style="color:var(--color-muted);">Simple, transparent exchange engineered specifically for construction sites and yards.</p>
+    <p class="bb-muted">Simple, transparent exchange engineered specifically for construction sites and yards.</p>
   </div>
 
   <div class="workflow-steps">

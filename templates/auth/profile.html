@@ -4,19 +4,19 @@
 
 {% block content %}
 <div class="container" style="max-width: 720px; padding-top: 2.5rem; padding-bottom: 5rem;">
-  <div style="margin-bottom: 2rem;">
+  <div class="bb-mb2">
     <h1 style="font-size: 1.85rem; margin-bottom: 0.35rem;">Profile & Yard Settings</h1>
-    <p style="color: var(--color-muted);">Manage your registered builder profile, contact coordinates, and security.</p>
+    <p class="bb-muted">Manage your registered builder profile, contact coordinates, and security.</p>
   </div>
 
   <div style="display: flex; flex-direction: column; gap: 2rem;">
     <!-- Profile Form -->
-    <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+    <div class="bb-card-box">
       <h3 style="font-size: 1.2rem; margin-bottom: 1.25rem;">Enterprise Information</h3>
       <form action="/auth/profile" method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="bb-grid-2">
           <div class="form-group">
             <label class="form-label" for="prof-name">Contact Person</label>
             <input type="text" id="prof-name" name="name" class="form-control" value="{{ user.name }}" required>
@@ -27,7 +27,7 @@
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="bb-grid-2">
           <div class="form-group">
             <label class="form-label" for="prof-org">Organisation</label>
             <input type="text" id="prof-org" name="organisation" class="form-control" value="{{ user.organisation or '' }}">
@@ -38,7 +38,7 @@
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+        <div class="bb-grid-2">
           <div class="form-group">
             <label class="form-label" for="prof-city">City</label>
             <input type="text" id="prof-city" name="city" class="form-control" value="{{ user.city }}" required>
@@ -109,7 +109,7 @@
     </div>
 
     <!-- Connected Sites List -->
-    <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+    <div class="bb-card-box">
       <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Registered Sites & Dispatch Yards</h3>
       <p style="color:var(--color-muted); font-size:0.88rem; margin-bottom:1.25rem;">Used as origins for surplus listings and destinations for material matching.</p>
 

@@ -2,8 +2,17 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, g, jsonify, abort
 from db import get_db
 from security import login_required, csrf_protect
-from images import process_and_save_image
+from images import process_and_save_image, delete_image_file
 from dsa.geo import haversine
+
+def _enforce_cement_unit(conn, category_id, material_name, unit):
+    """Force unit='bags' whenever category or material is cement."""
+    is_cement = 'cement' in (material_name or '').lower()
+    if category_id and not is_cement:
+        row = conn.execute("SELECT slug FROM Categories WHERE id = ?", (category_id,)).fetchone()
+        if row and 'cement' in row['slug'].lower():
+            is_cement = True
+    return 'bags' if is_cement else unit
 
 bp = Blueprint('listings', __name__, url_prefix='/listings')
 
@@ -211,7 +220,7 @@ def create():
         material_name = request.form.get('material_name', '').strip()
         description = request.form.get('description', '').strip()
         quantity = request.form.get('quantity', type=int)
-        unit = request.form.get('unit', 'units').strip()
+        unit = _enforce_cement_unit(conn, category_id, material_name, request.form.get('unit', 'pieces').strip())
         price_per_unit = request.form.get('price_per_unit', type=float)
         condition = request.form.get('condition', 'GOOD').strip().upper()
         allow_partial = 1 if request.form.get('allow_partial') else 0
@@ -288,7 +297,7 @@ def edit(listing_id):
         material_name = request.form.get('material_name', '').strip()
         description = request.form.get('description', '').strip()
         quantity = request.form.get('quantity', type=int)
-        unit = request.form.get('unit', 'units').strip()
+        unit = _enforce_cement_unit(conn, category_id, material_name, request.form.get('unit', 'pieces').strip())
         price_per_unit = request.form.get('price_per_unit', type=float)
         condition = request.form.get('condition', 'GOOD').strip().upper()
         allow_partial = 1 if request.form.get('allow_partial') else 0
@@ -364,6 +373,11 @@ def delete(listing_id):
     if listing['owner_id'] != g.user['id'] and not g.user['is_admin']:
         abort(403)
 
+    # Delete uploaded image files from disk for deleted listing
+    img_rows = conn.execute("SELECT path FROM ListingImages WHERE material_id = ?", (listing_id,)).fetchall()
+    for ir in img_rows:
+        delete_image_file(ir['path'])
+    conn.execute("DELETE FROM ListingImages WHERE material_id = ?", (listing_id,))
     conn.execute("UPDATE Materials SET status = 'Deleted', updated_at = CURRENT_TIMESTAMP WHERE id = ?", (listing_id,))
     conn.commit()
     flash("Listing deleted.", "info")

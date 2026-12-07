@@ -4,11 +4,11 @@
 
 {% block content %}
 <div class="container" style="max-width: 680px; padding-top: 2.5rem; padding-bottom: 4rem;">
-  <div style="margin-bottom: 2rem;">
+  <div class="bb-mb2">
     <h1 style="font-size: 1.85rem;">Edit Surplus Listing #{{ listing.id }}</h1>
   </div>
 
-  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+  <div class="bb-card-box">
     <form action="/listings/{{ listing.id }}/edit" method="POST" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
@@ -17,19 +17,19 @@
         <input type="text" id="title" name="title" class="form-control" value="{{ listing.title }}" required>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div class="bb-grid-2">
         <div class="form-group">
           <label class="form-label" for="category_id">Category</label>
-          <select id="category_id" name="category_id" class="form-control">
+          <select id="category_id" name="category_id" class="form-control" onchange="syncEditCementUnit()">
             {% for cat in categories %}
-              <option value="{{ cat.id }}" {% if listing.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+              <option value="{{ cat.id }}" data-slug="{{ cat.slug }}" {% if listing.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
             {% endfor %}
           </select>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="material_name">Material Name</label>
-          <input type="text" id="material_name" name="material_name" class="form-control" value="{{ listing.material_name }}" required>
+          <input type="text" id="material_name" name="material_name" class="form-control" value="{{ listing.material_name }}" required oninput="syncEditCementUnit()">
         </div>
       </div>
 
@@ -41,7 +41,16 @@
 
         <div class="form-group">
           <label class="form-label" for="unit">Unit</label>
-          <input type="text" id="unit" name="unit" class="form-control" value="{{ listing.unit }}" required>
+          <select id="unit" name="unit" class="form-control" required>
+            {% set valid_units = ['bags', 'pieces', 'kg', 'tonnes', 'cubic metres', 'square feet', 'metres', 'bundles', 'litres', 'buckets'] %}
+            {% if listing.unit and listing.unit not in valid_units %}
+              <option value="{{ listing.unit }}" selected>{{ listing.unit }}</option>
+            {% endif %}
+            {% for u in valid_units %}
+              <option value="{{ u }}" {% if listing.unit == u %}selected{% endif %}>{{ u }}</option>
+            {% endfor %}
+          </select>
+          <div id="edit-unit-lock-hint" class="form-hint" style="display:none; color:var(--color-primary); font-weight:600;">Locked to bags for cement.</div>
         </div>
 
         <div class="form-group">
@@ -50,7 +59,7 @@
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div class="bb-grid-2">
         <div class="form-group">
           <label class="form-label" for="condition">Condition Stamp</label>
           <select id="condition" name="condition" class="form-control">
@@ -98,4 +107,28 @@
     </form>
   </div>
 </div>
+<script>
+  function syncEditCementUnit() {
+    const catSelect = document.getElementById('category_id');
+    const matInput = document.getElementById('material_name');
+    const unitSelect = document.getElementById('unit');
+    const lockHint = document.getElementById('edit-unit-lock-hint');
+    if (!unitSelect) return;
+
+    const selectedSlug = catSelect?.options[catSelect.selectedIndex]?.dataset?.slug || '';
+    const matText = (matInput?.value || '').toLowerCase();
+    const isCement = selectedSlug.includes('cement') || matText.includes('cement');
+
+    Array.from(unitSelect.options).forEach(opt => {
+      opt.disabled = isCement && opt.value !== 'bags';
+    });
+    if (isCement) {
+      unitSelect.value = 'bags';
+      if (lockHint) lockHint.style.display = 'block';
+    } else {
+      if (lockHint) lockHint.style.display = 'none';
+    }
+  }
+  window.addEventListener('DOMContentLoaded', syncEditCementUnit);
+</script>
 {% endblock %}

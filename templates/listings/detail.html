@@ -68,7 +68,7 @@
       <div style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.25rem; margin-bottom:1.5rem;">
         <div style="display:flex; align-items:baseline; gap:0.5rem; margin-bottom:0.5rem;">
           <span style="font-family:var(--font-heading); font-size:2rem; font-weight:800; color:var(--color-primary);">₹{{ "{:,.2f}".format(listing.price_per_unit) }}</span>
-          <span style="color:var(--color-muted);">/ {{ listing.unit }}</span>
+          <span class="bb-muted">/ {{ listing.unit }}</span>
         </div>
         <div style="display:flex; gap:1.5rem; font-size:0.9rem; color:var(--color-ink); flex-wrap:wrap;">
           <div>Available Stock: <strong>{{ listing.quantity }} {{ listing.unit }}</strong></div>

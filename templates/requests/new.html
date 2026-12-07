@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="container" style="max-width: 640px; padding-top: 2.5rem; padding-bottom: 4rem;">
-  <div style="margin-bottom: 2rem;">
+  <div class="bb-mb2">
     <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem;">Post Project Requirement</h1>
-    <p style="color: var(--color-muted);">Describe the construction materials needed for your site. BuildBridge will find the optimal combination of suppliers.</p>
+    <p class="bb-muted">Describe the construction materials needed for your site. BuildBridge will find the optimal combination of suppliers.</p>
   </div>
 
-  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+  <div class="bb-card-box">
     <form action="/requests/new" method="POST">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
@@ -23,20 +23,20 @@
         <div class="form-hint">Coordinates of this site are used to calculate minimal transit distance.</div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div class="bb-grid-2">
         <div class="form-group">
           <label class="form-label" for="category_id">Category</label>
-          <select id="category_id" name="category_id" class="form-control">
+          <select id="category_id" name="category_id" class="form-control" onchange="syncReqCementUnit()">
             <option value="">Any Category</option>
             {% for cat in categories %}
-              <option value="{{ cat.id }}">{{ cat.name }}</option>
+              <option value="{{ cat.id }}" data-slug="{{ cat.slug }}">{{ cat.name }}</option>
             {% endfor %}
           </select>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="material_name">Material Needed *</label>
-          <input type="text" id="material_name" name="material_name" class="form-control" placeholder="e.g. Bricks, Cement, TMT Steel" required>
+          <input type="text" id="material_name" name="material_name" class="form-control" placeholder="e.g. Bricks, Cement, TMT Steel" required oninput="syncReqCementUnit()">
         </div>
       </div>
 
@@ -49,19 +49,22 @@
         <div class="form-group">
           <label class="form-label" for="unit">Unit *</label>
           <select id="unit" name="unit" class="form-control">
-            <option value="pieces">pieces / units</option>
             <option value="bags">bags</option>
-            <option value="tonnes">tonnes</option>
+            <option value="pieces" selected>pieces</option>
             <option value="kg">kg</option>
-            <option value="sq ft">sq ft</option>
-            <option value="boxes">boxes</option>
-            <option value="rods">rods / lengths</option>
-            <option value="drums">drums</option>
+            <option value="tonnes">tonnes</option>
+            <option value="cubic metres">cubic metres</option>
+            <option value="square feet">square feet</option>
+            <option value="metres">metres</option>
+            <option value="bundles">bundles</option>
+            <option value="litres">litres</option>
+            <option value="buckets">buckets</option>
           </select>
+          <div id="req-unit-lock-hint" class="form-hint" style="display:none; color:var(--color-primary); font-weight:600;">Locked to bags for cement.</div>
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div class="bb-grid-2">
         <div class="form-group">
           <label class="form-label" for="preferred_condition">Preferred Condition</label>
           <select id="preferred_condition" name="preferred_condition" class="form-control">
@@ -91,4 +94,28 @@
     </form>
   </div>
 </div>
+<script>
+  function syncReqCementUnit() {
+    const catSelect = document.getElementById('category_id');
+    const matInput = document.getElementById('material_name');
+    const unitSelect = document.getElementById('unit');
+    const lockHint = document.getElementById('req-unit-lock-hint');
+    if (!unitSelect) return;
+
+    const selectedSlug = catSelect?.options[catSelect.selectedIndex]?.dataset?.slug || '';
+    const matText = (matInput?.value || '').toLowerCase();
+    const isCement = selectedSlug.includes('cement') || matText.includes('cement');
+
+    Array.from(unitSelect.options).forEach(opt => {
+      opt.disabled = isCement && opt.value !== 'bags';
+    });
+    if (isCement) {
+      unitSelect.value = 'bags';
+      if (lockHint) lockHint.style.display = 'block';
+    } else {
+      if (lockHint) lockHint.style.display = 'none';
+    }
+  }
+  window.addEventListener('DOMContentLoaded', syncReqCementUnit);
+</script>
 {% endblock %}

@@ -7,7 +7,7 @@
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
     <div>
       <h1 style="font-size:1.85rem;">My Material Requirements</h1>
-      <p style="color:var(--color-muted);">Track your project requests and view updated supplier combinations.</p>
+      <p class="bb-muted">Track your project requests and view updated supplier combinations.</p>
     </div>
     <a href="/requests/new" class="btn btn-primary">+ Post Requirement</a>
   </div>
@@ -35,7 +35,7 @@
           <div style="display:flex; gap:0.5rem; align-items:center;">
             <a href="/requests/{{ req.id }}" class="btn btn-sm btn-primary">Smart Suggestions</a>
             {% if req.status == 'Open' %}
-              <form action="/requests/{{ req.id }}/cancel" method="POST" style="margin:0;" onsubmit="return confirm('Cancel this requirement?');">
+              <form action="/requests/{{ req.id }}/cancel" method="POST" class="bb-m0" onsubmit="return confirm('Cancel this requirement?');">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-sm btn-outline" style="color:var(--color-danger);">Cancel</button>
               </form>

@@ -22,6 +22,10 @@
     color: #FFFFFF;
     border-color: var(--color-ink);
   }
+  :root[data-theme="dark"] .judge-tab-btn.active {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
   .tech-card {
     background: var(--surface-card);
     border: 1px solid var(--border-color);
@@ -39,26 +43,14 @@
     border-radius: var(--radius-sm);
     overflow-x: auto;
     line-height: 1.6;
-    margin: 0.75rem 0;
+    margin: 0.5rem 0;
   }
-  .stage-badge {
-    font-family: var(--font-mono);
-    font-weight: 700;
-    font-size: 0.75rem;
-    padding: 2px 8px;
-    border-radius: 4px;
-    background: rgba(56, 189, 248, 0.15);
-    color: #0284C7;
-    border: 1px solid rgba(56, 189, 248, 0.3);
-  }
-  .complexity-pill {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 4px;
-    background: var(--color-primary-light);
-    color: var(--color-primary);
+  .stage-card {
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-card);
+    padding: 1.25rem;
+    background: var(--surface-raised);
+    margin-bottom: 1rem;
   }
 </style>
 {% endblock %}
@@ -74,7 +66,7 @@
       </div>
       <h1 style="color:#FFFFFF; font-size:2rem; margin:0;">Technical & DSA Verification Console</h1>
       <p style="color:#94A3B8; font-size:0.92rem; margin-top:0.25rem;">
-        Complete transparency into the custom matching pipeline, database schema, foreign keys, triggers, and algorithmic proofs.
+        Simple 6-concept DSA matching walkthrough, custom test form, and live database inspection.
       </p>
     </div>
 
@@ -83,7 +75,7 @@
     </div>
   </div>
 
-  <!-- Terminal Demo Quick-Runner (Section 8 requirement) -->
+  <!-- Terminal CLI Quick-Runner -->
   <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.25rem; margin-bottom:2rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
     <div>
       <strong style="font-size:0.95rem;">Terminal CLI Commands:</strong>
@@ -99,59 +91,55 @@
 
   <!-- Navigation Tabs -->
   <div style="display:flex; gap:0.5rem; margin-bottom:2rem; flex-wrap:wrap;">
-    <button type="button" class="judge-tab-btn active" onclick="switchJudgeTab('lab')">DSA Lab Visualizer</button>
-    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('trace')">Live Requirement Trace</button>
-    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('algo')">Algorithm Reference & Code</button>
-    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('db')">Database & Schema Inspector</button>
+    <button type="button" class="judge-tab-btn active" onclick="switchJudgeTab('lab', this)">6-Stage DSA Visualizer</button>
+    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('trace', this)">Live Requirement Trace</button>
+    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('algo', this)">6-Concept Reference & Code</button>
+    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('db', this)">Database & Schema Inspector</button>
   </div>
 
-  <!-- TAB 1: DSA LAB STEP-BY-STEP VISUALIZER -->
+  <!-- TAB 1: 6-CONCEPT DSA VISUALIZER (PRESET + CUSTOM INPUT FORM) -->
   <div id="judge-tab-lab" class="judge-tab-content">
     <div class="tech-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
         <div>
-          <h2 style="font-size:1.35rem;">Matching Pipeline Step-by-Step Visualizer</h2>
-          <p style="color:var(--color-muted); font-size:0.88rem;">Step through each mathematical stage with actual input/output state snapshots.</p>
+          <h2 style="font-size:1.35rem;">Smart Matching Pipeline (6 Simple Steps)</h2>
+          <p style="color:var(--color-muted); font-size:0.9rem; margin-top:0.25rem;">
+            Greedy gives a good plan quickly but is not guaranteed to be perfect, so we rank several plans.
+          </p>
         </div>
-        <div style="display:flex; gap:0.5rem;">
-          <button type="button" class="btn btn-sm btn-secondary" onclick="loadPreset('benchmark')">1,000-Bricks Benchmark</button>
-          <button type="button" class="btn btn-sm btn-secondary" onclick="loadPreset('counter')">Greedy Limitation Counter-Example</button>
-        </div>
+        <button type="button" class="btn btn-sm btn-secondary" onclick="loadBenchmarkPreset()">Load 1,000-Bricks Preset</button>
       </div>
 
-      <!-- Stage Stepper Controls -->
-      <div style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1rem; display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
-        <button type="button" id="lab-prev-btn" class="btn btn-sm btn-outline" onclick="stepStage(-1)" disabled>&larr; Previous Stage</button>
-        <div style="text-align:center;">
-          <span style="font-size:0.82rem; color:var(--color-muted); text-transform:uppercase; font-weight:700;">Stage <span id="current-stage-num">1</span> of 6</span>
-          <div id="current-stage-title" style="font-family:var(--font-heading); font-size:1.15rem; font-weight:800; color:var(--color-ink);">FILTER</div>
+      <!-- Custom Input Form -->
+      <form onsubmit="runCustomMatch(event)" style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1rem; margin-bottom:1.5rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.75rem; align-items:end;">
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" for="judge-mat" style="font-size:0.8rem;">Material</label>
+          <input type="text" id="judge-mat" class="form-control" value="Bricks" required>
         </div>
-        <button type="button" id="lab-next-btn" class="btn btn-sm btn-primary" onclick="stepStage(1)">Next Stage &rarr;</button>
-      </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" for="judge-qty" style="font-size:0.8rem;">Quantity Needed</label>
+          <input type="number" id="judge-qty" class="form-control" value="1000" min="1" required>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" for="judge-cond" style="font-size:0.8rem;">Condition</label>
+          <select id="judge-cond" class="form-control">
+            <option value="GOOD" selected>GOOD</option>
+            <option value="NEW">NEW</option>
+            <option value="FAIR">FAIR</option>
+            <option value="ANY">ANY</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Run Custom Trace</button>
+      </form>
 
-      <!-- Stage Card Details -->
-      <div id="stage-card-display" style="border:1.5px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; background:var(--surface-card);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-          <span id="stage-concept-badge" class="stage-badge">filter listings by material and condition</span>
-          <span id="stage-complexity-badge" class="complexity-pill">O(n)</span>
-        </div>
-        <p id="stage-explanation" style="font-size:0.95rem; line-height:1.6; margin-bottom:1.25rem;">Simple linear scan keeps only matching rows.</p>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; font-size:0.88rem;">
-          <div>
-            <strong style="color:var(--color-muted); text-transform:uppercase; font-size:0.78rem;">Stage Input:</strong>
-            <div id="stage-input-display" class="code-terminal" style="min-height:90px;">Loading...</div>
-          </div>
-          <div>
-            <strong style="color:var(--color-muted); text-transform:uppercase; font-size:0.78rem;">Stage Output:</strong>
-            <div id="stage-output-display" class="code-terminal" style="min-height:90px;">Loading...</div>
-          </div>
-        </div>
+      <!-- All 6 Stage Cards (Concept, Plain-English Line, Before & After) -->
+      <div id="stage-cards-container">
+        <p class="bb-muted">Loading pipeline stages...</p>
       </div>
 
       <!-- Result Outcome Summary -->
       <div id="lab-final-outcome" style="margin-top:1.5rem; background:var(--surface-raised); border-radius:var(--radius-sm); padding:1.25rem; border:1px solid var(--border-color);">
-        <h4 style="font-size:1rem; margin-bottom:0.5rem;">Pipeline Result Summary</h4>
+        <h4 style="font-size:1rem; margin-bottom:0.5rem;">Ranked Supplier Plans</h4>
         <div id="lab-outcome-text" style="font-size:0.92rem; color:var(--color-ink);"></div>
       </div>
     </div>
@@ -161,7 +149,7 @@
   <div id="judge-tab-trace" class="judge-tab-content" style="display:none;">
     <div class="tech-card">
       <h2 style="font-size:1.35rem; margin-bottom:0.5rem;">Live Database Requirement Trace</h2>
-      <p style="color:var(--color-muted); font-size:0.88rem; margin-bottom:1.5rem;">Select any real requirement from the live SQLite database to execute and inspect the real-time execution steps.</p>
+      <p style="color:var(--color-muted); font-size:0.88rem; margin-bottom:1.5rem;">Select any open requirement from SQLite to inspect each of the 6 stages in real time.</p>
 
       <div class="form-group" style="max-width:480px;">
         <label class="form-label" for="trace-req-select">Select Open Database Requirement</label>
@@ -180,63 +168,55 @@
     </div>
   </div>
 
-  <!-- TAB 3: ALGORITHM REFERENCE & SOURCE CODE -->
+  <!-- TAB 3: 6-CONCEPT REFERENCE & SOURCE CODE -->
   <div id="judge-tab-algo" class="judge-tab-content" style="display:none;">
     <div class="tech-card">
-      <h2 style="font-size:1.35rem; margin-bottom:0.75rem;">Curriculum Data Structures & Complexity Reference</h2>
+      <h2 style="font-size:1.35rem; margin-bottom:0.75rem;">Six Core DSA Concepts Used</h2>
       <p style="color:var(--color-muted); font-size:0.88rem; margin-bottom:1.5rem;">
-        Strict rule adhered to: <strong>No use of sorted(), list.sort(), or heapq</strong> anywhere in matching.
+        Strict rule: <strong>No built-in sorted(), list.sort(), or heapq</strong> anywhere in the matching pipeline.
       </p>
 
       <div style="overflow-x:auto; margin-bottom:2.5rem;">
-        <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+        <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
           <thead>
             <tr style="background:var(--surface-raised); border-bottom:2px solid var(--border-color); text-align:left;">
-              <th style="padding:0.75rem 1rem;">Data Structure / Algo</th>
-              <th style="padding:0.75rem 1rem;">Application in BuildBridge</th>
-              <th style="padding:0.75rem 1rem;">Time Complexity</th>
-              <th style="padding:0.75rem 1rem;">Space Complexity</th>
+              <th style="padding:0.75rem 1rem;">Concept</th>
+              <th style="padding:0.75rem 1rem;">Job in BuildBridge</th>
             </tr>
           </thead>
           <tbody>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Merge Sort (Stable)</strong></td>
-              <td style="padding:0.75rem 1rem;">Orders listings 3x (nearest-first, largest-first, smallest-first)</td>
-              <td style="padding:0.75rem 1rem;"><span class="complexity-pill">O(n log n)</span></td>
-              <td style="padding:0.75rem 1rem;">O(n) auxiliary</td>
+              <td style="padding:0.75rem 1rem;"><strong>Filtering</strong></td>
+              <td style="padding:0.75rem 1rem;">Drop listings with the wrong material or condition, or sold out</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Min-Heap (Binary)</strong></td>
-              <td style="padding:0.75rem 1rem;">Ranks plans by (leftover, total_distance, supplier_count)</td>
-              <td style="padding:0.75rem 1rem;"><span class="complexity-pill">O(k log k)</span></td>
-              <td style="padding:0.75rem 1rem;">O(k)</td>
+              <td style="padding:0.75rem 1rem;"><strong>Merge sort</strong></td>
+              <td style="padding:0.75rem 1rem;">Order listings by distance (nearest first) and by quantity</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Binary Search</strong></td>
-              <td style="padding:0.75rem 1rem;">Finds smallest single listing satisfying quantity >= needed</td>
-              <td style="padding:0.75rem 1rem;"><span class="complexity-pill">O(log n)</span></td>
-              <td style="padding:0.75rem 1rem;">O(1)</td>
+              <td style="padding:0.75rem 1rem;"><strong>Binary search</strong></td>
+              <td style="padding:0.75rem 1rem;">Find the smallest single listing that is big enough</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Haversine Geodesic</strong></td>
-              <td style="padding:0.75rem 1rem;">Great-circle transit distance between site coordinates</td>
-              <td style="padding:0.75rem 1rem;"><span class="complexity-pill">O(1)</span></td>
-              <td style="padding:0.75rem 1rem;">O(1)</td>
+              <td style="padding:0.75rem 1rem;"><strong>Greedy method</strong></td>
+              <td style="padding:0.75rem 1rem;">Go down the sorted list taking from each supplier until the need is met</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.75rem 1rem;"><strong>Bounded Subset Search</strong></td>
-              <td style="padding:0.75rem 1rem;">Branch-and-bound verification for n &le; 12 vs greedy result</td>
-              <td style="padding:0.75rem 1rem;"><span class="complexity-pill">O(2^n)</span></td>
-              <td style="padding:0.75rem 1rem;">O(n) recursion</td>
+              <td style="padding:0.75rem 1rem;"><strong>Min-heap (priority queue)</strong></td>
+              <td style="padding:0.75rem 1rem;">Keep the best plan on top: least leftover, then shortest distance</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--border-color);">
+              <td style="padding:0.75rem 1rem;"><strong>Distance formula</strong></td>
+              <td style="padding:0.75rem 1rem;">Kilometres between two latitude/longitude points (Haversine)</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3 style="font-size:1.15rem; margin-bottom:0.5rem;">Pure Python Heap Implementation (dsa/heap.py)</h3>
+      <h3 style="font-size:1.15rem; margin-bottom:0.5rem;">Pure Python Min-Heap (dsa/heap.py)</h3>
       <div class="code-terminal">{{ heap_source }}</div>
 
-      <h3 style="font-size:1.15rem; margin-top:2rem; margin-bottom:0.5rem;">Pure Python Stable Merge Sort (dsa/sorting.py)</h3>
+      <h3 style="font-size:1.15rem; margin-top:2rem; margin-bottom:0.5rem;">Pure Python Merge Sort (dsa/sorting.py)</h3>
       <div class="code-terminal">{{ sorting_source }}</div>
     </div>
   </div>
@@ -245,9 +225,8 @@
   <div id="judge-tab-db" class="judge-tab-content" style="display:none;">
     <div class="tech-card">
       <h2 style="font-size:1.35rem; margin-bottom:0.5rem;">SQLite 3 Database Inspector (WAL Mode)</h2>
-      <p style="color:var(--color-muted); font-size:0.88rem; margin-bottom:1.5rem;">Foreign keys enforced, WAL journal mode enabled, and audit triggers logging all DML operations.</p>
+      <p style="color:var(--color-muted); font-size:0.88rem; margin-bottom:1.5rem;">Foreign keys enforced, WAL journal mode enabled, and audit triggers logging DML changes.</p>
 
-      <!-- Table Row Counts -->
       <h3 style="font-size:1.1rem; margin-bottom:0.75rem;">Database Tables & Live Row Counts</h3>
       <div class="judge-metrics-grid">
         {% for stat in table_stats %}
@@ -258,67 +237,7 @@
         {% endfor %}
       </div>
 
-      <!-- Inline SVG ER Diagram (Section 8 requirement) -->
-      <h3 style="font-size:1.1rem; margin-bottom:0.75rem;">Entity-Relationship (ER) Schema Model</h3>
-      <div style="background:#FFF; border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1.5rem; overflow-x:auto; margin-bottom:2rem;">
-        <svg viewBox="0 0 900 480" width="100%" height="400" xmlns="http://www.w3.org/2000/svg" style="font-family:var(--font-mono); font-size:12px;">
-          <!-- Users Box -->
-          <rect x="30" y="30" width="180" height="150" rx="6" fill="#F8FAFC" stroke="#1E293B" stroke-width="2"/>
-          <text x="45" y="55" font-weight="bold" fill="#0F172A">Users (PK: id)</text>
-          <line x1="30" y1="65" x2="210" y2="65" stroke="#CBD5E1"/>
-          <text x="45" y="85" fill="#475569">id : INTEGER</text>
-          <text x="45" y="105" fill="#475569">email : TEXT (UNIQUE)</text>
-          <text x="45" y="125" fill="#475569">password_hash : TEXT</text>
-          <text x="45" y="145" fill="#475569">is_admin : INTEGER</text>
-
-          <!-- Sites Box -->
-          <rect x="290" y="30" width="180" height="150" rx="6" fill="#F8FAFC" stroke="#1E293B" stroke-width="2"/>
-          <text x="305" y="55" font-weight="bold" fill="#0F172A">Sites (PK: id)</text>
-          <line x1="290" y1="65" x2="470" y2="65" stroke="#CBD5E1"/>
-          <text x="305" y="85" fill="#475569">id : INTEGER</text>
-          <text x="305" y="105" fill="#475569">user_id : FK(Users)</text>
-          <text x="305" y="125" fill="#475569">latitude, longitude</text>
-          <text x="305" y="145" fill="#475569">city, state</text>
-
-          <!-- Materials Box -->
-          <rect x="560" y="30" width="200" height="180" rx="6" fill="#F8FAFC" stroke="#E4572E" stroke-width="2"/>
-          <text x="575" y="55" font-weight="bold" fill="#E4572E">Materials (PK: id)</text>
-          <line x1="560" y1="65" x2="760" y2="65" stroke="#CBD5E1"/>
-          <text x="575" y="85" fill="#475569">id : INTEGER</text>
-          <text x="575" y="105" fill="#475569">site_id : FK(Sites)</text>
-          <text x="575" y="125" fill="#475569">category_id : FK(Cats)</text>
-          <text x="575" y="145" fill="#475569">quantity, unit, price</text>
-          <text x="575" y="165" fill="#475569">condition, allow_partial</text>
-
-          <!-- Requests Box -->
-          <rect x="290" y="270" width="180" height="150" rx="6" fill="#F8FAFC" stroke="#3A6EA5" stroke-width="2"/>
-          <text x="305" y="295" font-weight="bold" fill="#3A6EA5">Requests (PK: id)</text>
-          <line x1="290" y1="305" x2="470" y2="305" stroke="#CBD5E1"/>
-          <text x="305" y="325" fill="#475569">id : INTEGER</text>
-          <text x="305" y="345" fill="#475569">site_id : FK(Sites)</text>
-          <text x="305" y="365" fill="#475569">required_quantity</text>
-          <text x="305" y="385" fill="#475569">status (Open/Fulfilled)</text>
-
-          <!-- Transactions Box -->
-          <rect x="560" y="270" width="200" height="160" rx="6" fill="#F8FAFC" stroke="#4C956C" stroke-width="2"/>
-          <text x="575" y="295" font-weight="bold" fill="#4C956C">Transactions</text>
-          <line x1="560" y1="305" x2="760" y2="305" stroke="#CBD5E1"/>
-          <text x="575" y="325" fill="#475569">id : INTEGER</text>
-          <text x="575" y="345" fill="#475569">material_id : FK</text>
-          <text x="575" y="365" fill="#475569">request_id : FK</text>
-          <text x="575" y="385" fill="#475569">allocated_quantity</text>
-          <text x="575" y="405" fill="#475569">status (Pending/Accepted/Comp)</text>
-
-          <!-- Connections -->
-          <line x1="210" y1="105" x2="290" y2="105" stroke="#94A3B8" stroke-width="2" marker-end="url(#arrow)"/>
-          <line x1="470" y1="105" x2="560" y2="105" stroke="#94A3B8" stroke-width="2"/>
-          <line x1="380" y1="180" x2="380" y2="270" stroke="#94A3B8" stroke-width="2"/>
-          <line x1="660" y1="210" x2="660" y2="270" stroke="#94A3B8" stroke-width="2"/>
-        </svg>
-      </div>
-
-      <!-- Last 20 ChangeLog Rows -->
-      <h3 style="font-size:1.1rem; margin-bottom:0.75rem;">Last 20 Real-Time ChangeLog Entries (Trigger Audit)</h3>
+      <h3 style="font-size:1.1rem; margin-bottom:0.75rem;">Last 20 ChangeLog Entries (Trigger Audit)</h3>
       <div style="overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse; font-size:0.85rem; font-family:var(--font-mono);">
           <thead>
@@ -348,117 +267,102 @@
 </div>
 
 <script>
-  function switchJudgeTab(tabId) {
+  function switchJudgeTab(tabId, btnEl) {
     document.querySelectorAll('.judge-tab-content').forEach(el => el.style.display = 'none');
     document.querySelectorAll('.judge-tab-btn').forEach(btn => btn.classList.remove('active'));
     document.getElementById(`judge-tab-${tabId}`).style.display = 'block';
-    event.currentTarget.classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
   }
 
-  // DSA Lab Preset & Step State
-  let labStages = [];
-  let currentStageIdx = 0;
-
-  const PRESETS = {
-    benchmark: {
-      req: { material: "Bricks", quantity: 1000, condition: "GOOD", lat: 15.8500, lon: 74.5000 },
-      desc: "1,000-bricks benchmark scenario (Site R requesting 1,000 bricks)."
-    },
-    counter: {
-      req: { material: "Bricks", quantity: 600, condition: "GOOD", lat: 0.0, lon: 0.0 },
-      desc: "Greedy limitation counter-example (needs 600 units, discrete whole lots)."
+  function renderStageCards(containerId, steps) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    if (!steps || steps.length === 0) {
+      container.innerHTML = '<p class="bb-muted">No stages returned.</p>';
+      return;
     }
-  };
+    container.innerHTML = '';
+    steps.forEach((st, idx) => {
+      const card = document.createElement('div');
+      card.className = 'stage-card';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+          <strong style="font-size:1.05rem; color:var(--color-ink);">${idx + 1}. ${st.concept}</strong>
+        </div>
+        <p style="font-size:0.9rem; color:var(--color-muted); margin-bottom:0.75rem;">${st.explanation}</p>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; font-size:0.82rem;">
+          <div>
+            <strong style="color:var(--color-muted); text-transform:uppercase; font-size:0.75rem;">Before:</strong>
+            <div class="code-terminal">${st.input}</div>
+          </div>
+          <div>
+            <strong style="color:var(--color-muted); text-transform:uppercase; font-size:0.75rem;">After:</strong>
+            <div class="code-terminal">${st.output}</div>
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
 
-  async function loadPreset(presetKey) {
-    showToast(`Loading ${presetKey} pipeline trace...`, 'info');
+  async function executeMatchTrace(material, quantity, condition) {
     try {
-      // In benchmark preset, we can call /api/match directly because session['judge'] == True returns steps
-      const p = PRESETS[presetKey];
       const res = await fetch('/api/match', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(p.req)
+        body: JSON.stringify({
+          material: material,
+          quantity: Number(quantity),
+          condition: condition,
+          lat: 17.4435,
+          lon: 78.3772
+        })
       });
       const data = await res.json();
-      labStages = data.steps || [];
-      currentStageIdx = 0;
-      renderCurrentStage();
+      renderStageCards('stage-cards-container', data.steps || []);
 
-      // Render outcome text
-      let outcome = `<strong>Ranked Plans Generated:</strong><br>`;
-      (data.plans || []).forEach((pl, i) => {
-        outcome += `${i+1}. [${pl.label || 'Plan'}] ${pl.summary} (₹${pl.total_price.toFixed(2)})<br>`;
-      });
-      if (data.brute_force) {
-        outcome += `<br><strong>Bounded Exact Search (n&le;12):</strong> ${data.brute_force.summary}`;
+      const outEl = document.getElementById('lab-outcome-text');
+      const plans = data.plans || [];
+      if (plans.length === 0) {
+        outEl.innerHTML = 'No active suppliers matched this requirement.';
+      } else {
+        outEl.innerHTML = plans.map((pl, i) =>
+          `<div style="margin-bottom:0.35rem;"><strong>${i + 1}. [${pl.label || 'Plan'}]</strong> ${pl.summary} (${pl.total_distance} km, ₹${pl.total_price.toFixed(2)})</div>`
+        ).join('');
       }
-      document.getElementById('lab-outcome-text').innerHTML = outcome;
     } catch (e) {
-      console.warn('Preset load error:', e);
+      console.warn('Match trace error:', e);
     }
   }
 
-  function stepStage(delta) {
-    const nextIdx = currentStageIdx + delta;
-    if (nextIdx >= 0 && nextIdx < labStages.length) {
-      currentStageIdx = nextIdx;
-      renderCurrentStage();
-    }
+  function loadBenchmarkPreset() {
+    document.getElementById('judge-mat').value = 'Bricks';
+    document.getElementById('judge-qty').value = '1000';
+    document.getElementById('judge-cond').value = 'GOOD';
+    executeMatchTrace('Bricks', 1000, 'GOOD');
   }
 
-  function renderCurrentStage() {
-    if (!labStages || labStages.length === 0) return;
-    const stage = labStages[currentStageIdx];
-
-    document.getElementById('current-stage-num').textContent = currentStageIdx + 1;
-    document.getElementById('current-stage-title').textContent = stage.stage;
-    document.getElementById('stage-concept-badge').textContent = stage.concept;
-    document.getElementById('stage-complexity-badge').textContent = stage.complexity;
-    document.getElementById('stage-explanation').textContent = stage.explanation;
-    document.getElementById('stage-input-display').textContent = stage.input;
-    document.getElementById('stage-output-display').textContent = stage.output;
-
-    document.getElementById('lab-prev-btn').disabled = (currentStageIdx === 0);
-    document.getElementById('lab-next-btn').disabled = (currentStageIdx === labStages.length - 1);
+  function runCustomMatch(e) {
+    e.preventDefault();
+    const mat = document.getElementById('judge-mat').value.trim();
+    const qty = document.getElementById('judge-qty').value;
+    const cond = document.getElementById('judge-cond').value;
+    executeMatchTrace(mat, qty, cond);
   }
 
   async function runLiveTrace(reqId) {
     if (!reqId) return;
-    showToast('Running real-time trace...', 'info');
     try {
       const res = await fetch(`/judge/trace/${reqId}`);
       if (!res.ok) return;
       const data = await res.json();
-
       document.getElementById('trace-results-container').style.display = 'block';
-      const list = document.getElementById('trace-steps-list');
-      list.innerHTML = '';
-
-      data.steps.forEach((st, idx) => {
-        const item = document.createElement('div');
-        item.style.background = 'var(--surface-card)';
-        item.style.border = '1px solid var(--border-color)';
-        item.style.borderRadius = 'var(--radius-sm)';
-        item.style.padding = '1rem';
-        item.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-            <strong>Step ${idx+1}: [${st.stage}] ${st.concept}</strong>
-            <span class="complexity-pill">${st.complexity}</span>
-          </div>
-          <div style="font-size:0.85rem; color:var(--color-muted);">${st.explanation}</div>
-          <div style="font-family:var(--font-mono); font-size:0.8rem; background:#0F172A; color:#38BDF8; padding:6px 10px; border-radius:4px; margin-top:6px;">
-            Input: ${st.input} &rarr; Output: ${st.output}
-          </div>
-        `;
-        list.appendChild(item);
-      });
+      renderStageCards('trace-steps-list', data.steps || []);
     } catch (e) {
       console.warn('Trace error:', e);
     }
   }
 
-  // Load benchmark on initial view
-  window.addEventListener('load', () => loadPreset('benchmark'));
+  window.addEventListener('load', loadBenchmarkPreset);
 </script>
 {% endblock %}

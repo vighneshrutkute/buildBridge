@@ -115,7 +115,14 @@ def create():
         category_id = request.form.get('category_id', type=int)
         material_name = request.form.get('material_name', '').strip()
         required_quantity = request.form.get('required_quantity', type=int)
-        unit = request.form.get('unit', 'units').strip()
+        unit = request.form.get('unit', 'pieces').strip()
+        is_cement = 'cement' in material_name.lower()
+        if category_id and not is_cement:
+            c_row = conn.execute("SELECT slug FROM Categories WHERE id = ?", (category_id,)).fetchone()
+            if c_row and 'cement' in c_row['slug'].lower():
+                is_cement = True
+        if is_cement:
+            unit = 'bags'
         preferred_condition = request.form.get('preferred_condition', 'GOOD').strip().upper()
         max_distance_km = request.form.get('max_distance_km', 50.0, type=float)
         needed_by = request.form.get('needed_by', '').strip() or None

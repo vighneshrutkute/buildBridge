@@ -4,21 +4,25 @@
 
 {% block content %}
 <div class="container" style="padding-top: 2.5rem; padding-bottom: 4rem;">
-  <div style="margin-bottom: 2rem;">
+  <div class="bb-mb2">
     <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Material Categories</h1>
-    <p style="color: var(--color-muted);">Browse excess inventory cataloged across 10 core construction trades.</p>
+    <p class="bb-muted">Browse excess inventory cataloged across 10 core construction trades.</p>
   </div>
 
   <div class="categories-responsive-grid">
     {% for cat in categories %}
-      <a href="/listings?category={{ cat.slug }}" style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.5rem; text-decoration:none; display:flex; gap:1.25rem; align-items:flex-start; transition:transform 0.2s ease, box-shadow 0.2s ease;" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='none'">
-        <div style="width:64px; height:64px; flex-shrink:0;">
-          {{ category_svg(cat.slug or cat.icon)|safe }}
+      <a href="/listings?category={{ cat.slug }}" class="category-list-card">
+        <div class="category-list-thumb">
+          {% if cat.thumb_image %}
+            <img src="{{ cat.thumb_image }}" alt="{{ cat.name }}" class="category-list-img" loading="lazy">
+          {% else %}
+            {{ category_svg(cat.slug or cat.icon)|safe }}
+          {% endif %}
         </div>
         <div>
-          <h3 style="font-size:1.15rem; color:var(--color-ink); margin-bottom:0.25rem;">{{ cat.name }}</h3>
-          <p style="font-size:0.85rem; color:var(--color-muted); line-height:1.5; margin-bottom:0.75rem;">{{ cat.description }}</p>
-          <div style="font-size:0.82rem; font-weight:700; color:var(--color-primary);">
+          <h3 class="category-list-title">{{ cat.name }}</h3>
+          <p class="category-list-desc">{{ cat.description }}</p>
+          <div class="category-list-meta">
             {{ cat.listing_count }} surplus items • {{ cat.request_count }} open requests &rarr;
           </div>
         </div>

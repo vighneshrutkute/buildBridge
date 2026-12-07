@@ -6,7 +6,7 @@
 <div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
   <div style="margin-bottom: 1.5rem;">
     <h1 style="font-size: 1.85rem;">Material Exchange Requests</h1>
-    <p style="color: var(--color-muted);">Coordinate incoming requests for your surplus and track outgoing supplier orders.</p>
+    <p class="bb-muted">Coordinate incoming requests for your surplus and track outgoing supplier orders.</p>
   </div>
 
   <!-- Main Tabs: Incoming vs Outgoing -->
@@ -87,16 +87,16 @@
 
             {% if active_tab == 'incoming' %}
               {% if tx.status == 'Pending' %}
-                <form action="/exchanges/{{ tx.id }}/reject" method="POST" style="margin:0;">
+                <form action="/exchanges/{{ tx.id }}/reject" method="POST" class="bb-m0">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button type="submit" class="btn btn-sm btn-outline" style="color:var(--color-danger);">Decline</button>
                 </form>
-                <form action="/exchanges/{{ tx.id }}/accept" method="POST" style="margin:0;">
+                <form action="/exchanges/{{ tx.id }}/accept" method="POST" class="bb-m0">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button type="submit" class="btn btn-sm btn-primary">Accept Exchange</button>
                 </form>
               {% elif tx.status == 'Accepted' %}
-                <form action="/exchanges/{{ tx.id }}/complete" method="POST" style="margin:0;" onsubmit="return confirm('Confirm delivery/collection and complete transaction? This will automatically update your material inventory.');">
+                <form action="/exchanges/{{ tx.id }}/complete" method="POST" class="bb-m0" onsubmit="return confirm('Confirm delivery/collection and complete transaction? This will automatically update your material inventory.');">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button type="submit" class="btn btn-sm btn-primary" style="background:var(--color-success); border-color:var(--color-success);">
                     Mark Completed & Deduct Stock
@@ -105,12 +105,12 @@
               {% endif %}
             {% else %}
               {% if tx.status == 'Pending' %}
-                <form action="/exchanges/{{ tx.id }}/cancel" method="POST" style="margin:0;" onsubmit="return confirm('Cancel this exchange request?');">
+                <form action="/exchanges/{{ tx.id }}/cancel" method="POST" class="bb-m0" onsubmit="return confirm('Cancel this exchange request?');">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button type="submit" class="btn btn-sm btn-outline" style="color:var(--color-danger);">Cancel Request</button>
                 </form>
               {% elif tx.status == 'Accepted' %}
-                <form action="/exchanges/{{ tx.id }}/complete" method="POST" style="margin:0;" onsubmit="return confirm('Confirm receipt of material?');">
+                <form action="/exchanges/{{ tx.id }}/complete" method="POST" class="bb-m0" onsubmit="return confirm('Confirm receipt of material?');">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button type="submit" class="btn btn-sm btn-primary" style="background:var(--color-success); border-color:var(--color-success);">
                     Confirm Material Received

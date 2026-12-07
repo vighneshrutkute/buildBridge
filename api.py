@@ -88,10 +88,10 @@ def get_changes():
 
 @api_bp.route('/match', methods=['POST'])
 def post_match():
-    """Execute matching algorithm.
+    """Execute matching pipeline.
 
-    Public/User access returns ONLY `plans` and `single_fit` (Section 8 rule).
-    Judge session returns full `steps` and `brute_force` trace.
+    Public/User access returns ONLY `plans` and `single_fit`.
+    Judge session returns full 6-stage `steps` trace.
     """
     data = request.get_json(silent=True) or {}
     material = data.get('material') or data.get('material_name')
@@ -143,10 +143,9 @@ def post_match():
         "single_fit": result["single_fit"],
     }
 
-    # Expose algorithm steps and brute-force comparison ONLY to authenticated Judge sessions
+    # Expose pipeline steps ONLY to authenticated Judge sessions
     if session.get('judge'):
         response["steps"] = result["steps"]
-        response["brute_force"] = result["brute_force"]
 
     return jsonify(response)
 

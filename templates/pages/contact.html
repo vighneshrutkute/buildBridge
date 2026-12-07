@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="container" style="max-width: 600px; padding-top: 3rem; padding-bottom: 5rem;">
-  <div style="margin-bottom: 2rem;">
+  <div class="bb-mb2">
     <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Contact Support</h1>
-    <p style="color: var(--color-muted);">Have questions regarding yard integration, enterprise material quotas, or platform feedback?</p>
+    <p class="bb-muted">Have questions regarding yard integration, enterprise material quotas, or platform feedback?</p>
   </div>
 
-  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+  <div class="bb-card-box">
     <form action="/contact" method="POST">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 

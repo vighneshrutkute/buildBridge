@@ -157,5 +157,4 @@ def trace_requirement(request_id):
         "steps": result["steps"],
         "plans": result["plans"],
         "single_fit": result["single_fit"],
-        "brute_force": result["brute_force"],
     })

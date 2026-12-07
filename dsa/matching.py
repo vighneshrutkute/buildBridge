@@ -1,16 +1,12 @@
-"""matching.py – Core matching pipeline for BuildBridge (Smart Suggestions).
+"""matching.py – Simple 6-concept DSA matching pipeline for BuildBridge.
 
-Orchestrates multi-supplier matching to fulfill material requirements with minimal
-leftover and shortest cumulative transit distance.
-
-Constraints:
-  Strictly NO usage of sorted(), list.sort(), or heapq.
-  Implemented using custom DSA structures:
-    - merge_sort (stable O(n log n))
-    - MinHeap (O(k log k))
-    - binary_search_best_fit (O(log n))
-    - haversine geodesic calculation
-    - bounded subset search for n <= 12 (O(2^n))
+Concepts used (no built-in sorted(), list.sort(), or heapq):
+  1. Filtering     – Keep only active listings matching material & condition
+  2. Distance      – Haversine formula in km between requester and yard
+  3. Merge sort    – Order listings by distance and by quantity
+  4. Greedy method – Build up to 3 plans (nearest, largest, smallest)
+  5. Min-heap      – Rank plans by (leftover, total_distance, suppliers)
+  6. Binary search – Find the smallest single listing that is big enough
 """
 from .filtering import filter_listings, _get_val
 from .sorting import merge_sort
@@ -18,351 +14,211 @@ from .searching import binary_search_best_fit
 from .heap import MinHeap
 from .geo import haversine
 
-def _compute_distance(listing, requester_lat, requester_lon):
-    """Calculate and attach geodesic distance from requester."""
-    lat = _get_val(listing, "latitude", "Latitude", default=0.0)
-    lon = _get_val(listing, "longitude", "Longitude", default=0.0)
-    dist = haversine(requester_lat, requester_lon, lat, lon)
-    listing["_distance"] = round(dist, 3)
-    return listing
 
-def _greedy_build(candidate_listings, required_qty):
-    """Build a supplier plan by greedily accumulating from candidate_listings.
+def _attach_distance(listing, req_lat, req_lon):
+    """Distance formula (Haversine): compute km from requester to supplier."""
+    lat = float(_get_val(listing, "latitude", "Latitude", default=0.0))
+    lon = float(_get_val(listing, "longitude", "Longitude", default=0.0))
+    copy = dict(listing)
+    copy["_distance"] = round(haversine(req_lat, req_lon, lat, lon), 2)
+    return copy
 
-    Supports partial quantity allocation if the supplier allows partial orders
-    (allow_partial == 1).
 
-    Returns:
-        dict: Plan summary with used suppliers, allocated quantities, totals.
-    """
+def _format_list_preview(items, limit=6):
+    """Short readable before/after summary of listings for logs & Judge Console."""
+    if not items:
+        return "None (0 items)"
+    parts = []
+    for it in items[:limit]:
+        name = _get_val(it, "site_name", "Site_Name") or f"Site #{_get_val(it, 'id', 'Material_ID')}"
+        qty = int(_get_val(it, "quantity", "Quantity", default=0))
+        dist = it.get("_distance")
+        parts.append(f"{name}: {qty}u @ {dist}km" if dist is not None else f"{name}: {qty}u")
+    if len(items) > limit:
+        parts.append(f"... (+{len(items) - limit} more)")
+    return ", ".join(parts)
+
+
+def _greedy_build(sorted_listings, required_qty):
+    """Greedy method: go down a sorted list taking from each supplier until need is met."""
     used = []
     total_qty = 0
     total_distance = 0.0
     total_price = 0.0
 
-    for lst in candidate_listings:
+    for item in sorted_listings:
         if total_qty >= required_qty:
             break
 
-        avail_qty = int(_get_val(lst, "quantity", "Quantity", default=0))
-        if avail_qty <= 0:
+        avail = int(_get_val(item, "quantity", "Quantity", default=0))
+        if avail <= 0:
             continue
 
-        allow_partial = bool(int(_get_val(lst, "allow_partial", "Allow_Partial", default=1)))
-        price_unit = float(_get_val(lst, "price_per_unit", "Price", default=0.0))
-        dist = float(_get_val(lst, "_distance", default=0.0))
-        needed_more = required_qty - total_qty
+        allow_partial = bool(int(_get_val(item, "allow_partial", "Allow_Partial", default=1)))
+        price = float(_get_val(item, "price_per_unit", "Price", default=0.0))
+        dist = float(item.get("_distance", 0.0))
+        still_needed = required_qty - total_qty
 
-        if avail_qty >= needed_more:
-            # Listing can cover all remaining needs
-            allocated = needed_more if allow_partial else avail_qty
+        if avail >= still_needed:
+            taken = still_needed if allow_partial else avail
         else:
-            # Take all available from this listing
-            allocated = avail_qty
+            taken = avail
 
-        # Store allocation record
-        supplier_copy = dict(lst)
-        supplier_copy["allocated_quantity"] = allocated
-        supplier_copy["subtotal_price"] = round(allocated * price_unit, 2)
-        used.append(supplier_copy)
+        chosen = dict(item)
+        chosen["allocated_quantity"] = taken
+        chosen["subtotal_price"] = round(taken * price, 2)
+        used.append(chosen)
 
-        total_qty += allocated
+        total_qty += taken
         total_distance += dist
-        total_price += supplier_copy["subtotal_price"]
+        total_price += chosen["subtotal_price"]
 
-    leftover = (total_qty - required_qty) if total_qty >= required_qty else (total_qty - required_qty)
-    fulfilled = total_qty >= required_qty
-
+    leftover = total_qty - required_qty
     return {
         "used": used,
         "total_qty": total_qty,
         "leftover": leftover,
         "total_distance": round(total_distance, 2),
         "total_price": round(total_price, 2),
-        "fulfilled": fulfilled,
+        "fulfilled": total_qty >= required_qty,
         "num_suppliers": len(used),
     }
 
-def _plan_summary(plan):
-    """Generate human-readable summary string for a plan."""
-    names_or_ids = []
-    for p in plan.get("used", []):
-        name = _get_val(p, "site_name", "Site_Name")
-        if not name:
-            mid = _get_val(p, "id", "Material_ID")
-            name = f"Site #{mid}"
-        alloc = p.get("allocated_quantity", _get_val(p, "quantity", "Quantity", default=0))
-        names_or_ids.append(f"{name} ({alloc})")
 
-    suppliers_str = " + ".join(names_or_ids) if names_or_ids else "None"
-    return f"{suppliers_str} = {plan['total_qty']} units, leftover {plan['leftover']}, dist {plan['total_distance']}km"
+def _plan_summary(plan):
+    """Human-readable summary line for a supplier plan."""
+    parts = []
+    for s in plan.get("used", []):
+        name = _get_val(s, "site_name", "Site_Name") or f"Site #{_get_val(s, 'id', 'Material_ID')}"
+        qty = s.get("allocated_quantity", _get_val(s, "quantity", "Quantity", default=0))
+        parts.append(f"{name} ({qty})")
+    chain = " + ".join(parts) if parts else "None"
+    return f"{chain} = {plan['total_qty']}, leftover {plan['leftover']}"
+
 
 def _plan_signature(plan):
-    """Generate unique identifier for deduplicating plans."""
-    supplier_items = []
-    for item in plan.get("used", []):
-        sid = _get_val(item, "id", "Material_ID")
-        alloc = item.get("allocated_quantity", 0)
-        supplier_items.append((sid, alloc))
-    return tuple(supplier_items)
+    """Deduplication signature based on chosen supplier IDs and quantities."""
+    return tuple(
+        (_get_val(item, "id", "Material_ID"), item.get("allocated_quantity", 0))
+        for item in plan.get("used", [])
+    )
+
 
 def find_best_plans(requirement, listings):
-    """Execute complete matching pipeline.
-
-    Parameters:
-        requirement (dict):
-            Keys: material_name, condition, quantity, requester_lat, requester_lon,
-                  optional: requester_user_id, max_distance_km
-        listings (list):
-            List of listing dicts from database or test data.
-
-    Returns:
-        dict:
-            plans: Ranked list of up to 3 optimal plans
-            single_fit: Best single listing fit from binary search (or None)
-            brute_force: Verification result from bounded exact search (if n <= 12)
-            steps: Step-by-step trace of each algorithmic stage
-    """
+    """Run the 6-step smart matching pipeline and return up to 3 ranked plans."""
     steps = []
-
     req_material = requirement.get("material_name")
     req_condition = requirement.get("condition")
     req_qty = int(requirement.get("quantity", 0))
-    requester_lat = float(requirement.get("requester_lat", 0.0))
-    requester_lon = float(requirement.get("requester_lon", 0.0))
-    requester_user_id = requirement.get("requester_user_id")
-    requester_site_id = requirement.get("requester_site_id")
-    max_dist = requirement.get("max_distance_km")
+    req_lat = float(requirement.get("requester_lat", 0.0))
+    req_lon = float(requirement.get("requester_lon", 0.0))
 
-    # ------------------------------------------------------------------
-    # Stage 1: FILTER listings – O(n)
-    # ------------------------------------------------------------------
+    # Step 1: Filtering – drop listings with wrong material, wrong condition, or sold out.
     filtered = filter_listings(
         listings,
         material_name=req_material,
         condition=req_condition,
-        requester_user_id=requester_user_id,
-        requester_site_id=requester_site_id,
-        max_distance_km=max_dist,
-        requester_lat=requester_lat,
-        requester_lon=requester_lon,
+        requester_user_id=requirement.get("requester_user_id"),
+        requester_site_id=requirement.get("requester_site_id"),
+        max_distance_km=requirement.get("max_distance_km"),
+        requester_lat=req_lat,
+        requester_lon=req_lon,
         status_active_only=True,
     )
-
     steps.append({
-        "stage": "FILTER",
-        "concept": "filter listings by material and condition",
-        "complexity": "O(n)",
-        "input": f"{len(listings)} listings, material={req_material}, condition={req_condition}",
-        "output": f"{len(filtered)} after filter",
-        "explanation": "Simple linear scan keeps only matching rows.",
+        "stage": "Filtering",
+        "concept": "Filtering",
+        "explanation": "Drop listings with the wrong material or condition, or sold out.",
+        "input": _format_list_preview(listings),
+        "output": _format_list_preview(filtered),
     })
 
     if not filtered:
-        return {
-            "plans": [],
-            "single_fit": None,
-            "brute_force": None,
-            "steps": steps,
-        }
+        return {"plans": [], "single_fit": None, "steps": steps}
 
-    # ------------------------------------------------------------------
-    # Stage 2: COMPUTE DISTANCES – O(n)
-    # ------------------------------------------------------------------
-    for lst in filtered:
-        _compute_distance(lst, requester_lat, requester_lon)
-
-    # ------------------------------------------------------------------
-    # Stage 3: SORT (Three Orderings) – O(n log n) each
-    # ------------------------------------------------------------------
-    # 1. nearest-first (by _distance ascending)
-    nearest_sorted = merge_sort(
-        filtered,
-        key=lambda x: _get_val(x, "_distance", default=0.0),
-        reverse=False,
-    )
-
-    # 2. largest-first (by quantity descending)
-    largest_sorted = merge_sort(
-        filtered,
-        key=lambda x: _get_val(x, "quantity", "Quantity", default=0),
-        reverse=True,
-    )
-
-    # 3. smallest-first (by quantity ascending)
-    smallest_sorted = merge_sort(
-        filtered,
-        key=lambda x: _get_val(x, "quantity", "Quantity", default=0),
-        reverse=False,
-    )
-
+    # Step 2: Distance formula (Haversine) – compute km between requester and each yard.
+    with_distance = [_attach_distance(lst, req_lat, req_lon) for lst in filtered]
     steps.append({
-        "stage": "SORT",
-        "concept": "stable merge-sort used three times with different keys",
-        "complexity": "O(n log n) each",
-        "input": f"{len(filtered)} items",
-        "output": "three sorted sequences (nearest, largest, smallest)",
-        "explanation": "We need three different greedy orderings.",
+        "stage": "Distance formula",
+        "concept": "Distance formula",
+        "explanation": "Compute kilometres between two latitude/longitude points using the Haversine formula.",
+        "input": f"{len(filtered)} matching listings at requester ({round(req_lat, 4)}, {round(req_lon, 4)})",
+        "output": _format_list_preview(with_distance),
     })
 
-    # ------------------------------------------------------------------
-    # Stage 4: GREEDY BUILDS – O(n) each
-    # ------------------------------------------------------------------
-    plan_nearest = _greedy_build(nearest_sorted, req_qty)
-    plan_largest = _greedy_build(largest_sorted, req_qty)
-    plan_smallest = _greedy_build(smallest_sorted, req_qty)
+    # Step 3: Merge sort – order listings by distance (nearest first) and by quantity.
+    nearest_sorted = merge_sort(with_distance, key=lambda x: x.get("_distance", 0.0), reverse=False)
+    largest_sorted = merge_sort(with_distance, key=lambda x: _get_val(x, "quantity", "Quantity", default=0), reverse=True)
+    smallest_sorted = merge_sort(with_distance, key=lambda x: _get_val(x, "quantity", "Quantity", default=0), reverse=False)
+    steps.append({
+        "stage": "Merge sort",
+        "concept": "Merge sort",
+        "explanation": "Order listings by distance (nearest first) and by quantity using O(n log n) merge sort.",
+        "input": _format_list_preview(with_distance),
+        "output": _format_list_preview(nearest_sorted),
+    })
 
-    raw_plans = [
-        ("Nearest-First", plan_nearest),
-        ("Largest-First", plan_largest),
-        ("Smallest-First", plan_smallest),
+    # Step 4: Greedy method – build plans by walking down sorted lists until need is met.
+    candidates = [
+        ("Nearest-First", _greedy_build(nearest_sorted, req_qty)),
+        ("Largest-First", _greedy_build(largest_sorted, req_qty)),
+        ("Smallest-First", _greedy_build(smallest_sorted, req_qty)),
     ]
-
     steps.append({
-        "stage": "GREEDY",
-        "concept": "three greedy builds using different orderings",
-        "complexity": "O(n) each",
-        "input": f"required_qty={req_qty}",
-        "output": f"{len(raw_plans)} plans built",
-        "explanation": "Iterate over sorted list until requirement is met.",
+        "stage": "Greedy method",
+        "concept": "Greedy method",
+        "explanation": "Go down each sorted list taking from suppliers until the required quantity is met.",
+        "input": f"Need {req_qty} units from 3 sorted orderings",
+        "output": " | ".join(f"{lbl}: {_plan_summary(pl)}" for lbl, pl in candidates),
     })
 
-    # ------------------------------------------------------------------
-    # Stage 5: PRIORITY QUEUE RANKING – O(k log k) via MinHeap
-    # ------------------------------------------------------------------
+    # Step 5: Min-heap (priority queue) – keep the best plan on top (least leftover, shortest distance).
     heap = MinHeap()
-    seen_signatures = set()
-    unique_plans = []
-
-    for idx, (label, plan) in enumerate(raw_plans):
+    seen = set()
+    for idx, (label, plan) in enumerate(candidates):
         sig = _plan_signature(plan)
-        if sig in seen_signatures:
+        if sig in seen:
             continue
-        seen_signatures.add(sig)
+        seen.add(sig)
         plan["label"] = label
-        unique_plans.append(plan)
-
-        # Ranking key:
-        # 1. Unfulfilled penalty (0 if fulfilled else 1)
-        # 2. Leftover amount (lower is better)
-        # 3. Total distance (lower is better)
-        # 4. Number of suppliers (fewer is better)
-        # 5. Deterministic tie-breaker index (idx)
         penalty = 0 if plan["fulfilled"] else 1
-        leftover_key = plan["leftover"] if plan["fulfilled"] else abs(plan["leftover"])
-        rank_key = (
-            penalty,
-            leftover_key,
-            round(plan["total_distance"], 3),
-            plan["num_suppliers"],
-            idx,
-        )
+        leftover_score = plan["leftover"] if plan["fulfilled"] else abs(plan["leftover"])
+        rank_key = (penalty, leftover_score, round(plan["total_distance"], 3), plan["num_suppliers"], idx)
         heap.push((rank_key, plan))
 
     ranked_plans = []
     while len(heap) > 0:
-        _, p = heap.pop()
-        p["summary"] = _plan_summary(p)
-        ranked_plans.append(p)
+        _, plan = heap.pop()
+        plan["summary"] = _plan_summary(plan)
+        ranked_plans.append(plan)
 
     steps.append({
-        "stage": "PRIORITY QUEUE",
-        "concept": "rank plans by (leftover, total_distance, number_of_suppliers) using MinHeap",
-        "complexity": "O(k log k) where k=3",
-        "input": f"{len(unique_plans)} unique plans",
-        "output": f"{len(ranked_plans)} ranked plans",
-        "explanation": "Heap ensures smallest leftover first, tie-breaker distance and supplier count.",
+        "stage": "Min-heap (priority queue)",
+        "concept": "Min-heap (priority queue)",
+        "explanation": "Keep the best plan on top: least leftover first, then shortest cumulative distance.",
+        "input": f"{len(candidates)} candidate plans",
+        "output": f"Best: {ranked_plans[0]['summary']} (dist {ranked_plans[0]['total_distance']}km)" if ranked_plans else "No plans",
     })
 
-    # ------------------------------------------------------------------
-    # Stage 6: BINARY SEARCH for single-listing fit – O(log n)
-    # ------------------------------------------------------------------
-    qty_sorted = merge_sort(
-        filtered,
-        key=lambda x: _get_val(x, "quantity", "Quantity", default=0),
-        reverse=False,
-    )
-    best_single = binary_search_best_fit(qty_sorted, req_qty)
+    # Step 6: Binary search – find the smallest single listing that is big enough.
+    best_single = binary_search_best_fit(smallest_sorted, req_qty)
+    if best_single:
+        bs_name = _get_val(best_single, "site_name", "Site_Name") or f"Site #{_get_val(best_single, 'id', 'Material_ID')}"
+        bs_qty = _get_val(best_single, "quantity", "Quantity", default=0)
+        bs_out = f"{bs_name} ({bs_qty} units)"
+    else:
+        bs_out = "No single supplier has enough"
 
     steps.append({
-        "stage": "BINARY SEARCH",
-        "concept": "find smallest listing with quantity >= needed",
-        "complexity": "O(log n)",
-        "input": f"{len(qty_sorted)} sorted by quantity",
-        "output": f"Material_ID={_get_val(best_single, 'id', 'Material_ID') if best_single else None}",
-        "explanation": "Classic binary search on the quantity field.",
+        "stage": "Binary search",
+        "concept": "Binary search",
+        "explanation": "Find the smallest single listing that covers the requirement on its own.",
+        "input": _format_list_preview(smallest_sorted),
+        "output": bs_out,
     })
-
-    # ------------------------------------------------------------------
-    # Stage 7: BOUNDED EXACT SUBSET SEARCH (n <= 12) – O(2^n)
-    # ------------------------------------------------------------------
-    brute = None
-    if 0 < len(filtered) <= 12:
-        best_plan = None
-        best_rank = None
-
-        def _subset_search(idx, cur_qty, cur_dist, cur_price, chosen):
-            nonlocal best_plan, best_rank
-            if cur_qty >= req_qty:
-                leftover = cur_qty - req_qty
-                rank = (leftover, round(cur_dist, 3), len(chosen))
-                if best_rank is None or rank < best_rank:
-                    best_rank = rank
-                    used_items = []
-                    for itm in chosen:
-                        c = dict(itm)
-                        c["allocated_quantity"] = _get_val(itm, "quantity", "Quantity", default=0)
-                        c["subtotal_price"] = round(c["allocated_quantity"] * float(_get_val(itm, "price_per_unit", "Price", default=0.0)), 2)
-                        used_items.append(c)
-                    best_plan = {
-                        "used": used_items,
-                        "total_qty": cur_qty,
-                        "leftover": leftover,
-                        "total_distance": round(cur_dist, 2),
-                        "total_price": round(cur_price, 2),
-                        "fulfilled": True,
-                        "num_suppliers": len(chosen),
-                        "label": "Exact Subset Search",
-                    }
-                return
-
-            if idx >= len(filtered):
-                return
-
-            # Branch 1: Include item idx
-            itm = filtered[idx]
-            qty = int(_get_val(itm, "quantity", "Quantity", default=0))
-            dist = float(_get_val(itm, "_distance", default=0.0))
-            price = float(_get_val(itm, "price_per_unit", "Price", default=0.0)) * qty
-
-            _subset_search(
-                idx + 1,
-                cur_qty + qty,
-                cur_dist + dist,
-                cur_price + price,
-                chosen + [itm],
-            )
-
-            # Branch 2: Exclude item idx
-            _subset_search(idx + 1, cur_qty, cur_dist, cur_price, chosen)
-
-        _subset_search(0, 0, 0.0, 0.0, [])
-        brute = best_plan
-        if brute:
-            brute["summary"] = _plan_summary(brute)
-
-        steps.append({
-            "stage": "BRUTE FORCE",
-            "concept": "exhaustive subset search (n<=12)",
-            "complexity": "O(2^n)",
-            "input": f"{len(filtered)} listings",
-            "output": f"best leftover={brute['leftover'] if brute else 'N/A'}",
-            "explanation": "Used to compare greedy heuristics against theoretical optimal.",
-        })
 
     return {
         "plans": ranked_plans[:3],
         "single_fit": best_single,
-        "brute_force": brute,
         "steps": steps,
     }

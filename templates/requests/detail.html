@@ -92,7 +92,7 @@
               </button>
 
               {% if current_user %}
-                <form action="/exchanges/create" method="POST" style="margin:0;">
+                <form action="/exchanges/create" method="POST" class="bb-m0">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <input type="hidden" name="request_id" value="{{ req.id }}">
                   <input type="hidden" name="allocations" value='{{ plan.used|tojson }}'>

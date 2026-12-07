@@ -4,12 +4,12 @@
 
 {% block content %}
 <div class="container" style="max-width: 680px; padding-top: 2.5rem; padding-bottom: 4rem;">
-  <div style="margin-bottom: 2rem;">
+  <div class="bb-mb2">
     <h1 style="font-size: 1.85rem; margin-bottom: 0.5rem;">Post Surplus Construction Material</h1>
-    <p style="color: var(--color-muted);">List excess inventory from your construction site or yard for nearby builders to purchase and reuse.</p>
+    <p class="bb-muted">List excess inventory from your construction site or yard for nearby builders to purchase and reuse.</p>
   </div>
 
-  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+  <div class="bb-card-box">
     <form action="/listings/new" method="POST" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
@@ -25,19 +25,19 @@
       </div>
 
       <!-- 2. Category & Material -->
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div class="bb-grid-2">
         <div class="form-group">
           <label class="form-label" for="category_id">Category *</label>
-          <select id="category_id" name="category_id" class="form-control" required>
+          <select id="category_id" name="category_id" class="form-control" required onchange="syncCementUnitLock()">
             {% for cat in categories %}
-              <option value="{{ cat.id }}">{{ cat.name }}</option>
+              <option value="{{ cat.id }}" data-slug="{{ cat.slug }}">{{ cat.name }}</option>
             {% endfor %}
           </select>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="material_name">Material Key *</label>
-          <input type="text" id="material_name" name="material_name" class="form-control" placeholder="e.g. Bricks, Cement, TMT Steel" required>
+          <input type="text" id="material_name" name="material_name" class="form-control" placeholder="e.g. Bricks, Cement, TMT Steel" required oninput="syncCementUnitLock()">
           <div class="form-hint">Helps buyers find your listing.</div>
         </div>
       </div>
@@ -58,15 +58,18 @@
         <div class="form-group">
           <label class="form-label" for="unit">Unit *</label>
           <select id="unit" name="unit" class="form-control">
-            <option value="pieces">pieces / units</option>
             <option value="bags">bags</option>
-            <option value="tonnes">tonnes</option>
+            <option value="pieces" selected>pieces</option>
             <option value="kg">kg</option>
-            <option value="sq ft">sq ft</option>
-            <option value="boxes">boxes</option>
-            <option value="rods">rods / lengths</option>
-            <option value="drums">drums / buckets</option>
+            <option value="tonnes">tonnes</option>
+            <option value="cubic metres">cubic metres</option>
+            <option value="square feet">square feet</option>
+            <option value="metres">metres</option>
+            <option value="bundles">bundles</option>
+            <option value="litres">litres</option>
+            <option value="buckets">buckets</option>
           </select>
+          <div id="unit-lock-hint" class="form-hint" style="display:none; color:var(--color-primary); font-weight:600;">Locked to bags for cement.</div>
         </div>
 
         <div class="form-group">
@@ -76,7 +79,7 @@
       </div>
 
       <!-- 5. Condition Stamp & Order Flexibility -->
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div class="bb-grid-2">
         <div class="form-group">
           <label class="form-label" for="condition">Condition Stamp *</label>
           <select id="condition" name="condition" class="form-control" required>
@@ -141,6 +144,29 @@
 </div>
 
 <script>
+  function syncCementUnitLock() {
+    const catSelect = document.getElementById('category_id');
+    const matInput = document.getElementById('material_name');
+    const unitSelect = document.getElementById('unit');
+    const lockHint = document.getElementById('unit-lock-hint');
+    if (!unitSelect) return;
+
+    const selectedSlug = catSelect?.options[catSelect.selectedIndex]?.dataset?.slug || '';
+    const matText = (matInput?.value || '').toLowerCase();
+    const isCement = selectedSlug.includes('cement') || matText.includes('cement');
+
+    Array.from(unitSelect.options).forEach(opt => {
+      opt.disabled = isCement && opt.value !== 'bags';
+    });
+    if (isCement) {
+      unitSelect.value = 'bags';
+      if (lockHint) lockHint.style.display = 'block';
+    } else {
+      if (lockHint) lockHint.style.display = 'none';
+    }
+  }
+  window.addEventListener('DOMContentLoaded', syncCementUnitLock);
+
   function handlePhotoSelect(input) {
     const previewGrid = document.getElementById('photo-preview-grid');
     if (!previewGrid || !input.files) return;
