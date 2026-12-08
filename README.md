@@ -84,3 +84,8 @@ python3 scripts/fetch_photos.py
 ## Deployment
 
 See [`docs/DEPLOY_PYTHONANYWHERE.md`](docs/DEPLOY_PYTHONANYWHERE.md) for PythonAnywhere setup, WSGI configuration (`create_app()`), `.env` variables, and static file mappings.
+
+---
+## Public URL
+https://vighnesh24.pythonanywhere.com/
+Visit for live demonstration.
