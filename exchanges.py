@@ -129,6 +129,8 @@ def create():
 
             if not mat:
                 raise ValueError(f"Material #{mid} does not exist.")
+            if mat['seller_user_id'] == g.user['id']:
+                raise ValueError(f"You cannot request an exchange on your own listing ('{mat['title']}').")
             if mat['status'] != 'Active':
                 raise ValueError(f"Material '{mat['title']}' is no longer active.")
             if mat['quantity'] < qty:

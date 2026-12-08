@@ -1,20 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <meta name="theme-color" content="#E4572E">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <meta name="description" content="BuildBridge – India's premier construction surplus material exchange and smart reuse platform.">
+  <meta name="description"
+    content="BuildBridge – India's premier construction surplus material exchange and smart reuse platform.">
 
   <!-- PWA Manifest & Apple Meta -->
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
-  <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-iphone12.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
-  <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-iphone14pro.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)">
-  <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-ipad11.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)">
+  <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-iphone12.png"
+    media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-iphone14pro.png"
+    media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)">
+  <link rel="apple-touch-startup-image" href="/static/icons/apple-touch-startup-ipad11.png"
+    media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="BuildBridge">
@@ -24,15 +29,19 @@
   <!-- Google Fonts: Bricolage Grotesque & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
 
   <!-- Leaflet 1.9.4 (Pinned CDN) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
   <!-- Instant Theme Boot Script (No Flash) -->
   <script>
-    (function() {
+    (function () {
       const savedTheme = localStorage.getItem('bb-theme') || 'system';
       if (savedTheme === 'dark' || (savedTheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.setAttribute('data-theme', 'dark');
@@ -49,17 +58,24 @@
 
   {% block extra_head %}{% endblock %}
 </head>
+
 <body>
 
   <!-- Cold-Start Minimalist Launch Splash Screen (~2.2s, >= 1.5s) -->
-  <div id="bb-launch-splash" class="bb-launch-splash" aria-hidden="true" onclick="this.classList.add('bb-splash-fast-exit')">
+  <div id="bb-launch-splash" class="bb-launch-splash" aria-hidden="true"
+    onclick="this.classList.add('bb-splash-fast-exit')">
     <div class="bb-splash-inner">
-      <svg class="bb-splash-svg" viewBox="0 0 512 512" width="112" height="112" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect class="bb-mark-bg" width="512" height="512" rx="112" fill="#14213D"/>
-        <path class="bb-mark-arch" d="M 122 308 C 160 162, 352 162, 390 308" stroke="#E4572E" stroke-width="28" stroke-linecap="round"/>
-        <line class="bb-mark-pier bb-mark-pier-l" x1="158" y1="176" x2="158" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
-        <line class="bb-mark-pier bb-mark-pier-r" x1="354" y1="176" x2="354" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
-        <line class="bb-mark-deck" x1="92" y1="308" x2="420" y2="308" stroke="#F6F1E9" stroke-width="28" stroke-linecap="round"/>
+      <svg class="bb-splash-svg" viewBox="0 0 512 512" width="112" height="112" fill="none"
+        xmlns="http://www.w3.org/2000/svg">
+        <rect class="bb-mark-bg" width="512" height="512" rx="112" fill="#14213D" />
+        <path class="bb-mark-arch" d="M 122 308 C 160 162, 352 162, 390 308" stroke="#E4572E" stroke-width="28"
+          stroke-linecap="round" />
+        <line class="bb-mark-pier bb-mark-pier-l" x1="158" y1="176" x2="158" y2="352" stroke="#F6F1E9" stroke-width="26"
+          stroke-linecap="round" />
+        <line class="bb-mark-pier bb-mark-pier-r" x1="354" y1="176" x2="354" y2="352" stroke="#F6F1E9" stroke-width="26"
+          stroke-linecap="round" />
+        <line class="bb-mark-deck" x1="92" y1="308" x2="420" y2="308" stroke="#F6F1E9" stroke-width="28"
+          stroke-linecap="round" />
       </svg>
 
       <div class="bb-splash-text">
@@ -81,14 +97,16 @@
   </script>
 
   <!-- PWA Install Banner -->
-  <div id="pwa-install-banner" style="display:none; background-color:#14213D; color:#FFFFFF; padding:0.6rem 1.25rem; align-items:center; justify-content:space-between; font-size:0.88rem; z-index:95;">
+  <div id="pwa-install-banner"
+    style="display:none; background-color:#14213D; color:#FFFFFF; padding:0.6rem 1.25rem; align-items:center; justify-content:space-between; font-size:0.88rem; z-index:95;">
     <div style="display:flex; align-items:center; gap:0.6rem;">
       <span style="background:var(--color-primary); padding:3px 7px; border-radius:4px; font-weight:700;">App</span>
       <span>Install BuildBridge on your home screen for quick offline access!</span>
     </div>
     <div style="display:flex; gap:0.5rem;">
       <button onclick="installPWA()" class="btn btn-sm btn-primary">Install</button>
-      <button onclick="document.getElementById('pwa-install-banner').style.display='none'" class="btn btn-sm btn-outline" style="color:#FFF; border-color:rgba(255,255,255,0.3);">Dismiss</button>
+      <button onclick="document.getElementById('pwa-install-banner').style.display='none'"
+        class="btn btn-sm btn-outline" style="color:#FFF; border-color:rgba(255,255,255,0.3);">Dismiss</button>
     </div>
   </div>
 
@@ -97,11 +115,11 @@
     <div class="container header-inner">
       <a href="/" class="brand-link" aria-label="BuildBridge Home">
         <svg class="brand-logo-icon" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="512" height="512" rx="112" fill="#14213D"/>
-          <path d="M 122 308 C 160 162, 352 162, 390 308" stroke="#E4572E" stroke-width="28" stroke-linecap="round"/>
-          <line x1="158" y1="176" x2="158" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
-          <line x1="354" y1="176" x2="354" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
-          <line x1="92" y1="308" x2="420" y2="308" stroke="#F6F1E9" stroke-width="28" stroke-linecap="round"/>
+          <rect width="512" height="512" rx="112" fill="#14213D" />
+          <path d="M 122 308 C 160 162, 352 162, 390 308" stroke="#E4572E" stroke-width="28" stroke-linecap="round" />
+          <line x1="158" y1="176" x2="158" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round" />
+          <line x1="354" y1="176" x2="354" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round" />
+          <line x1="92" y1="308" x2="420" y2="308" stroke="#F6F1E9" stroke-width="28" stroke-linecap="round" />
         </svg>
         <span>build<span style="color:var(--color-primary);">Bridge</span></span>
       </a>
@@ -109,8 +127,12 @@
       <!-- Desktop Search Bar -->
       <form action="/listings" method="GET" class="nav-search-bar" role="search">
         <div class="search-input-wrap">
-          <svg class="search-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" name="q" placeholder="Search bricks, cement, steel, tiles, pipes..." aria-label="Search listings">
+          <svg class="search-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input type="text" name="q" placeholder="Search bricks, cement, steel, tiles, pipes..."
+            aria-label="Search listings">
         </div>
       </form>
 
@@ -119,59 +141,103 @@
         <a href="/listings" class="nav-item-link">Browse Surplus</a>
         <a href="/requests" class="nav-item-link">Requirements</a>
         <a href="/map" class="nav-item-link">Material Map</a>
-        <a href="/how-it-works" class="nav-item-link">How It Works</a>
-        <a href="/impact" class="nav-item-link">Impact</a>
       </nav>
 
       <!-- Header User Actions & Theme Switcher -->
       <div class="header-actions">
         <!-- Theme Toggle Switcher -->
         <div class="theme-switcher-dropdown" style="position:relative;">
-          <button type="button" class="btn btn-sm btn-outline theme-toggle-btn" onclick="toggleThemeMenu(event)" aria-label="Toggle theme mode" title="Change Theme (Light / Dark / System)" style="padding:0.4rem; display:flex; align-items:center; justify-content:center;">
-            <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-            <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <svg id="theme-icon-system" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <button type="button" class="btn btn-sm btn-outline theme-toggle-btn" onclick="toggleThemeMenu(event)"
+            aria-label="Toggle theme mode" title="Change Theme (Light / Dark / System)"
+            style="padding:0.4rem; display:flex; align-items:center; justify-content:center;">
+            <svg id="theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" style="display:none;">
+              <circle cx="12" cy="12" r="5" />
+              <line x1="12" y1="1" x2="12" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="23" />
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+              <line x1="1" y1="12" x2="3" y2="12" />
+              <line x1="21" y1="12" x2="23" y2="12" />
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+            </svg>
+            <svg id="theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" style="display:none;">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            <svg id="theme-icon-system" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
           </button>
-          <div id="theme-menu" style="display:none; position:absolute; right:0; top:calc(100% + 6px); background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-sm); box-shadow:var(--shadow-hover); z-index:1000; min-width:140px; padding:0.25rem 0;">
-            <button type="button" data-theme-option="light" onclick="setTheme('light')" class="theme-menu-item" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
-              <span>☀️ Light</span>
+          <div id="theme-menu"
+            style="display:none; position:absolute; right:0; top:calc(100% + 6px); background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-sm); box-shadow:var(--shadow-hover); z-index:1000; min-width:140px; padding:0.25rem 0;">
+            <button type="button" data-theme-option="light" onclick="setTheme('light')" class="theme-menu-item"
+              style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
+              <span>☀︎ Light</span>
             </button>
-            <button type="button" data-theme-option="dark" onclick="setTheme('dark')" class="theme-menu-item" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
-              <span>🌙 Dark</span>
+            <button type="button" data-theme-option="dark" onclick="setTheme('dark')" class="theme-menu-item"
+              style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
+              <span>☾ Dark</span>
             </button>
-            <button type="button" data-theme-option="system" onclick="setTheme('system')" class="theme-menu-item" style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
-              <span>💻 System</span>
+            <button type="button" data-theme-option="system" onclick="setTheme('system')" class="theme-menu-item"
+              style="width:100%; text-align:left; background:none; border:none; padding:0.5rem 0.85rem; font-size:0.85rem; color:var(--color-ink); cursor:pointer; display:flex; align-items:center; gap:0.5rem;">
+              <span>◉ Auto</span>
             </button>
           </div>
         </div>
         {% if current_user %}
-          <a href="/notifications" class="btn btn-sm btn-outline" style="position:relative;" aria-label="Notifications">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            {% if unread_notifications_count > 0 %}
-              <span style="position:absolute; top:-4px; right:-4px; width:18px; height:18px; border-radius:50%; background:var(--color-primary); color:#FFF; font-size:0.7rem; font-weight:700; display:flex; align-items:center; justify-content:center;">{{ unread_notifications_count }}</span>
-            {% endif %}
-          </a>
+        <a href="/notifications" class="btn btn-sm btn-outline" style="position:relative;" aria-label="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          {% if unread_notifications_count > 0 %}
+          <span
+            style="position:absolute; top:-4px; right:-4px; width:18px; height:18px; border-radius:50%; background:var(--color-primary); color:#FFF; font-size:0.7rem; font-weight:700; display:flex; align-items:center; justify-content:center;">{{
+            unread_notifications_count }}</span>
+          {% endif %}
+        </a>
 
-          <a href="/listings/new" class="btn btn-sm btn-primary desktop-post-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Post Surplus
-          </a>
+        {% if not current_user['is_admin'] %}
+        <a href="/listings/new" class="btn btn-sm btn-primary desktop-post-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Post Surplus
+        </a>
+        {% endif %}
 
-          <div style="display:flex; align-items:center; gap:0.5rem;">
-            {% if current_user['is_admin'] %}
-              <a href="/admin" class="btn btn-sm btn-secondary" title="Admin Console">Admin</a>
-            {% endif %}
-            <a href="/auth/profile" class="btn btn-sm btn-outline" title="{{ current_user['name'] }}">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <span style="max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ current_user['name'].split(' ')[0] }}</span>
-            </a>
-            <a href="/auth/logout" class="btn btn-sm btn-outline" title="Log out">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            </a>
-          </div>
+        <div class="header-user-group" style="display:flex; align-items:center; gap:0.4rem;">
+          {% if current_user['is_admin'] %}
+          <a href="/admin" class="btn btn-sm btn-secondary header-admin-btn" title="Admin Console">Admin</a>
+          {% endif %}
+          <a href="/auth/profile" class="btn btn-sm btn-outline" title="{{ current_user['name'] }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span class="header-user-name" style="max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{
+              current_user['name'].split(' ')[0] }}</span>
+          </a>
+          {% if not current_user['is_admin'] %}
+          <a href="/auth/logout" class="btn btn-sm btn-outline header-logout-btn" title="Log out" aria-label="Log out">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span class="header-logout-text">Log Out</span>
+          </a>
+          {% endif %}
+        </div>
         {% else %}
-          <a href="/auth/login" class="btn btn-sm btn-outline">Log In</a>
-          <a href="/auth/register" class="btn btn-sm btn-primary">Register</a>
+        <a href="/auth/login" class="btn btn-sm btn-outline">Log In</a>
+        <a href="/auth/register" class="btn btn-sm btn-primary">Register</a>
         {% endif %}
       </div>
     </div>
@@ -180,14 +246,16 @@
   <!-- Flash Message Toasts -->
   <div id="toast-container" class="toast-container">
     {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, message in messages %}
-          <div class="toast toast-{{ category }}" role="alert">
-            <span>{{ message }}</span>
-            <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; color:inherit; font-size:1.1rem; cursor:pointer;" aria-label="Close notification">&times;</button>
-          </div>
-        {% endfor %}
-      {% endif %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="toast toast-{{ category }}" role="alert">
+      <span>{{ message }}</span>
+      <button type="button" onclick="this.parentElement.remove()"
+        style="background:none; border:none; color:inherit; font-size:1.1rem; cursor:pointer;"
+        aria-label="Close notification">&times;</button>
+    </div>
+    {% endfor %}
+    {% endif %}
     {% endwith %}
   </div>
 
@@ -203,16 +271,19 @@
         <div>
           <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
             <svg width="30" height="30" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="512" height="512" rx="112" fill="#14213D"/>
-              <path d="M 122 308 C 160 162, 352 162, 390 308" stroke="#E4572E" stroke-width="28" stroke-linecap="round"/>
-              <line x1="158" y1="176" x2="158" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
-              <line x1="354" y1="176" x2="354" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round"/>
-              <line x1="92" y1="308" x2="420" y2="308" stroke="#F6F1E9" stroke-width="28" stroke-linecap="round"/>
+              <rect width="512" height="512" rx="112" fill="#14213D" />
+              <path d="M 122 308 C 160 162, 352 162, 390 308" stroke="#E4572E" stroke-width="28"
+                stroke-linecap="round" />
+              <line x1="158" y1="176" x2="158" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round" />
+              <line x1="354" y1="176" x2="354" y2="352" stroke="#F6F1E9" stroke-width="26" stroke-linecap="round" />
+              <line x1="92" y1="308" x2="420" y2="308" stroke="#F6F1E9" stroke-width="28" stroke-linecap="round" />
             </svg>
-            <span style="font-family:var(--font-heading); font-size:1.25rem; font-weight:800;">build<span style="color:var(--color-primary);">Bridge</span></span>
+            <span style="font-family:var(--font-heading); font-size:1.25rem; font-weight:800;">build<span
+                style="color:var(--color-primary);">Bridge</span></span>
           </div>
           <p style="color:var(--color-muted); font-size:0.9rem; line-height:1.6; margin-bottom:1rem;">
-            Surplus construction materials, exchanged across India. Connecting builders, contractors, and material yards to eliminate surplus waste through intelligent multi-supplier exchange.
+            Surplus construction materials, exchanged across India. Connecting builders, contractors, and material yards
+            to eliminate surplus waste through intelligent multi-supplier exchange.
           </p>
         </div>
 
@@ -242,14 +313,14 @@
           <h4 class="footer-heading">Account & Trust</h4>
           <ul class="footer-links">
             {% if current_user %}
-              <li><a href="/listings/my">My Surplus Listings</a></li>
-              <li><a href="/requests/my">My Requirements</a></li>
-              <li><a href="/exchanges">Exchange Requests</a></li>
-              <li><a href="/listings/saved">Saved Materials</a></li>
-              <li><a href="/auth/profile">Profile & Yard Settings</a></li>
+            <li><a href="/listings/my">My Surplus Listings</a></li>
+            <li><a href="/requests/my">My Requirements</a></li>
+            <li><a href="/exchanges">Exchange Requests</a></li>
+            <li><a href="/listings/saved">Saved Materials</a></li>
+            <li><a href="/auth/profile">Profile & Yard Settings</a></li>
             {% else %}
-              <li><a href="/auth/login">Contractor Login</a></li>
-              <li><a href="/auth/register">Register Free Yard Account</a></li>
+            <li><a href="/auth/login">Contractor Login</a></li>
+            <li><a href="/auth/register">Register Free Yard Account</a></li>
             {% endif %}
             <li><a href="/terms">Terms of Exchange</a></li>
             <li><a href="/privacy">Privacy Notice</a></li>
@@ -262,7 +333,6 @@
           © 2026 BuildBridge. Surplus construction materials, exchanged across India.
         </div>
         <div style="display:flex; gap:1.25rem;">
-          <a href="/credits">Credits</a>
           <a href="/terms">Terms</a>
           <a href="/privacy">Privacy</a>
           <a href="/contact">Contact</a>
@@ -274,24 +344,42 @@
   <!-- Fixed Mobile Bottom Tab Bar (<1024px) -->
   <nav class="bottom-nav" aria-label="Mobile Navigation">
     <a href="/" class="bottom-tab {% if request.path == '/' %}active{% endif %}">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <polyline points="9 22 9 12 15 12 15 22" />
+      </svg>
       <span>Home</span>
     </a>
-    <a href="/listings" class="bottom-tab {% if request.path.startswith('/listings') and not request.path.endswith('/new') and not request.path.endswith('/my') %}active{% endif %}">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <a href="/listings"
+      class="bottom-tab {% if request.path.startswith('/listings') and not request.path.endswith('/new') and not request.path.endswith('/my') %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
       <span>Browse</span>
     </a>
     <a href="/listings/new" class="bottom-tab bottom-tab-post" aria-label="Post Surplus">
       <div class="post-fab">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="3">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
       </div>
     </a>
     <a href="/map" class="bottom-tab {% if request.path == '/map' %}active{% endif %}">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+        <line x1="8" y1="2" x2="8" y2="18" />
+        <line x1="16" y1="6" x2="16" y2="22" />
+      </svg>
       <span>Map</span>
     </a>
-    <a href="{% if current_user %}/auth/profile{% else %}/auth/login{% endif %}" class="bottom-tab {% if request.path.startswith('/auth') %}active{% endif %}">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <a href="{% if current_user %}/auth/profile{% else %}/auth/login{% endif %}"
+      class="bottom-tab {% if request.path.startswith('/auth') %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
       <span>Account</span>
     </a>
   </nav>
@@ -301,4 +389,5 @@
   <script src="/static/js/realtime.js"></script>
   {% block extra_scripts %}{% endblock %}
 </body>
+
 </html>

@@ -175,7 +175,7 @@
     <button type="button" class="judge-tab-btn active" onclick="switchJudgeTab('lab', this)">1. Smart Matching Visual Lab</button>
     <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('graph', this)">2. Map Graph Shortest Path (Dijkstra)</button>
     <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('trace', this)">3. Live DB Trace</button>
-    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('algo', this)">4. Algorithms &amp; Code</button>
+    <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('algo', this)">4. Algorithms Reference</button>
     <button type="button" class="judge-tab-btn" onclick="switchJudgeTab('db', this)">5. Database Inspector</button>
   </div>
 
@@ -361,63 +361,62 @@
     </div>
   </div>
 
-  <!-- TAB 4: ALGORITHMS & CODE -->
+  <!-- TAB 4: ALGORITHMS REFERENCE -->
   <div id="judge-tab-algo" class="judge-tab-content bb-hidden">
     <div class="tech-card">
-      <h2 style="font-size:1.35rem; margin-bottom:0.75rem;">Core DSA Modules Implemented from Scratch</h2>
+      <h2 style="font-size:1.35rem; margin-bottom:0.75rem;">Algorithms &amp; Data Structures Overview</h2>
       <p class="bb-muted" style="font-size:0.88rem; margin-bottom:1.25rem;">
-        Strict rule: <strong>Zero built-in sorted(), list.sort(), or heapq</strong> anywhere inside <code>dsa/</code>.
+        Every step in BuildBridge runs on deterministic pure-Python algorithms without built-in <code>sorted()</code>, <code>list.sort()</code>, or <code>heapq</code>.
       </p>
 
-      <div style="overflow-x:auto; margin-bottom:2rem;">
+      <div style="overflow-x:auto;">
         <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
           <thead>
             <tr style="background:var(--surface-raised); border-bottom:2px solid var(--border-color); text-align:left;">
-              <th style="padding:0.7rem 0.9rem;">Concept / Module</th>
+              <th style="padding:0.7rem 0.9rem;">Concept</th>
+              <th style="padding:0.7rem 0.9rem;">Time Complexity</th>
               <th style="padding:0.7rem 0.9rem;">Role in BuildBridge</th>
             </tr>
           </thead>
           <tbody>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.7rem 0.9rem;"><strong>Filtering</strong> (<code>dsa/filtering.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Filtering</strong></td>
+              <td style="padding:0.7rem 0.9rem; font-family:var(--font-mono);">O(n)</td>
               <td style="padding:0.7rem 0.9rem;">Drop inactive listings, wrong material/condition, or out-of-range yards</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.7rem 0.9rem;"><strong>Haversine Distance</strong> (<code>dsa/geo.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Haversine Distance</strong></td>
+              <td style="padding:0.7rem 0.9rem; font-family:var(--font-mono);">O(1) per pair</td>
               <td style="padding:0.7rem 0.9rem;">Compute great-circle distance in km between supplier and requester coordinates</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.7rem 0.9rem;"><strong>Merge Sort</strong> (<code>dsa/sorting.py</code>)</td>
-              <td style="padding:0.7rem 0.9rem;">Stable O(n log n) ordering by distance (nearest) and quantity</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Merge Sort</strong></td>
+              <td style="padding:0.7rem 0.9rem; font-family:var(--font-mono);">O(n log n)</td>
+              <td style="padding:0.7rem 0.9rem;">Stable divide-and-conquer ordering by distance (nearest) and quantity</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.7rem 0.9rem;"><strong>Greedy Allocation</strong> (<code>dsa/matching.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Greedy Allocation</strong></td>
+              <td style="padding:0.7rem 0.9rem; font-family:var(--font-mono);">O(n)</td>
               <td style="padding:0.7rem 0.9rem;">Build multi-supplier plans across 3 sorted orderings (Nearest, Largest, Smallest)</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.7rem 0.9rem;"><strong>Min-Heap</strong> (<code>dsa/heap.py</code>)</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Min-Heap (Priority Queue)</strong></td>
+              <td style="padding:0.7rem 0.9rem; font-family:var(--font-mono);">O(log k) push/pop</td>
               <td style="padding:0.7rem 0.9rem;">Rank matching plans by (leftover, distance) and power Dijkstra edge relaxation</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.7rem 0.9rem;"><strong>Binary Search</strong> (<code>dsa/searching.py</code>)</td>
-              <td style="padding:0.7rem 0.9rem;">O(log n) single-supplier lower-bound check</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Binary Search</strong></td>
+              <td style="padding:0.7rem 0.9rem; font-family:var(--font-mono);">O(log n)</td>
+              <td style="padding:0.7rem 0.9rem;">Single-supplier lower-bound check on quantity-sorted listings</td>
             </tr>
             <tr style="border-bottom:1px solid var(--border-color);">
-              <td style="padding:0.7rem 0.9rem;"><strong>Dijkstra Graph Routing</strong> (<code>dsa/graph.py</code>)</td>
-              <td style="padding:0.7rem 0.9rem;">O((V + E) log V) shortest corridor path from Source Yard to Destination Yard</td>
+              <td style="padding:0.7rem 0.9rem;"><strong>Dijkstra Shortest Path</strong></td>
+              <td style="padding:0.7rem 0.9rem; font-family:var(--font-mono);">O((V + E) log V)</td>
+              <td style="padding:0.7rem 0.9rem;">Find weighted shortest corridor path from Source Yard to Destination Yard</td>
             </tr>
           </tbody>
         </table>
       </div>
-
-      <h3 style="font-size:1.1rem; margin-bottom:0.4rem;">Min-Heap (dsa/heap.py)</h3>
-      <div class="code-terminal">{{ heap_source }}</div>
-
-      <h3 style="font-size:1.1rem; margin-top:1.75rem; margin-bottom:0.4rem;">Merge Sort (dsa/sorting.py)</h3>
-      <div class="code-terminal">{{ sorting_source }}</div>
-
-      <h3 style="font-size:1.1rem; margin-top:1.75rem; margin-bottom:0.4rem;">Dijkstra Graph Routing (dsa/graph.py)</h3>
-      <div class="code-terminal">{{ graph_source }}</div>
     </div>
   </div>
 

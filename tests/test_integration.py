@@ -170,6 +170,8 @@ class TestBuildBridgeIntegration(unittest.TestCase):
         }, follow_redirects=True)
         self.assertEqual(res_succ.status_code, 200)
         self.assertIn(b"Technical & DSA Verification Console", res_succ.data)
+        self.assertNotIn(b"class MinHeap", res_succ.data)
+        self.assertNotIn(b"def dijkstra_shortest_path", res_succ.data)
 
         # Now /judge is accessible (200 OK)
         self.assertEqual(self.client.get('/judge').status_code, 200)
@@ -201,6 +203,13 @@ class TestBuildBridgeIntegration(unittest.TestCase):
         }, follow_redirects=True)
         self.assertEqual(self.client.get('/admin').status_code, 404)
 
+        # Confirm top menu bar excludes How It Works / Impact and footer excludes Credits
+        home_html = self.client.get('/').get_data(as_text=True)
+        nav_block = home_html.split('<nav class="desktop-nav-links"')[1].split('</nav>')[0]
+        self.assertNotIn('How It Works', nav_block)
+        self.assertNotIn('Impact', nav_block)
+        self.assertNotIn('/credits', home_html)
+
         # Admin login
         self.client.get('/auth/logout')
         self.client.post('/auth/login', data={
@@ -210,7 +219,15 @@ class TestBuildBridgeIntegration(unittest.TestCase):
 
         res_admin = self.client.get('/admin')
         self.assertEqual(res_admin.status_code, 200)
-        self.assertIn(b"Platform Administration", res_admin.data)
+        admin_html = res_admin.get_data(as_text=True)
+        self.assertIn("Platform Administration", admin_html)
+        self.assertNotIn("desktop-post-btn", admin_html)
+        self.assertNotIn("header-logout-btn", admin_html)
+        self.assertIn('/auth/logout', admin_html)
+
+        # Confirm Admin still sees Log Out inside /auth/profile (System)
+        prof_html = self.client.get('/auth/profile').get_data(as_text=True)
+        self.assertIn('/auth/logout', prof_html)
 
         # Admin generates reset code
         with self.client.session_transaction() as sess:

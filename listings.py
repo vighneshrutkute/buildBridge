@@ -1,4 +1,5 @@
 """listings.py – Blueprint for browsing, viewing, and managing surplus material listings."""
+import time
 from flask import Blueprint, render_template, request, redirect, url_for, flash, g, jsonify, abort
 from db import get_db
 from security import login_required, csrf_protect
@@ -179,9 +180,11 @@ def detail(listing_id):
     # Fetch related listings in same category
     cur_rel = conn.execute("""
         SELECT m.*, s.city as site_city,
+               c.name as category_name, c.slug as category_slug, c.icon as category_icon,
                (SELECT path FROM ListingImages WHERE material_id = m.id AND is_primary = 1 LIMIT 1) as primary_image
         FROM Materials m
         JOIN Sites s ON m.site_id = s.id
+        JOIN Categories c ON m.category_id = c.id
         WHERE m.category_id = ? AND m.id != ? AND m.status = 'Active'
         ORDER BY m.id DESC LIMIT 4
     """, (listing['category_id'], listing_id))
@@ -193,6 +196,7 @@ def detail(listing_id):
         images=images,
         is_saved=is_saved,
         related=related,
+        current_time=int(time.time()),
     )
 
 @bp.route('/new', methods=['GET', 'POST'])

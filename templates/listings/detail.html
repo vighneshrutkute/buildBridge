@@ -208,7 +208,7 @@
   <div style="background:var(--surface-card); border-radius:var(--radius-card); padding:2rem; max-width:440px; width:calc(100% - 2rem); box-shadow:var(--shadow-modal);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
       <h3 style="font-size:1.2rem;">Request Material Exchange</h3>
-      <button type="button" onclick="document.getElementById('exchange-request-modal').style.display='none'" style="background:none; border:none; font-size:1.3rem; cursor:pointer;">&times;</button>
+      <button type="button" onclick="document.getElementById('exchange-request-modal').style.display='none'" style="background:none; border:none; color:var(--color-ink); font-size:1.3rem; cursor:pointer;">&times;</button>
     </div>
     <form action="/exchanges/create" method="POST">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -248,7 +248,7 @@
   <div style="background:var(--surface-card); border-radius:var(--radius-card); padding:2rem; max-width:440px; width:calc(100% - 2rem); box-shadow:var(--shadow-modal);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
       <h3 style="font-size:1.2rem;">Ask Seller a Question</h3>
-      <button type="button" onclick="document.getElementById('inquiry-modal').style.display='none'" style="background:none; border:none; font-size:1.3rem; cursor:pointer;">&times;</button>
+      <button type="button" onclick="document.getElementById('inquiry-modal').style.display='none'" style="background:none; border:none; color:var(--color-ink); font-size:1.3rem; cursor:pointer;">&times;</button>
     </div>
     <form onsubmit="submitInquiry(event)">
       <div class="form-group">
