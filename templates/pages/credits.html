@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Data &amp; Material Photography Credits – BuildBridge{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 960px; padding-top: 3.5rem; padding-bottom: 5rem;">
+  <div style="text-align: center; margin-bottom: 2.5rem;">
+    <h1 style="font-size: 2.25rem; margin-bottom: 0.75rem;">Data &amp; Photography Credits</h1>
+    <p class="bb-muted" style="font-size: 1.05rem; line-height: 1.6; max-width: 680px; margin: 0 auto;">
+      BuildBridge uses open geographic datasets and free commercial-reuse material photographs.
+    </p>
+  </div>
+
+  <!-- GeoNames Geographic Dataset Attribution (Round 5 §3.1) -->
+  <div class="bb-card-box" style="margin-bottom: 2rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+      <h2 style="font-size: 1.25rem; margin: 0;">Indian Cities &amp; Coordinates Dataset</h2>
+      <span style="font-size:0.8rem; background:var(--surface-raised); padding:2px 8px; border-radius:4px; font-weight:600;">CC BY 4.0</span>
+    </div>
+    <p class="bb-muted" style="font-size: 0.92rem; line-height: 1.6; margin-bottom: 0.5rem;">
+      Offline city, state, and city-centre coordinate data in <code>data/india_cities.json</code> is derived from
+      <strong>GeoNames</strong> (Indian populated places with population &ge; 50,000 plus all State and Union Territory capitals).
+    </p>
+    <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer" style="font-size:0.85rem; color:var(--color-primary); text-decoration:underline;">
+      geonames.org &rarr;
+    </a>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr; gap: 1.25rem;">
+    {% for photo in credits %}
+      <div class="bb-card-box" style="padding: 1.25rem; display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap;">
+        <div style="width: 120px; height: 90px; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-raised); flex-shrink: 0;">
+          <img src="{{ photo.web_path }}" alt="{{ photo.description }}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
+        </div>
+        <div style="flex: 1; min-width: 240px;">
+          <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.25rem;">
+            <span class="card-category" style="font-size: 0.75rem;">{{ photo.category }}</span>
+            <span style="font-size: 0.8rem; background: var(--surface-raised); padding: 2px 8px; border-radius: 4px; color: var(--color-ink); font-weight: 600;">{{ photo.license }}</span>
+          </div>
+          <h3 style="font-size: 1.05rem; margin-bottom: 0.25rem;">{{ photo.description }}</h3>
+          <p class="bb-muted" style="font-size: 0.84rem; margin-bottom: 0.35rem;">
+            Author: <strong>{{ photo.artist }}</strong>
+          </p>
+          <a href="{{ photo.source_url }}" target="_blank" rel="noopener noreferrer" style="font-size: 0.8rem; color: var(--color-primary); text-decoration: underline;">
+            View Source &amp; License &rarr;
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

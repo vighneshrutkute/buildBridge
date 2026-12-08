@@ -1,5 +1,6 @@
 """pages.py – Public pages blueprint for BuildBridge."""
-from flask import Blueprint, render_template, request, g, redirect, url_for, flash
+from pathlib import Path
+from flask import Blueprint, render_template, request, g, redirect, url_for, flash, current_app
 from db import get_db
 from security import login_required
 
@@ -142,6 +143,20 @@ def contact():
 def faq():
     """Frequently asked questions."""
     return render_template('pages/faq.html')
+
+@bp.route('/credits')
+def credits():
+    """Credits page listing GeoNames dataset and material photo sources."""
+    import json
+    credits_path = Path(current_app.root_path) / 'static' / 'img' / 'photo_credits.json'
+    items = []
+    if credits_path.exists():
+        try:
+            with open(credits_path, 'r', encoding='utf-8') as f:
+                items = json.load(f)
+        except Exception:
+            items = []
+    return render_template('pages/credits.html', credits=items)
 
 @bp.route('/terms')
 def terms():
