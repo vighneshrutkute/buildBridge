@@ -3,6 +3,7 @@ import sqlite3
 from config import Config
 from db import get_standalone_db
 
+
 def migration_v2(conn):
     """Apply version 2 schema columns (account deletion, phone privacy, guest inquiries)."""
     cur = conn.cursor()
@@ -23,6 +24,18 @@ def migration_v2(conn):
     cur.execute("INSERT OR IGNORE INTO schema_version (version) VALUES (2)")
     conn.commit()
 
+
+def migration_v3(conn):
+    """Apply version 3 schema column: Sites.pincode."""
+    cur = conn.cursor()
+    try:
+        cur.execute("ALTER TABLE Sites ADD COLUMN pincode TEXT DEFAULT '';")
+    except sqlite3.OperationalError:
+        pass
+    cur.execute("INSERT OR IGNORE INTO schema_version (version) VALUES (3)")
+    conn.commit()
+
+
 def apply_migrations(db_path=None):
     """Ensure database schema is initialized and up-to-date."""
     conn = get_standalone_db(db_path)
@@ -33,9 +46,9 @@ def apply_migrations(db_path=None):
         schema_file = Config.BASE_DIR / "schema.sql"
         with open(schema_file, "r", encoding="utf-8") as f:
             conn.executescript(f.read())
-        conn.execute("INSERT OR IGNORE INTO schema_version (version) VALUES (2)")
+        conn.execute("INSERT OR IGNORE INTO schema_version (version) VALUES (3)")
         conn.commit()
-        print("Initialized database schema (version 2).")
+        print("Initialized database schema (version 3).")
         conn.close()
         return
 
@@ -46,8 +59,13 @@ def apply_migrations(db_path=None):
         migration_v2(conn)
         current_version = 2
 
+    if current_version < 3:
+        migration_v3(conn)
+        current_version = 3
+
     print(f"Database schema is at version {current_version}.")
     conn.close()
+
 
 if __name__ == "__main__":
     apply_migrations()

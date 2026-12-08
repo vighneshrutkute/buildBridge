@@ -77,15 +77,8 @@ def categories():
 
 @bp.route('/map')
 def map_view():
-    """Interactive Leaflet map showing all surplus listings and supplier sites."""
-    conn = get_db()
-    cur_cats = conn.execute("SELECT slug, name, icon FROM Categories ORDER BY name ASC")
-    categories = cur_cats.fetchall()
-    cur_cities = conn.execute("SELECT DISTINCT city FROM Sites ORDER BY city ASC")
-    cities = [r['city'] for r in cur_cities.fetchall()]
-    cur_sites = conn.execute("SELECT id, name, city, latitude, longitude FROM Sites ORDER BY name ASC")
-    sites = cur_sites.fetchall()
-    return render_template('pages/map.html', categories=categories, cities=cities, sites=sites)
+    """Redirect legacy /map URL to Browse Surplus Inventory."""
+    return redirect(url_for('listings.browse'))
 
 @bp.route('/how-it-works')
 def how_it_works():

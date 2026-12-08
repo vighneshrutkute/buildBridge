@@ -7,8 +7,8 @@ from flask import Blueprint, jsonify, request, session, g
 from db import get_db
 from security import login_required, csrf_protect
 from dsa.matching import find_best_plans
-from dsa.geo import haversine
-from dsa.graph import build_corridor_graph, dijkstra_shortest_path
+from dsa.geo import city_distance_km, format_city_distance
+from locations import load_cities, get_states, get_cities_for_state
 
 api_bp = Blueprint('api', __name__, url_prefix='/api')
 
@@ -29,7 +29,7 @@ def get_materials():
     sql = """
         SELECT m.id, m.site_id, m.category_id, m.title, m.material_name, m.description,
                m.quantity, m.unit, m.price_per_unit, m.condition, m.allow_partial, m.min_order,
-               s.name as site_name, s.city as site_city, s.latitude, s.longitude,
+               s.name as site_name, s.city as site_city, s.state as site_state, s.latitude, s.longitude,
                c.name as category_name, c.slug as category_slug, c.icon as category_icon,
                (SELECT path FROM ListingImages WHERE material_id = m.id AND is_primary = 1 LIMIT 1) as primary_image
         FROM Materials m
@@ -51,23 +51,30 @@ def get_materials():
 
     if lat is not None and lon is not None:
         for m in materials:
-            m['distance'] = round(haversine(lat, lon, m['latitude'], m['longitude']), 2)
+            d = city_distance_km(lat, lon, m['latitude'], m['longitude'])
+            m['distance'] = d
+            m['distance_label'] = format_city_distance(d)
         if radius is not None:
             materials = [m for m in materials if m['distance'] <= radius]
 
+    # Do not expose internal coordinates in public listing API payloads
+    for m in materials:
+        m.pop('latitude', None)
+        m.pop('longitude', None)
+
     return jsonify(materials)
 
-@api_bp.route('/sites', methods=['GET'])
-def get_sites():
-    """Return JSON list of construction yards and sites for map visualizer."""
-    conn = get_db()
-    cur = conn.execute("""
-        SELECT s.id, s.name, s.address, s.city, s.state, s.latitude, s.longitude,
-               (SELECT COUNT(*) FROM Materials WHERE site_id = s.id AND status = 'Active') as active_listings_count
-        FROM Sites s
-    """)
-    sites = [row_to_dict(r) for r in cur.fetchall()]
-    return jsonify(sites)
+@api_bp.route('/cities', methods=['GET'])
+def get_cities():
+    """Return offline Indian states and city names filtered by state."""
+    state = request.args.get('state', '').strip()
+    if state:
+        items = [{"name": c["name"], "state": c["state"]} for c in get_cities_for_state(state)]
+        return jsonify({"state": state, "cities": items})
+    return jsonify({
+        "states": get_states(),
+        "cities": [{"name": c["name"], "state": c["state"]} for c in load_cities()],
+    })
 
 @api_bp.route('/changes', methods=['GET'])
 def get_changes():
@@ -308,54 +315,3 @@ def mark_all_notifications_read():
     conn.execute("UPDATE Notifications SET is_read = 1 WHERE user_id = ?", (g.user['id'],))
     conn.commit()
     return jsonify({'status': 'All notifications marked as read'})
-
-
-@api_bp.route('/route', methods=['GET'])
-def get_route():
-    """Compute weighted shortest corridor route from src to dest on the Leaflet map."""
-    conn = get_db()
-    sites = [row_to_dict(r) for r in conn.execute("SELECT id, name, city, latitude, longitude FROM Sites ORDER BY name ASC").fetchall()]
-
-    src_site_id = request.args.get('src_site_id', type=int)
-    dest_site_id = request.args.get('dest_site_id', type=int)
-    src_lat = request.args.get('src_lat', type=float)
-    src_lon = request.args.get('src_lon', type=float)
-    dest_lat = request.args.get('dest_lat', type=float)
-    dest_lon = request.args.get('dest_lon', type=float)
-
-    extra_nodes = []
-    if src_site_id:
-        src_node_id = f"site_{src_site_id}"
-    elif src_lat is not None and src_lon is not None:
-        src_node_id = "custom_src"
-        extra_nodes.append({"node_id": src_node_id, "name": request.args.get("src_name", "Origin Point"), "city": "", "lat": src_lat, "lon": src_lon, "kind": "custom"})
-    else:
-        return jsonify({'error': 'Source site or coordinates required'}), 400
-
-    if dest_site_id:
-        dest_node_id = f"site_{dest_site_id}"
-    elif dest_lat is not None and dest_lon is not None:
-        dest_node_id = "custom_dest"
-        extra_nodes.append({"node_id": dest_node_id, "name": request.args.get("dest_name", "Destination"), "city": "", "lat": dest_lat, "lon": dest_lon, "kind": "custom"})
-    else:
-        return jsonify({'error': 'Destination site or coordinates required'}), 400
-
-    nodes, adj = build_corridor_graph(sites, extra_nodes=extra_nodes)
-    route = dijkstra_shortest_path(nodes, adj, src_node_id, dest_node_id)
-    if not route:
-        return jsonify({'error': 'No corridor route found between selected points'}), 404
-
-    payload = {
-        'src': route['src'],
-        'dest': route['dest'],
-        'path_coords': route['path_coords'],
-        'hop_segments': route['hop_segments'],
-        'total_distance_km': route['total_distance_km'],
-        'explored_edges': route['explored_edges'],
-    }
-    if session.get('judge'):
-        payload['trace_steps'] = route['trace_steps']
-        payload['visited_count'] = route['visited_count']
-        payload['node_count'] = route['node_count']
-
-    return jsonify(payload)

@@ -1,19 +1,20 @@
 """seed.py – Seeds BuildBridge with clean, verified nationwide Indian surplus material data.
 
-Rules applied:
-  - 10 user accounts across nationwide Indian construction hubs (no student names).
-  - Guaranteed 1,000-bricks benchmark cluster in Hyderabad (Site R + Sites A, B, C, D).
-  - ~19 active listings covering ONLY specific materials that have verified, audited photos:
-    Red Clay Bricks, Cement (bags only), TMT Steel Bars, Granite Slabs, Ceramic Tiles,
-    Sand, Crushed Aggregate, Sawn Timber Planks, Plywood, PVC Pipes, UPVC Pipes,
-    HDPE Pipes, Electrical Cable Coil, and Acrylic Paint.
-  - Zero brand names (generic technical specifications only).
-  - Zero cross-material photo sharing (each photo is used strictly for its matching material).
-  - Zero drums or barrels in cement or paint.
+All site cities, states, and internal coordinates come directly from data/india_cities.json.
+Guarantees the Hyderabad metro 1,000-bricks benchmark (Site R in Hyderabad + Sites D, A, B, C
+across 4 distinct nearby Telangana cities so nearest order is D -> A -> B -> C).
 """
 import argparse
 from werkzeug.security import generate_password_hash
 from db import get_standalone_db
+from locations import find_city
+
+
+def _city_coords(state, city):
+    entry = find_city(state, city)
+    if not entry:
+        raise RuntimeError(f"Seed city ({city}, {state}) missing from data/india_cities.json")
+    return entry["name"], entry["state"], entry["lat"], entry["lng"]
 
 
 def run_schema(conn, reset=False):
@@ -36,14 +37,14 @@ def run_schema(conn, reset=False):
         conn.execute("PRAGMA foreign_keys = ON;")
 
     conn.executescript(script)
-    conn.execute("INSERT OR IGNORE INTO schema_version (version) VALUES (2)")
+    conn.execute("INSERT OR IGNORE INTO schema_version (version) VALUES (3)")
     conn.commit()
 
 
 def seed_database(conn):
     cur = conn.cursor()
 
-    # 1. Categories (strictly categories with verified material photographs)
+    # 1. Categories (verified material photographs)
     categories_data = [
         ("Bricks & Blocks", "bricks-blocks", "bricks", "Red clay kiln bricks and solid masonry units"),
         ("Cement", "cement-concrete", "cement", "OPC 53 & PPC Portland cement sold strictly in 50 kg bags"),
@@ -68,8 +69,8 @@ def seed_database(conn):
     users_data = [
         ("System Administrator", "admin@buildbridge.in", "+91 98450 10000", "BuildBridge National Operations", "New Delhi", "07AAAAA0000A1Z5", admin_hash, 1),
         ("Ramesh Sharma", "ramesh@deccaninfra.in", "+91 94481 22334", "Deccan Infra Projects", "Hyderabad", "36ABCDE1234F1Z1", common_hash, 0),
-        ("Kavita Reddy", "kavita@hyderabadbrickworks.in", "+91 94482 33445", "Telangana Kiln & Yard", "Hyderabad", "36BCDEF2345G1Z2", common_hash, 0),
-        ("Arvind Verma", "arvind@vermaconstructions.in", "+91 98860 33445", "Verma Civil Contractors", "Delhi NCR", "07CDEFG3456H1Z3", common_hash, 0),
+        ("Kavita Reddy", "kavita@hyderabadbrickworks.in", "+91 94482 33445", "Telangana Kiln & Yard", "Kukatpally", "36BCDEF2345G1Z2", common_hash, 0),
+        ("Arvind Verma", "arvind@vermaconstructions.in", "+91 98860 33445", "Verma Civil Contractors", "New Delhi", "07CDEFG3456H1Z3", common_hash, 0),
         ("Sanjay Gupta", "sanjay@mumbaimegaprojects.in", "+91 97412 44556", "Apex Coastal Infrastructure", "Mumbai", "27DEFGH4567J1Z4", common_hash, 0),
         ("Deepak Nair", "deepak@southernrealty.in", "+91 96113 55667", "Southern Horizon Builders", "Bengaluru", "29EFGHI5678K1Z5", common_hash, 0),
         ("Sunita Sundaram", "sunita@chennaicivil.in", "+91 94220 66778", "Sundaram Structural Works", "Chennai", "33FGHIJ6789L1Z6", common_hash, 0),
@@ -83,38 +84,42 @@ def seed_database(conn):
     )
     user_map = dict(cur.execute("SELECT email, id FROM Users").fetchall())
 
-    # 3. Sites (Nationwide India sites + neutral Hyderabad 1,000-bricks benchmark cluster)
-    sites_data = [
-        # Hyderabad Benchmark Cluster
-        (user_map["ramesh@deccaninfra.in"], "Site R", "HITEC City Phase 2", "Hyderabad", "Telangana", 17.4435, 78.3772, "+91 94481 22334"),
-        (user_map["kavita@hyderabadbrickworks.in"], "Site A", "Kondapur Industrial Depot", "Hyderabad", "Telangana", 17.4645, 78.3620, "+91 94482 33445"),
-        (user_map["ramesh@deccaninfra.in"], "Site B", "Gachibowli Junction Site", "Hyderabad", "Telangana", 17.4400, 78.3300, "+91 94481 22334"),
-        (user_map["kavita@hyderabadbrickworks.in"], "Site C", "Kukatpally Industrial Estate", "Hyderabad", "Telangana", 17.4950, 78.4100, "+91 94482 33445"),
-        (user_map["ramesh@deccaninfra.in"], "Site D", "Madhapur Main Corridor", "Hyderabad", "Telangana", 17.4485, 78.3945, "+91 94481 22334"),
+    # 3. Sites (Every city/state/lat/lng resolved from data/india_cities.json + full address & pincode)
+    sites_spec = [
+        # Hyderabad Metro 1,000-Bricks Cluster (distances from Hyderabad: D=7km, A=12km, B=16km, C=20km)
+        (user_map["ramesh@deccaninfra.in"], "Site R", "Plot 42, Madhapur Industrial Enclave, Near Metro Pillar 1735", "500081", "Hyderabad", "Telangana", "+91 94481 22334"),
+        (user_map["kavita@hyderabadbrickworks.in"], "Site A", "Plot 14, Prashant Nagar Industrial Estate, Beside Sub-Station", "500072", "Kukatpally", "Telangana", "+91 94482 33445"),
+        (user_map["ramesh@deccaninfra.in"], "Site B", "Survey 19, Bowenpally Timber & Material Yard, NH-44 Service Road", "500003", "Secunderabad", "Telangana", "+91 94481 22334"),
+        (user_map["kavita@hyderabadbrickworks.in"], "Site C", "Shed 3, BHEL Old Checkpost Ring Road", "500019", "Serilingampalle", "Telangana", "+91 94482 33445"),
+        (user_map["ramesh@deccaninfra.in"], "Site D", "Yard 7, Fruit Market Service Lane, Dilsukhnagar Main Road", "500060", "Gaddi Annaram", "Telangana", "+91 94481 22334"),
 
-        # Nationwide Cities Across North, South, East, West & Central India
-        (user_map["arvind@vermaconstructions.in"], "Delhi NCR Logistics Yard", "Sector 62, Noida Hub", "Delhi NCR", "Uttar Pradesh", 28.6280, 77.3649, "+91 98860 33445"),
-        (user_map["sanjay@mumbaimegaprojects.in"], "Mumbai BKC Site", "Bandra Kurla Complex", "Mumbai", "Maharashtra", 19.0657, 72.8687, "+91 97412 44556"),
-        (user_map["deepak@southernrealty.in"], "Bengaluru Whitefield Yard", "ITPL Main Road, Whitefield", "Bengaluru", "Karnataka", 12.9863, 77.7340, "+91 96113 55667"),
-        (user_map["sunita@chennaicivil.in"], "Chennai Guindy Yard", "Guindy Industrial Estate", "Chennai", "Tamil Nadu", 13.0067, 80.2025, "+91 94220 66778"),
-        (user_map["alok@bengalinfra.in"], "Kolkata Rajarhat Project", "Action Area II, New Town", "Kolkata", "West Bengal", 22.5867, 88.4735, "+91 98440 77889"),
-        (user_map["manish@gujaratbuildmart.in"], "Ahmedabad Sanand Yard", "Sanand Industrial Corridor", "Ahmedabad", "Gujarat", 22.9870, 72.3810, "+91 98220 88990"),
-        (user_map["rajendra@jaipurstonemart.in"], "Jaipur Sitapura Depot", "Sitapura Industrial Area", "Jaipur", "Rajasthan", 26.7820, 75.8260, "+91 98901 99001"),
-        (user_map["arvind@vermaconstructions.in"], "Lucknow Gomti Nagar Site", "Vibhuti Khand, Gomti Nagar", "Lucknow", "Uttar Pradesh", 26.8720, 81.0120, "+91 98860 33446"),
-        (user_map["sanjay@mumbaimegaprojects.in"], "Indore Pithampur Depot", "Sector 3, Pithampur Zone", "Indore", "Madhya Pradesh", 22.6140, 75.6820, "+91 97412 44557"),
-        (user_map["alok@bengalinfra.in"], "Bhubaneswar Mancheswar Site", "Mancheswar Industrial Estate", "Bhubaneswar", "Odisha", 20.3120, 85.8640, "+91 98440 77890"),
-        (user_map["deepak@southernrealty.in"], "Kochi Kalamassery Hub", "Kalamassery Industrial Park", "Kochi", "Kerala", 10.0540, 76.3260, "+91 96113 55668"),
+        # Nationwide Sites across North, South, East, West & Central India
+        (user_map["arvind@vermaconstructions.in"], "New Delhi Logistics Yard", "Block B-18, Okhla Phase II Industrial Area", "110020", "New Delhi", "Delhi", "+91 98860 33445"),
+        (user_map["sanjay@mumbaimegaprojects.in"], "Mumbai BKC Site", "Plot C-22, G-Block East Gate, Near MMRDA Grounds", "400051", "Mumbai", "Maharashtra", "+91 97412 44556"),
+        (user_map["deepak@southernrealty.in"], "Bengaluru Whitefield Yard", "Site 88, EPIP Zone Road, Opposite Export Park", "560066", "Bengaluru", "Karnataka", "+91 96113 55667"),
+        (user_map["sunita@chennaicivil.in"], "Chennai Guindy Yard", "No. 14, SIDCO Industrial Estate North Phase", "600032", "Chennai", "Tamil Nadu", "+91 94220 66778"),
+        (user_map["alok@bengalinfra.in"], "Kolkata Salt Lake Project", "Plot EN-41, Sector V IT Park Road", "700091", "Kolkata", "West Bengal", "+91 98440 77889"),
+        (user_map["manish@gujaratbuildmart.in"], "Ahmedabad Changodar Yard", "Survey 204, Sarkhej-Bavla Highway Freight Corridor", "382213", "Ahmedabad", "Gujarat", "+91 98220 88990"),
+        (user_map["rajendra@jaipurstonemart.in"], "Jaipur Sitapura Depot", "Plot G-108, RIICO Industrial Area Phase II", "302022", "Jaipur", "Rajasthan", "+91 98901 99001"),
+        (user_map["arvind@vermaconstructions.in"], "Lucknow Gomti Nagar Site", "Plot 6, Vibhuti Khand Commercial Yard", "226010", "Lucknow", "Uttar Pradesh", "+91 98860 33446"),
+        (user_map["sanjay@mumbaimegaprojects.in"], "Indore Dewas Naka Depot", "Sector 3, Lasudia Mori Material Hub", "452010", "Indore", "Madhya Pradesh", "+91 97412 44557"),
+        (user_map["alok@bengalinfra.in"], "Bhubaneswar Mancheswar Site", "Plot 53, Mancheswar Industrial Estate, Zone B", "751010", "Bhubaneswar", "Odisha", "+91 98440 77890"),
+        (user_map["deepak@southernrealty.in"], "Kochi Kalamassery Hub", "Unit 11, HMT Junction Material Depot", "683104", "Kochi", "Kerala", "+91 96113 55668"),
     ]
+    sites_rows = []
+    for uid, sname, addr, pin, city_name, state_name, contact in sites_spec:
+        c_name, c_state, lat, lng = _city_coords(state_name, city_name)
+        sites_rows.append((uid, sname, addr, pin, c_name, c_state, lat, lng, contact))
+
     cur.executemany(
-        "INSERT INTO Sites (user_id, name, address, city, state, latitude, longitude, contact) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        sites_data,
+        "INSERT INTO Sites (user_id, name, address, pincode, city, state, latitude, longitude, contact) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        sites_rows,
     )
     site_map = dict(cur.execute("SELECT name, id FROM Sites").fetchall())
 
-    # 4. Materials + 1-to-1 Verified Photos (18 clean listings; zero brand names; cement in bags only)
-    # Each tuple: (site_id, category_id, title, material_name, description, quantity, unit, price, condition, allow_partial, min_order, photo_path)
+    # 4. Materials + Verified Photos (19 clean listings; zero brand names; cement in bags only)
     listings_spec = [
-        # Benchmark 1,000-bricks cluster (Sites A, B, C, D) -> shared only among Red Clay Bricks
+        # Benchmark 1,000-bricks cluster (Sites A, B, C, D across nearby Telangana cities)
         (site_map["Site A"], cat_map["bricks-blocks"], "Red Clay Wire-Cut Bricks", "Bricks", "Unused standard red clay kiln bricks from commercial masonry wall.", 600, "pieces", 5.50, "GOOD", 1, 100, "/static/img/materials/bricks-blocks/red_clay_bricks.webp"),
         (site_map["Site B"], cat_map["bricks-blocks"], "Kiln-Fired Red Bricks", "Bricks", "Leftover red clay bricks from boundary wall work. Uniform size.", 300, "pieces", 5.25, "GOOD", 1, 50, "/static/img/materials/bricks-blocks/red_clay_bricks.webp"),
         (site_map["Site C"], cat_map["bricks-blocks"], "Modular Red Clay Bricks", "Bricks", "Clean excess perforated clay bricks stacked on site.", 500, "pieces", 5.50, "GOOD", 1, 100, "/static/img/materials/bricks-blocks/red_clay_bricks.webp"),
@@ -133,19 +138,19 @@ def seed_database(conn):
         (site_map["Jaipur Sitapura Depot"], cat_map["tiles-flooring"], "Polished Natural Granite Slabs (20mm)", "Granite Slabs", "Heavy calibrated natural granite countertop & stair tread slabs.", 38, "pieces", 1150.00, "NEW", 1, 4, "/static/img/materials/tiles-flooring/granite_slab.webp"),
 
         # Sand & Aggregates
-        (site_map["Delhi NCR Logistics Yard"], cat_map["sand-aggregates"], "Fine Plastering Construction Sand", "Sand", "Clean sieved fine construction sand free of clay and organic silt.", 18, "tonnes", 1450.00, "NEW", 1, 2, "/static/img/materials/sand-aggregates/sand_pile.webp"),
-        (site_map["Indore Pithampur Depot"], cat_map["sand-aggregates"], "20mm Crushed Stone Aggregate", "Aggregates", "Washed machine-crushed hard basalt aggregate for RCC slab mixes.", 28, "tonnes", 860.00, "NEW", 1, 4, "/static/img/materials/sand-aggregates/crushed_stone_aggregate.webp"),
+        (site_map["New Delhi Logistics Yard"], cat_map["sand-aggregates"], "Fine Plastering Construction Sand", "Sand", "Clean sieved fine construction sand free of clay and organic silt.", 18, "tonnes", 1450.00, "NEW", 1, 2, "/static/img/materials/sand-aggregates/sand_pile.webp"),
+        (site_map["Indore Dewas Naka Depot"], cat_map["sand-aggregates"], "20mm Crushed Stone Aggregate", "Aggregates", "Washed machine-crushed hard basalt aggregate for RCC slab mixes.", 28, "tonnes", 860.00, "NEW", 1, 4, "/static/img/materials/sand-aggregates/crushed_stone_aggregate.webp"),
 
         # Wood & Timber
-        (site_map["Kolkata Rajarhat Project"], cat_map["wood-timber"], "Seasoned Sawn Pine Timber Planks", "Timber", "Kiln-dried sawn timber formwork & framing planks stored stacked.", 85, "pieces", 420.00, "GOOD", 1, 10, "/static/img/materials/wood-timber/timber_planks_stack.webp"),
+        (site_map["Kolkata Salt Lake Project"], cat_map["wood-timber"], "Seasoned Sawn Pine Timber Planks", "Timber", "Kiln-dried sawn timber formwork & framing planks stored stacked.", 85, "pieces", 420.00, "GOOD", 1, 10, "/static/img/materials/wood-timber/timber_planks_stack.webp"),
         (site_map["Kochi Kalamassery Hub"], cat_map["wood-timber"], "18mm BWP Multi-Ply Hardwood Plywood", "Plywood", "Surplus multi-ply waterproof structural plywood panels.", 32, "pieces", 1950.00, "NEW", 1, 4, "/static/img/materials/wood-timber/plywood_sheet.webp"),
 
         # Pipes & Plumbing
-        (site_map["Ahmedabad Sanand Yard"], cat_map["pipes-plumbing"], "110mm Rigid PVC Drainage Pipes (3m)", "PVC Pipes", "Strapped rigid terracotta PVC underground drainage pipes.", 45, "metres", 290.00, "NEW", 1, 6, "/static/img/materials/pipes-plumbing/orange_pvc_pipes.webp"),
+        (site_map["Ahmedabad Changodar Yard"], cat_map["pipes-plumbing"], "110mm Rigid PVC Drainage Pipes (3m)", "PVC Pipes", "Strapped rigid terracotta PVC underground drainage pipes.", 45, "metres", 290.00, "NEW", 1, 6, "/static/img/materials/pipes-plumbing/orange_pvc_pipes.webp"),
         (site_map["Lucknow Gomti Nagar Site"], cat_map["pipes-plumbing"], "Grey Socketed uPVC Plumbing Pipes (75mm)", "UPVC Pipes", "Rubber-ring socketed pressure water pipes ready for pickup.", 60, "metres", 240.00, "NEW", 1, 6, "/static/img/materials/pipes-plumbing/grey_upvc_pipes.webp"),
         (site_map["Bhubaneswar Mancheswar Site"], cat_map["pipes-plumbing"], "High-Density Black HDPE Conduit Pipes", "HDPE Pipes", "Thick-wall black HDPE utility & drainage pipe lengths.", 40, "metres", 310.00, "GOOD", 1, 5, "/static/img/materials/pipes-plumbing/black_hdpe_pipes.webp"),
 
-        # Electrical & Paints (no drums!)
+        # Electrical & Paints
         (site_map["Site C"], cat_map["electrical"], "Insulated Multi-Core Power Cable Coil (16 sq mm)", "Electrical Cable", "Leftover armored copper power feeder cable wound cleanly on reel coil.", 110, "metres", 240.00, "NEW", 1, 20, "/static/img/materials/electrical/cable_coil.webp"),
         (site_map["Site D"], cat_map["paints-coatings"], "Exterior Weatherproof Acrylic Paint (20L Buckets)", "Paint", "Unused sealed 20-litre interior/exterior acrylic emulsion buckets.", 16, "buckets", 3100.00, "NEW", 1, 2, "/static/img/materials/paints-coatings/paint_cans_open.webp"),
     ]
@@ -165,11 +170,11 @@ def seed_database(conn):
 
     # 5. Open Requests (Request #1 is benchmark 1,000 Bricks at Site R)
     requests_data = [
-        (site_map["Site R"], cat_map["bricks-blocks"], "Bricks", 1000, "pieces", "GOOD", 25.0, "2026-12-31", "Open"),
-        (site_map["Delhi NCR Logistics Yard"], cat_map["cement-concrete"], "Cement", 100, "bags", "NEW", 30.0, "2026-12-15", "Open"),
-        (site_map["Mumbai BKC Site"], cat_map["steel-metals"], "TMT Steel", 80, "pieces", "GOOD", 25.0, "2026-12-20", "Open"),
-        (site_map["Bengaluru Whitefield Yard"], cat_map["sand-aggregates"], "Sand", 12, "tonnes", "GOOD", 40.0, "2026-12-25", "Open"),
-        (site_map["Lucknow Gomti Nagar Site"], cat_map["paints-coatings"], "Paint", 8, "buckets", "NEW", 30.0, "2026-12-30", "Open"),
+        (site_map["Site R"], cat_map["bricks-blocks"], "Bricks", 1000, "pieces", "GOOD", 50.0, "2026-12-31", "Open"),
+        (site_map["New Delhi Logistics Yard"], cat_map["cement-concrete"], "Cement", 100, "bags", "NEW", 500.0, "2026-12-15", "Open"),
+        (site_map["Mumbai BKC Site"], cat_map["steel-metals"], "TMT Steel", 80, "pieces", "GOOD", 500.0, "2026-12-20", "Open"),
+        (site_map["Bengaluru Whitefield Yard"], cat_map["sand-aggregates"], "Sand", 12, "tonnes", "GOOD", 500.0, "2026-12-25", "Open"),
+        (site_map["Lucknow Gomti Nagar Site"], cat_map["paints-coatings"], "Paint", 8, "buckets", "NEW", 500.0, "2026-12-30", "Open"),
     ]
     cur.executemany(
         "INSERT INTO Requests (site_id, category_id, material_name, required_quantity, unit, preferred_condition, max_distance_km, needed_by, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -233,7 +238,7 @@ def main():
     print("  User 1   : ramesh@deccaninfra.in      Password: BuilderPass123!")
     print("  User 2   : kavita@hyderabadbrickworks.in Password: BuilderPass123!")
     print("  User 3   : arvind@vermaconstructions.in Password: BuilderPass123!")
-    print(" Benchmark 1,000-bricks setup: Site R needs 1,000 bricks in Hyderabad.")
+    print(" Benchmark 1,000-bricks setup: Site R (Hyderabad) needs 1,000 bricks.")
     print("=" * 60 + "\n")
 
 

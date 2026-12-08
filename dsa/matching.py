@@ -2,8 +2,8 @@
 
 Concepts used (no built-in sorted(), list.sort(), or heapq):
   1. Filtering     – Keep only active listings matching material & condition
-  2. Distance      – Haversine formula in km between requester and yard
-  3. Merge sort    – Order listings by distance and by quantity
+  2. Distance      – Approximate distance between two cities from lat/lon (km)
+  3. Merge sort    – Order listings by nearest city (ties: larger qty, then id)
   4. Greedy method – Build up to 3 plans (nearest, largest, smallest)
   5. Min-heap      – Rank plans by (leftover, total_distance, suppliers)
   6. Binary search – Find the smallest single listing that is big enough
@@ -12,15 +12,16 @@ from .filtering import filter_listings, _get_val
 from .sorting import merge_sort
 from .searching import binary_search_best_fit
 from .heap import MinHeap
-from .geo import haversine
+from .geo import city_distance_km, format_city_distance
 
 
 def _attach_distance(listing, req_lat, req_lon):
-    """Distance formula (Haversine): compute km from requester to supplier."""
+    """Distance formula (Haversine): approximate km between requester and supplier cities."""
     lat = float(_get_val(listing, "latitude", "Latitude", default=0.0))
     lon = float(_get_val(listing, "longitude", "Longitude", default=0.0))
     copy = dict(listing)
-    copy["_distance"] = round(haversine(req_lat, req_lon, lat, lon), 2)
+    copy["_distance"] = city_distance_km(req_lat, req_lon, lat, lon)
+    copy["distance_label"] = format_city_distance(copy["_distance"])
     return copy
 
 
@@ -33,7 +34,11 @@ def _format_list_preview(items, limit=6):
         name = _get_val(it, "site_name", "Site_Name") or f"Site #{_get_val(it, 'id', 'Material_ID')}"
         qty = int(_get_val(it, "quantity", "Quantity", default=0))
         dist = it.get("_distance")
-        parts.append(f"{name}: {qty}u @ {dist}km" if dist is not None else f"{name}: {qty}u")
+        if dist is not None:
+            d_txt = "Same city" if int(dist) == 0 else f"≈ {int(dist)} km"
+            parts.append(f"{name}: {qty}u @ {d_txt}")
+        else:
+            parts.append(f"{name}: {qty}u")
     if len(items) > limit:
         parts.append(f"... (+{len(items) - limit} more)")
     return ", ".join(parts)
@@ -43,7 +48,7 @@ def _greedy_build(sorted_listings, required_qty):
     """Greedy method: go down a sorted list taking from each supplier until need is met."""
     used = []
     total_qty = 0
-    total_distance = 0.0
+    total_distance = 0
     total_price = 0.0
 
     for item in sorted_listings:
@@ -56,7 +61,7 @@ def _greedy_build(sorted_listings, required_qty):
 
         allow_partial = bool(int(_get_val(item, "allow_partial", "Allow_Partial", default=1)))
         price = float(_get_val(item, "price_per_unit", "Price", default=0.0))
-        dist = float(item.get("_distance", 0.0))
+        dist = int(item.get("_distance", 0))
         still_needed = required_qty - total_qty
 
         if avail >= still_needed:
@@ -78,7 +83,7 @@ def _greedy_build(sorted_listings, required_qty):
         "used": used,
         "total_qty": total_qty,
         "leftover": leftover,
-        "total_distance": round(total_distance, 2),
+        "total_distance": int(total_distance),
         "total_price": round(total_price, 2),
         "fulfilled": total_qty >= required_qty,
         "num_suppliers": len(used),
@@ -136,24 +141,40 @@ def find_best_plans(requirement, listings):
     if not filtered:
         return {"plans": [], "single_fit": None, "steps": steps}
 
-    # Step 2: Distance formula (Haversine) – compute km between requester and each yard.
+    # Step 2: Distance formula (Haversine) – approximate city-to-city km.
     with_distance = [_attach_distance(lst, req_lat, req_lon) for lst in filtered]
     steps.append({
         "stage": "Distance formula",
         "concept": "Distance formula",
-        "explanation": "Compute kilometres between two latitude/longitude points using the Haversine formula.",
-        "input": f"{len(filtered)} matching listings at requester ({round(req_lat, 4)}, {round(req_lon, 4)})",
+        "explanation": "Compute approximate distance between two cities from their latitude and longitude using the Haversine formula.",
+        "input": f"{len(filtered)} matching listings for requester city",
         "output": _format_list_preview(with_distance),
     })
 
-    # Step 3: Merge sort – order listings by distance (nearest first) and by quantity.
-    nearest_sorted = merge_sort(with_distance, key=lambda x: x.get("_distance", 0.0), reverse=False)
-    largest_sorted = merge_sort(with_distance, key=lambda x: _get_val(x, "quantity", "Quantity", default=0), reverse=True)
-    smallest_sorted = merge_sort(with_distance, key=lambda x: _get_val(x, "quantity", "Quantity", default=0), reverse=False)
+    # Step 3: Merge sort – order by nearest city (ties: larger qty first, then listing ID) and by quantity.
+    nearest_sorted = merge_sort(
+        with_distance,
+        key=lambda x: (
+            int(x.get("_distance", 0)),
+            -int(_get_val(x, "quantity", "Quantity", default=0)),
+            int(_get_val(x, "id", "Material_ID", default=0)),
+        ),
+        reverse=False,
+    )
+    largest_sorted = merge_sort(
+        with_distance,
+        key=lambda x: (-int(_get_val(x, "quantity", "Quantity", default=0)), int(x.get("_distance", 0)), int(_get_val(x, "id", "Material_ID", default=0))),
+        reverse=False,
+    )
+    smallest_sorted = merge_sort(
+        with_distance,
+        key=lambda x: (int(_get_val(x, "quantity", "Quantity", default=0)), int(x.get("_distance", 0)), int(_get_val(x, "id", "Material_ID", default=0))),
+        reverse=False,
+    )
     steps.append({
         "stage": "Merge sort",
         "concept": "Merge sort",
-        "explanation": "Order listings by distance (nearest first) and by quantity using O(n log n) merge sort.",
+        "explanation": "Order listings by nearest city (ties broken by larger quantity, then ID) using O(n log n) merge sort.",
         "input": _format_list_preview(with_distance),
         "output": _format_list_preview(nearest_sorted),
     })
@@ -172,7 +193,7 @@ def find_best_plans(requirement, listings):
         "output": " | ".join(f"{lbl}: {_plan_summary(pl)}" for lbl, pl in candidates),
     })
 
-    # Step 5: Min-heap (priority queue) – keep the best plan on top (least leftover, shortest distance).
+    # Step 5: Min-heap (priority queue) – keep the best plan on top (least leftover, shortest cumulative distance).
     heap = MinHeap()
     seen = set()
     for idx, (label, plan) in enumerate(candidates):
@@ -183,7 +204,7 @@ def find_best_plans(requirement, listings):
         plan["label"] = label
         penalty = 0 if plan["fulfilled"] else 1
         leftover_score = plan["leftover"] if plan["fulfilled"] else abs(plan["leftover"])
-        rank_key = (penalty, leftover_score, round(plan["total_distance"], 3), plan["num_suppliers"], idx)
+        rank_key = (penalty, leftover_score, int(plan["total_distance"]), plan["num_suppliers"], idx)
         heap.push((rank_key, plan))
 
     ranked_plans = []
@@ -195,9 +216,9 @@ def find_best_plans(requirement, listings):
     steps.append({
         "stage": "Min-heap (priority queue)",
         "concept": "Min-heap (priority queue)",
-        "explanation": "Keep the best plan on top: least leftover first, then shortest cumulative distance.",
+        "explanation": "Keep the best plan on top: least leftover first, then shortest cumulative city-to-city distance.",
         "input": f"{len(candidates)} candidate plans",
-        "output": f"Best: {ranked_plans[0]['summary']} (dist {ranked_plans[0]['total_distance']}km)" if ranked_plans else "No plans",
+        "output": f"Best: {ranked_plans[0]['summary']} (≈ {ranked_plans[0]['total_distance']} km)" if ranked_plans else "No plans",
     })
 
     # Step 6: Binary search – find the smallest single listing that is big enough.

@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS Sites (
     user_id INTEGER NOT NULL,
     name TEXT NOT NULL,
     address TEXT,
+    pincode TEXT DEFAULT '',
     city TEXT NOT NULL,
     state TEXT NOT NULL DEFAULT '',
     latitude REAL NOT NULL,

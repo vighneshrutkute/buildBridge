@@ -9,6 +9,8 @@ from config import Config
 from db import init_app, init_db
 from security import generate_csrf_token
 from icons import get_category_svg
+from dsa.geo import format_city_distance
+from locations import get_states
 
 def create_app(config_class=Config, test_config=None):
     """Create and configure Flask application instance."""
@@ -36,6 +38,7 @@ def create_app(config_class=Config, test_config=None):
     # Register Jinja global helpers (accessible inside macros and templates)
     app.jinja_env.globals['category_svg'] = get_category_svg
     app.jinja_env.globals['csrf_token'] = generate_csrf_token
+    app.jinja_env.globals['format_city_distance'] = format_city_distance
 
     # Context processors for templates
     @app.context_processor
@@ -43,6 +46,8 @@ def create_app(config_class=Config, test_config=None):
         return {
             'csrf_token': generate_csrf_token,
             'category_svg': get_category_svg,
+            'format_city_distance': format_city_distance,
+            'india_states': get_states(),
             'current_user': getattr(g, 'user', None),
             'unread_notifications_count': getattr(g, 'unread_notifications_count', 0),
         }

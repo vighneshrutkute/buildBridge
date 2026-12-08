@@ -59,7 +59,7 @@ def main():
 
     print("--- Ranked Plans ---")
     for i, plan in enumerate(result["plans"], start=1):
-        print(f"{i}. [{plan.get('label', 'Plan')}] {plan['summary']} (dist {plan['total_distance']} km)")
+        print(f"{i}. [{plan.get('label', 'Plan')}] {plan['summary']} (≈ {plan['total_distance']} km)")
 
     if result["single_fit"]:
         sf = result["single_fit"]
