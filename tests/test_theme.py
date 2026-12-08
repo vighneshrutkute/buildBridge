@@ -43,7 +43,7 @@ class TestThemeSystem(unittest.TestCase):
         css = res.get_data(as_text=True)
         self.assertIn(':root[data-theme="dark"]', css)
         self.assertIn('--bg-paper', css)
-        self.assertIn('--map-tile-filter', css)
+        self.assertIn('--color-ink', css)
 
     def test_theme_only_in_header_and_settings(self):
         """Ensure auth pages do not render separate theme controls."""
@@ -54,9 +54,9 @@ class TestThemeSystem(unittest.TestCase):
             self.assertNotIn('App Theme', html)
             self.assertNotIn('ui_theme', html)
 
-    def test_map_follows_site_theme_without_dropdowns(self):
-        """Ensure /map follows site theme and has no separate map-theme dropdowns."""
-        res = self.client.get('/map')
+    def test_listings_follows_site_theme(self):
+        """Ensure /listings loads cleanly without map-theme dropdowns."""
+        res = self.client.get('/listings')
         html = res.get_data(as_text=True)
         self.assertEqual(res.status_code, 200)
         self.assertNotIn('map-theme-select', html)

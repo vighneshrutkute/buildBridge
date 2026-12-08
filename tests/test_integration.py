@@ -270,22 +270,5 @@ class TestBuildBridgeIntegration(unittest.TestCase):
         self.assertIsNone(conn.execute("SELECT id FROM Users WHERE id = ?", (temp_uid,)).fetchone())
         conn.close()
 
-    def test_public_and_judge_route_api(self):
-        """Verify /api/route returns path_coords without DSA leak for public, and trace_steps for Judge."""
-        res = self.client.get('/api/route?src_site_id=2&dest_site_id=1')
-        self.assertEqual(res.status_code, 200)
-        pub_data = res.get_json()
-        self.assertIn('path_coords', pub_data)
-        self.assertIn('total_distance_km', pub_data)
-        self.assertNotIn('trace_steps', pub_data)
-
-        # Unlock Judge mode and verify trace_steps are returned
-        self.client.post('/judge/auth', data={'judge_pin': 'bridge2026'}, follow_redirects=True)
-        jres = self.client.get('/api/route?src_site_id=2&dest_site_id=1')
-        self.assertEqual(jres.status_code, 200)
-        jdata = jres.get_json()
-        self.assertIn('trace_steps', jdata)
-        self.assertTrue(len(jdata['trace_steps']) >= 2)
-
 if __name__ == '__main__':
     unittest.main()

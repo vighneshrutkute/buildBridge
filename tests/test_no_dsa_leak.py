@@ -43,7 +43,7 @@ PUBLIC_ROUTES = [
     "/listings/1",
     "/requests",
     "/requests/1",
-    "/map",
+    "/categories",
     "/how-it-works",
     "/impact",
     "/about",
