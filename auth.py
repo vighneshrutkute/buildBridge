@@ -8,6 +8,7 @@ import secrets
 from flask import Blueprint, request, session, redirect, url_for, flash, render_template, g
 from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_db
+from locations import find_city, get_states, is_valid_pincode
 from security import (
     login_required,
     csrf_protect,
@@ -17,41 +18,6 @@ from security import (
 )
 
 bp = Blueprint('auth', __name__, url_prefix='/auth')
-
-CITY_COORDINATES = {
-    "delhi": (28.6139, 77.2090, "Delhi"),
-    "new delhi": (28.6139, 77.2090, "Delhi"),
-    "mumbai": (19.0760, 72.8777, "Maharashtra"),
-    "bengaluru": (12.9716, 77.5946, "Karnataka"),
-    "bangalore": (12.9716, 77.5946, "Karnataka"),
-    "chennai": (13.0827, 80.2707, "Tamil Nadu"),
-    "kolkata": (22.5726, 88.3639, "West Bengal"),
-    "hyderabad": (17.3850, 78.4867, "Telangana"),
-    "ahmedabad": (23.0225, 72.5714, "Gujarat"),
-    "jaipur": (26.9124, 75.7873, "Rajasthan"),
-    "lucknow": (26.8467, 80.9462, "Uttar Pradesh"),
-    "patna": (25.5941, 85.1376, "Bihar"),
-    "bhopal": (23.2599, 77.4126, "Madhya Pradesh"),
-    "indore": (22.7196, 75.8577, "Madhya Pradesh"),
-    "nagpur": (21.1458, 79.0882, "Maharashtra"),
-    "bhubaneswar": (20.2961, 85.8245, "Odisha"),
-    "guwahati": (26.1445, 91.7362, "Assam"),
-    "chandigarh": (30.7333, 76.7794, "Chandigarh"),
-    "dehradun": (30.3165, 78.0322, "Uttarakhand"),
-    "kochi": (9.9312, 76.2673, "Kerala"),
-    "cochin": (9.9312, 76.2673, "Kerala"),
-    "visakhapatnam": (17.6868, 83.2185, "Andhra Pradesh"),
-    "coimbatore": (11.0168, 76.9558, "Tamil Nadu"),
-    "surat": (21.1702, 72.8311, "Gujarat"),
-    "ranchi": (23.3441, 85.3096, "Jharkhand"),
-    "raipur": (21.2514, 81.6296, "Chhattisgarh"),
-    "shimla": (31.1048, 77.1734, "Himachal Pradesh"),
-}
-
-def get_coords_for_city(city_name):
-    """Return (lat, lon, state) for recognized city, or neutral central India default."""
-    key = city_name.strip().lower()
-    return CITY_COORDINATES.get(key, (22.5000, 79.0000, "India"))
 
 @bp.before_app_request
 def load_logged_in_user():
@@ -85,15 +51,23 @@ def register():
         email = request.form.get('email', '').strip().lower()
         phone = request.form.get('phone', '').strip()
         organisation = request.form.get('organisation', '').strip()
+        state = request.form.get('state', '').strip()
         city = request.form.get('city', '').strip()
+        address = request.form.get('address', '').strip()
+        pincode = request.form.get('pincode', '').strip()
         gst_number = request.form.get('gst_number', '').strip().upper() or None
         password = request.form.get('password', '')
         confirm = request.form.get('confirm', '')
 
-        if not (name and email and city and password):
-            flash('Name, email, city, and password are required.', 'danger')
+        city_entry = find_city(state, city)
+        if not (name and email and state and city and address and password):
+            flash('Name, email, state, city, full site address, and password are required.', 'danger')
         elif '@' not in email or '.' not in email:
             flash('Please enter a valid email address.', 'danger')
+        elif not city_entry:
+            flash('Please choose a valid State and matching City from the built-in Indian city list.', 'danger')
+        elif not is_valid_pincode(pincode):
+            flash('Pincode must be a valid 6-digit Indian postal code (or leave blank).', 'danger')
         elif len(password) < 8:
             flash('Password must be at least 8 characters long.', 'danger')
         elif password != confirm:
@@ -110,19 +84,26 @@ def register():
                 cur = conn.execute("""
                     INSERT INTO Users (name, email, phone, organisation, city, gst_number, password_hash, is_admin)
                     VALUES (?, ?, ?, ?, ?, ?, ?, 0)
-                """, (name, email, phone, organisation or name, city, gst_number, pw_hash))
+                """, (name, email, phone, organisation or name, city_entry['name'], gst_number, pw_hash))
                 user_id = cur.lastrowid
 
-                # Create default site for this contractor/builder
-                lat, lon, state = get_coords_for_city(city)
                 site_name = f"{organisation or name} - Main Yard"
                 conn.execute("""
-                    INSERT INTO Sites (user_id, name, address, city, state, latitude, longitude, contact)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """, (user_id, site_name, f"Central Depot, {city}", city, state, lat, lon, phone))
+                    INSERT INTO Sites (user_id, name, address, pincode, city, state, latitude, longitude, contact)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, (
+                    user_id,
+                    site_name,
+                    address,
+                    pincode,
+                    city_entry['name'],
+                    city_entry['state'],
+                    city_entry['lat'],
+                    city_entry['lng'],
+                    phone,
+                ))
                 conn.commit()
 
-                # Automatically log in the user
                 session.clear()
                 session["user_id"] = user_id
                 session["user_name"] = name
@@ -195,24 +176,73 @@ def profile():
         name = request.form.get('name', '').strip()
         phone = request.form.get('phone', '').strip()
         organisation = request.form.get('organisation', '').strip()
+        state = request.form.get('state', '').strip()
         city = request.form.get('city', '').strip()
         gst_number = request.form.get('gst_number', '').strip().upper() or None
 
-        if not (name and city):
-            flash('Name and city are required.', 'danger')
+        city_entry = find_city(state, city)
+        if not (name and state and city):
+            flash('Name, state, and city are required.', 'danger')
+        elif not city_entry:
+            flash('Please select a valid State and matching City from the Indian city list.', 'danger')
         else:
             conn.execute("""
                 UPDATE Users SET name = ?, phone = ?, organisation = ?, city = ?, gst_number = ?
                 WHERE id = ?
-            """, (name, phone, organisation, city, gst_number, g.user['id']))
+            """, (name, phone, organisation, city_entry['name'], gst_number, g.user['id']))
             conn.commit()
             session["user_name"] = name
             flash('Your profile details have been updated.', 'success')
             return redirect(url_for('auth.profile'))
 
-    cur_sites = conn.execute("SELECT * FROM Sites WHERE user_id = ? ORDER BY id ASC", (g.user['id'],))
+    cur_sites = conn.execute("SELECT id, name, address, pincode, city, state, contact FROM Sites WHERE user_id = ? ORDER BY id ASC", (g.user['id'],))
     sites = cur_sites.fetchall()
-    return render_template('auth/profile.html', user=g.user, sites=sites)
+    user_state = sites[0]['state'] if sites else ''
+    if not user_state:
+        from locations import find_city_by_name
+        matched = find_city_by_name(g.user['city'])
+        user_state = matched['state'] if matched else ''
+    return render_template('auth/profile.html', user=g.user, sites=sites, user_state=user_state)
+
+
+@bp.route('/sites/add', methods=['POST'])
+@login_required
+@csrf_protect
+def add_site():
+    """Register an additional construction site or yard using validated State/City + Full Address."""
+    site_name = request.form.get('site_name', '').strip()
+    state = request.form.get('state', '').strip()
+    city = request.form.get('city', '').strip()
+    address = request.form.get('address', '').strip()
+    pincode = request.form.get('pincode', '').strip()
+    contact = request.form.get('contact', '').strip() or g.user['phone']
+
+    city_entry = find_city(state, city)
+    if not (site_name and state and city and address):
+        flash('Site name, state, city, and full site address are required.', 'danger')
+    elif not city_entry:
+        flash('Selected state and city do not match our built-in Indian cities list.', 'danger')
+    elif not is_valid_pincode(pincode):
+        flash('Pincode must be 6 digits (or leave blank).', 'danger')
+    else:
+        conn = get_db()
+        conn.execute("""
+            INSERT INTO Sites (user_id, name, address, pincode, city, state, latitude, longitude, contact)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            g.user['id'],
+            site_name,
+            address,
+            pincode,
+            city_entry['name'],
+            city_entry['state'],
+            city_entry['lat'],
+            city_entry['lng'],
+            contact,
+        ))
+        conn.commit()
+        flash(f"Added site '{site_name}' ({city_entry['name']}, {city_entry['state']}).", 'success')
+    return redirect(url_for('auth.profile'))
 
 @bp.route('/export-data')
 @login_required

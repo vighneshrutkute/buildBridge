@@ -3,11 +3,11 @@
 {% block title %}Register Yard Account – BuildBridge{% endblock %}
 
 {% block content %}
-<div class="container" style="max-width: 520px; padding-top: 2.5rem; padding-bottom: 5rem;">
-  <div style="background: var(--surface-card); border: 1px solid var(--border-color); border-radius: var(--radius-card); padding: 2.25rem; box-shadow: var(--shadow-card);">
+<div class="container" style="max-width: 560px; padding-top: 2.5rem; padding-bottom: 5rem;">
+  <div class="bb-card-box" style="padding: 2.25rem;">
     <div style="text-align: center; margin-bottom: 1.75rem;">
       <h1 style="font-size: 1.85rem; margin-bottom: 0.35rem;">Register Construction Yard</h1>
-      <p style="color: var(--color-muted); font-size: 0.92rem;">Join India's surplus construction material exchange network.</p>
+      <p class="bb-muted" style="font-size: 0.92rem;">Join India's surplus construction material exchange network.</p>
     </div>
 
     <form action="/auth/register" method="POST">
@@ -30,21 +30,47 @@
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:1rem;">
+      <div class="form-group">
+        <label class="form-label" for="reg-org">Organisation / Enterprise *</label>
+        <input type="text" id="reg-org" name="organisation" class="form-control" placeholder="e.g. Deccan Infra Projects Pvt Ltd" required>
+      </div>
+
+      <div class="bb-grid-2">
         <div class="form-group">
-          <label class="form-label" for="reg-org">Organisation / Enterprise *</label>
-          <input type="text" id="reg-org" name="organisation" class="form-control" placeholder="e.g. Kadam Infra Pvt Ltd" required>
+          <label class="form-label" for="reg-state">State / UT *</label>
+          <select id="reg-state" name="state" class="form-control" required>
+            <option value="">-- Select State --</option>
+            {% for st in india_states %}
+              <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="reg-city">City / Hub *</label>
-          <input type="text" id="reg-city" name="city" class="form-control" placeholder="e.g. Jaipur" required>
+        <div class="form-group bb-city-wrap">
+          <label class="form-label" for="reg-city">City / Town *</label>
+          <input type="text" id="reg-city" name="city" class="form-control" placeholder="Start typing city name..." autocomplete="off" required>
+          <div id="reg-city-suggestions" class="bb-city-suggestions"></div>
         </div>
+      </div>
+      <div class="form-hint" style="margin-top:-0.6rem; margin-bottom:1rem;">
+        If your exact town is unlisted, choose the nearest listed city and describe the exact place in Full Site Address below.
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="reg-gst">GSTIN (Optional)</label>
-        <input type="text" id="reg-gst" name="gst_number" class="form-control" placeholder="29ABCDE1234F1Z1">
+        <label class="form-label" for="reg-address">Full Site Address (Street / Area / Landmark) *</label>
+        <textarea id="reg-address" name="address" class="form-control" rows="2" placeholder="Plot / Survey number, industrial area, nearest landmark..." required></textarea>
+      </div>
+
+      <div class="bb-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="reg-pincode">Pincode (Optional, 6 digits)</label>
+          <input type="text" id="reg-pincode" name="pincode" class="form-control" placeholder="e.g. 500081" maxlength="6" pattern="[1-9][0-9]{5}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-gst">GSTIN (Optional)</label>
+          <input type="text" id="reg-gst" name="gst_number" class="form-control" placeholder="29ABCDE1234F1Z1">
+        </div>
       </div>
 
       <div class="bb-grid-2">
@@ -67,4 +93,10 @@
     </div>
   </div>
 </div>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    initCityTypeahead('reg-state', 'reg-city', 'reg-city-suggestions');
+  });
+</script>
 {% endblock %}

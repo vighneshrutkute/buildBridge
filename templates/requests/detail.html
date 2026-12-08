@@ -15,7 +15,7 @@
         </div>
         <h1 style="font-size:2rem; margin-bottom:0.5rem;">Need {{ "{:,}".format(req.required_quantity) }} {{ req.unit }} of {{ req.material_name }}</h1>
         <p style="color:var(--color-muted); font-size:0.95rem;">
-          Destination Yard: <strong>{{ req.site_name }}</strong> ({{ req.site_city }}) • Max Transit Radius: {{ req.max_distance_km }} km
+          Destination Yard: <strong>{{ req.site_name }}</strong> ({{ req.site_city }}) • Max City Distance: {{ req.max_distance_km|int }} km
           {% if req.needed_by %}• Needed by {{ req.needed_by }}{% endif %}
         </p>
       </div>
@@ -63,7 +63,7 @@
             <div class="plan-metrics">
               <div>Total Quantity: <span class="plan-metric-val">{{ "{:,}".format(plan.total_qty) }} {{ req.unit }}</span></div>
               <div>Leftover: <span class="plan-metric-val">{{ plan.leftover }} {{ req.unit }}</span></div>
-              <div>Cumulative Distance: <span class="plan-metric-val">{{ plan.total_distance }} km</span></div>
+              <div>Cumulative City Distance: <span class="plan-metric-val">≈ {{ plan.total_distance }} km</span></div>
               <div>Suppliers: <span class="plan-metric-val">{{ plan.num_suppliers }} yard{{ 's' if plan.num_suppliers > 1 else '' }}</span></div>
             </div>
 
@@ -74,7 +74,7 @@
                 <div class="chain-item">
                   <div>
                     <strong>{{ s.site_name }}</strong>
-                    <span style="color:var(--color-muted); font-size:0.85rem;">({{ s.site_city }}, {{ s._distance }} km away)</span>
+                    <span style="color:var(--color-muted); font-size:0.85rem;">({{ s.site_city }}, {{ s.distance_label or format_city_distance(s._distance) }})</span>
                   </div>
                   <div>
                     <strong>{{ s.allocated_quantity }} {{ req.unit }}</strong>
@@ -86,11 +86,6 @@
 
             <!-- Action Buttons -->
             <div style="display:flex; gap:0.75rem; justify-content:flex-end; flex-wrap:wrap; border-top:1px dashed var(--border-color); padding-top:1rem;">
-              <button type="button" class="btn btn-outline" onclick="showPlanOnMap({{ loop.index0 }})">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-                Show on Map
-              </button>
-
               {% if current_user %}
                 <form action="/exchanges/create" method="POST" class="bb-m0">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -110,129 +105,10 @@
     {% else %}
       <div class="empty-state">
         <h3>No matching surplus suppliers available</h3>
-        <p>There are currently no active suppliers with matching "{{ req.material_name }}" within {{ req.max_distance_km }} km. Other sites will be notified as new surplus is listed.</p>
+        <p>There are currently no active suppliers with matching "{{ req.material_name }}" within {{ req.max_distance_km|int }} km. Other sites will be notified as new surplus is listed.</p>
         <a href="/listings" class="btn btn-outline">Browse All Listings</a>
       </div>
     {% endif %}
-
-    <!-- Map Modal for visualizing plan routing lines -->
-    <div id="plan-map-modal" style="display:none; position:fixed; inset:0; background:rgba(20,33,61,0.7); z-index:10000; align-items:center; justify-content:center; backdrop-filter:blur(3px);">
-      <div style="background:var(--surface-card); border-radius:var(--radius-card); padding:1.5rem; max-width:750px; width:calc(100% - 2rem); box-shadow:var(--shadow-modal);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-          <h3 id="plan-map-title" style="font-size:1.15rem;">Supplier Routing Visualization</h3>
-          <button type="button" onclick="document.getElementById('plan-map-modal').style.display='none'" style="background:none; border:none; color:var(--color-ink); font-size:1.3rem; cursor:pointer;">&times;</button>
-        </div>
-        <div id="plan-leaflet-map" style="height:400px; border-radius:var(--radius-sm); border:1px solid var(--border-color);"></div>
-      </div>
-    </div>
   </div>
 </div>
-
-<script>
-  const plansData = {{ plans|tojson }};
-  const requesterLat = {{ req.latitude }};
-  const requesterLon = {{ req.longitude }};
-  const requesterName = {{ req.site_name|tojson }};
-  let planMap = null;
-  let planLayerGroup = null;
-
-  function showPlanOnMap(planIndex) {
-    const plan = plansData[planIndex];
-    if (!plan) return;
-
-    document.getElementById('plan-map-modal').style.display = 'flex';
-    document.getElementById('plan-map-title').textContent = `Supplier Routes for ${plan.label || 'Plan ' + (planIndex + 1)}`;
-
-    setTimeout(() => {
-      if (!planMap) {
-        planMap = L.map('plan-leaflet-map').setView([requesterLat, requesterLon], 12);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 18,
-          attribution: '© OpenStreetMap'
-        }).addTo(planMap);
-        planLayerGroup = L.layerGroup().addTo(planMap);
-      }
-
-      planLayerGroup.clearLayers();
-
-      // Requester marker (red/brick)
-      const reqIcon = L.divIcon({
-        className: 'custom-map-marker',
-        html: `<div style="background:#E4572E; color:#FFF; font-weight:800; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #FFF; box-shadow:0 2px 6px rgba(0,0,0,0.3);">R</div>`,
-        iconSize: [32, 32],
-        iconAnchor: [16, 16]
-      });
-      L.marker([requesterLat, requesterLon], { icon: reqIcon })
-        .addTo(planLayerGroup)
-        .bindPopup(`<strong>Requester Site</strong><br>${requesterName}`)
-        .openPopup();
-
-      const bounds = [[requesterLat, requesterLon]];
-
-      // Supplier markers and transit lines (Section 7: Smart-suggestion results draw lines from requesting site to suggested suppliers)
-      plan.used.forEach((s, idx) => {
-        const sLat = s.latitude || s.Latitude;
-        const sLon = s.longitude || s.Longitude;
-        if (sLat && sLon) {
-          bounds.push([sLat, sLon]);
-
-          const supIcon = L.divIcon({
-            className: 'custom-map-marker',
-            html: `<div style="background:#3A6EA5; color:#FFF; font-weight:700; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid #FFF; box-shadow:0 2px 6px rgba(0,0,0,0.3);">${idx + 1}</div>`,
-            iconSize: [28, 28],
-            iconAnchor: [14, 14]
-          });
-
-          L.marker([sLat, sLon], { icon: supIcon })
-            .addTo(planLayerGroup)
-            .bindPopup(`<strong>${s.site_name || 'Supplier'}</strong><br>Taking: ${s.allocated_quantity} units<br>Distance: ${s._distance} km`);
-
-          // Animated shortest transit path via /api/route (fading alternate explored branches)
-          fetch(`/api/route?src_lat=${encodeURIComponent(sLat)}&src_lon=${encodeURIComponent(sLon)}&src_name=${encodeURIComponent(s.site_name || 'Supplier')}&dest_lat=${encodeURIComponent(requesterLat)}&dest_lon=${encodeURIComponent(requesterLon)}&dest_name=${encodeURIComponent(requesterName)}`)
-            .then(r => r.json())
-            .then(route => {
-              const exploredLines = [];
-              (route.explored_edges || []).forEach(e => {
-                const bg = L.polyline([[e.from_lat, e.from_lon], [e.to_lat, e.to_lon]], {
-                  color: '#3A6EA5',
-                  weight: 1.5,
-                  dashArray: '4, 6',
-                  opacity: 0.38
-                }).addTo(planLayerGroup);
-                exploredLines.push(bg);
-              });
-              setTimeout(() => {
-                exploredLines.forEach(line => line.setStyle({ opacity: 0.12 }));
-              }, 600);
-
-              const pathLatLngs = (route.path_coords || []).map(p => [p.lat, p.lon]);
-              if (pathLatLngs.length >= 2) {
-                L.polyline(pathLatLngs, {
-                  color: '#E4572E',
-                  weight: 4,
-                  opacity: 0.92
-                }).addTo(planLayerGroup);
-              } else {
-                L.polyline([[sLat, sLon], [requesterLat, requesterLon]], {
-                  color: '#E4572E',
-                  weight: 4,
-                  opacity: 0.92
-                }).addTo(planLayerGroup);
-              }
-            })
-            .catch(() => {
-              L.polyline([[requesterLat, requesterLon], [sLat, sLon]], {
-                color: '#3A6EA5',
-                weight: 3,
-                dashArray: '6, 6',
-                opacity: 0.85
-              }).addTo(planLayerGroup);
-            });
-        }
-      });
-
-      planMap.fitBounds(bounds, { padding: [40, 40] });
-    }, 150);
-  }
-</script>
 {% endblock %}

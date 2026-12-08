@@ -13,15 +13,56 @@
     <form action="/listings/new" method="POST" enctype="multipart/form-data">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-      <!-- 1. Site Selection -->
+      <!-- 1. Site & Verified Location Selection -->
       <div class="form-group">
         <label class="form-label" for="site_id">Yard / Site Origin *</label>
-        <select id="site_id" name="site_id" class="form-control" required>
+        <select id="site_id" name="site_id" class="form-control" onchange="syncSiteLocationFields()">
           {% for site in sites %}
-            <option value="{{ site.id }}">{{ site.name }} ({{ site.city }})</option>
+            <option value="{{ site.id }}"
+                    data-state="{{ site.state }}"
+                    data-city="{{ site.city }}"
+                    data-address="{{ site.address or '' }}"
+                    data-pincode="{{ site.pincode or '' }}">{{ site.name }} ({{ site.city }}, {{ site.state }})</option>
           {% endfor %}
+          <option value="new">+ Use a new site location</option>
         </select>
-        <div class="form-hint">Location where the material will be dispatched or collected.</div>
+      </div>
+
+      <div id="new-site-name-wrap" class="form-group bb-hidden">
+        <label class="form-label" for="new_site_name">New Site / Yard Label</label>
+        <input type="text" id="new_site_name" name="new_site_name" class="form-control" placeholder="e.g. Whitefield Sector 2 Depot">
+      </div>
+
+      <div class="bb-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="list-state">State / UT *</label>
+          <select id="list-state" name="state" class="form-control" required>
+            <option value="">-- Select State --</option>
+            {% for st in india_states %}
+              <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group bb-city-wrap">
+          <label class="form-label" for="list-city">City / Town *</label>
+          <input type="text" id="list-city" name="city" class="form-control" placeholder="Start typing city..." autocomplete="off" required>
+          <div id="list-city-suggestions" class="bb-city-suggestions"></div>
+        </div>
+      </div>
+      <div class="form-hint" style="margin-top:-0.5rem; margin-bottom:1rem;">
+        Unlisted town? Pick the nearest listed city and enter exact details in Full Site Address.
+      </div>
+
+      <div class="bb-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="list-address">Full Site Address *</label>
+          <textarea id="list-address" name="address" class="form-control" rows="2" placeholder="Street, area, landmark..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="list-pincode">Pincode (Optional, 6 digits)</label>
+          <input type="text" id="list-pincode" name="pincode" class="form-control" placeholder="e.g. 500081" maxlength="6" pattern="[1-9][0-9]{5}">
+        </div>
       </div>
 
       <!-- 2. Category & Material -->
@@ -165,7 +206,30 @@
       if (lockHint) lockHint.style.display = 'none';
     }
   }
-  window.addEventListener('DOMContentLoaded', syncCementUnitLock);
+  function syncSiteLocationFields() {
+    const sel = document.getElementById('site_id');
+    const newWrap = document.getElementById('new-site-name-wrap');
+    if (!sel) return;
+    const opt = sel.options[sel.selectedIndex];
+    if (sel.value === 'new') {
+      if (newWrap) newWrap.classList.remove('bb-hidden');
+      document.getElementById('list-state').value = '';
+      document.getElementById('list-city').value = '';
+      document.getElementById('list-address').value = '';
+      document.getElementById('list-pincode').value = '';
+    } else if (opt) {
+      if (newWrap) newWrap.classList.add('bb-hidden');
+      document.getElementById('list-state').value = opt.dataset.state || '';
+      document.getElementById('list-city').value = opt.dataset.city || '';
+      document.getElementById('list-address').value = opt.dataset.address || '';
+      document.getElementById('list-pincode').value = opt.dataset.pincode || '';
+    }
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    syncCementUnitLock();
+    syncSiteLocationFields();
+    initCityTypeahead('list-state', 'list-city', 'list-city-suggestions');
+  });
 
   function handlePhotoSelect(input) {
     const previewGrid = document.getElementById('photo-preview-grid');

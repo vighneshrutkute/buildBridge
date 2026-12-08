@@ -19,6 +19,35 @@
 
       <div class="bb-grid-2">
         <div class="form-group">
+          <label class="form-label" for="edit-state">State / UT *</label>
+          <select id="edit-state" name="state" class="form-control" required>
+            <option value="">-- Select State --</option>
+            {% for st in india_states %}
+              <option value="{{ st }}" {% if listing.site_state == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group bb-city-wrap">
+          <label class="form-label" for="edit-city">City / Town *</label>
+          <input type="text" id="edit-city" name="city" class="form-control" value="{{ listing.site_city }}" autocomplete="off" required>
+          <div id="edit-city-suggestions" class="bb-city-suggestions"></div>
+        </div>
+      </div>
+
+      <div class="bb-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="edit-address">Full Site Address *</label>
+          <textarea id="edit-address" name="address" class="form-control" rows="2" required>{{ listing.site_address or '' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-pincode">Pincode (Optional, 6 digits)</label>
+          <input type="text" id="edit-pincode" name="pincode" class="form-control" value="{{ listing.site_pincode or '' }}" maxlength="6" pattern="[1-9][0-9]{5}">
+        </div>
+      </div>
+
+      <div class="bb-grid-2">
+        <div class="form-group">
           <label class="form-label" for="category_id">Category</label>
           <select id="category_id" name="category_id" class="form-control" onchange="syncEditCementUnit()">
             {% for cat in categories %}
@@ -129,6 +158,9 @@
       if (lockHint) lockHint.style.display = 'none';
     }
   }
-  window.addEventListener('DOMContentLoaded', syncEditCementUnit);
+  window.addEventListener('DOMContentLoaded', () => {
+    syncEditCementUnit();
+    initCityTypeahead('edit-state', 'edit-city', 'edit-city-suggestions');
+  });
 </script>
 {% endblock %}

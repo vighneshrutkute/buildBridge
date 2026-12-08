@@ -8,15 +8,13 @@
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
     <div>
       <h1 style="font-size:1.85rem;">Browse Surplus Inventory</h1>
-      <p style="color:var(--color-muted); font-size:0.95rem;">Filter by material type, condition stamp, location distance, and pricing.</p>
+      <p style="color:var(--color-muted); font-size:0.95rem;">
+        Filter by material type, condition, your reference city, and city-to-city distance.
+      </p>
     </div>
     <div style="display:flex; gap:0.5rem; align-items:center;">
-      <a href="/listings?view=grid{% if selected_category %}&category={{ selected_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}" class="btn btn-sm {% if view_mode != 'list' %}btn-secondary{% else %}btn-outline{% endif %}">Grid</a>
-      <a href="/listings?view=list{% if selected_category %}&category={{ selected_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}" class="btn btn-sm {% if view_mode == 'list' %}btn-secondary{% else %}btn-outline{% endif %}">List</a>
-      <button type="button" onclick="requestUserLocation(applyUserLocation)" class="btn btn-sm btn-outline" title="Sort by proximity">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        Near Me
-      </button>
+      <a href="/listings?view=grid{% if selected_category %}&category={{ selected_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% if near_city %}&near_city={{ near_city }}&near_state={{ near_state }}{% endif %}{% if dist_filter %}&dist={{ dist_filter }}{% endif %}&sort={{ sort_by }}" class="btn btn-sm {% if view_mode != 'list' %}btn-secondary{% else %}btn-outline{% endif %}">Grid</a>
+      <a href="/listings?view=list{% if selected_category %}&category={{ selected_category }}{% endif %}{% if query %}&q={{ query }}{% endif %}{% if near_city %}&near_city={{ near_city }}&near_state={{ near_state }}{% endif %}{% if dist_filter %}&dist={{ dist_filter }}{% endif %}&sort={{ sort_by }}" class="btn btn-sm {% if view_mode == 'list' %}btn-secondary{% else %}btn-outline{% endif %}">List</a>
     </div>
   </div>
 
@@ -25,12 +23,39 @@
     <aside style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.25rem; height:fit-content;">
       <form id="filter-form" action="/listings" method="GET">
         <input type="hidden" name="view" value="{{ view_mode }}">
-        <input type="hidden" name="lat" id="filter-lat" value="{{ user_lat or '' }}">
-        <input type="hidden" name="lon" id="filter-lon" value="{{ user_lon or '' }}">
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
           <h3 style="font-size:1.05rem;">Filters</h3>
-          <a href="/listings" style="font-size:0.82rem; color:var(--color-muted);">Reset</a>
+          <a href="/listings?near_city=" style="font-size:0.82rem; color:var(--color-muted);">Reset</a>
+        </div>
+
+        <!-- Near City & Distance Filter -->
+        <div class="form-group">
+          <label class="form-label" for="near-state">Near State (Optional)</label>
+          <select id="near-state" name="near_state" class="form-control">
+            <option value="">Any State</option>
+            {% for st in india_states %}
+              <option value="{{ st }}" {% if near_state == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group bb-city-wrap">
+          <label class="form-label" for="near-city">Near City (Reference)</label>
+          <input type="text" id="near-city" name="near_city" value="{{ near_city or '' }}" class="form-control" placeholder="e.g. Hyderabad, Pune..." autocomplete="off">
+          <div id="near-city-suggestions" class="bb-city-suggestions"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="filter-dist">Distance Range</label>
+          <select id="filter-dist" name="dist" class="form-control" onchange="this.form.submit()">
+            <option value="" {% if not dist_filter %}selected{% endif %}>All India</option>
+            <option value="0" {% if dist_filter == '0' %}selected{% endif %}>Same city</option>
+            <option value="50" {% if dist_filter == '50' %}selected{% endif %}>Within 50 km</option>
+            <option value="100" {% if dist_filter == '100' %}selected{% endif %}>Within 100 km</option>
+            <option value="250" {% if dist_filter == '250' %}selected{% endif %}>Within 250 km</option>
+            <option value="500" {% if dist_filter == '500' %}selected{% endif %}>Within 500 km</option>
+          </select>
         </div>
 
         <!-- Keyword search -->
@@ -62,17 +87,6 @@
           </select>
         </div>
 
-        <!-- City -->
-        <div class="form-group">
-          <label class="form-label" for="filter-city">City / Region</label>
-          <select id="filter-city" name="city" class="form-control" onchange="this.form.submit()">
-            <option value="">All Regions</option>
-            {% for c in cities %}
-              <option value="{{ c }}" {% if selected_city == c %}selected{% endif %}>{{ c }}</option>
-            {% endfor %}
-          </select>
-        </div>
-
         <!-- Price Range -->
         <div class="form-group">
           <label class="form-label">Price Range (₹)</label>
@@ -87,12 +101,10 @@
           <label class="form-label" for="sort-select">Sort By</label>
           <select id="sort-select" name="sort" class="form-control" onchange="this.form.submit()">
             <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+            <option value="distance_asc" {% if sort_by == 'distance_asc' %}selected{% endif %}>Nearest first</option>
             <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
             <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
             <option value="qty_desc" {% if sort_by == 'qty_desc' %}selected{% endif %}>Quantity: High to Low</option>
-            {% if user_lat and user_lon %}
-              <option value="distance_asc" {% if sort_by == 'distance_asc' %}selected{% endif %}>Distance: Nearest First</option>
-            {% endif %}
           </select>
         </div>
 
@@ -104,7 +116,8 @@
     <main>
       {% if listings %}
         <div style="margin-bottom:1rem; font-size:0.9rem; color:var(--color-muted);">
-          Showing <strong>{{ listings|length }}</strong> surplus materials available
+          Showing <strong>{{ listings|length }}</strong> surplus material{{ '' if listings|length == 1 else 's' }}
+          {% if ref_city_active %} • Reference city: <strong>{{ near_city }}</strong>{% endif %}
         </div>
 
         {% if view_mode == 'list' %}
@@ -125,8 +138,10 @@
                   </div>
                   <a href="/listings/{{ item.id }}" style="font-weight:700; font-size:1.05rem; color:var(--color-ink);">{{ item.title }}</a>
                   <div style="font-size:0.85rem; color:var(--color-muted); margin-top:0.2rem;">
-                    {{ item.site_name }}, {{ item.site_city }}
-                    {% if item.distance is defined and item.distance is not none %}• <strong>{{ item.distance }} km</strong> away{% endif %}
+                    {{ item.site_city }}{% if item.site_state %}, {{ item.site_state }}{% endif %}
+                    {% if item.distance is defined and item.distance is not none %}
+                      • <strong style="color:var(--color-secondary);">{{ item.distance_label or format_city_distance(item.distance) }}</strong>
+                    {% endif %}
                   </div>
                 </div>
                 <div style="text-align:right;">
@@ -148,8 +163,8 @@
         <div class="empty-state">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <h3>No matching surplus found</h3>
-          <p>Try clearing some filters or searching for broader terms like "Bricks", "Cement", or "Steel".</p>
-          <a href="/listings" class="btn btn-outline">Clear All Filters</a>
+          <p>Try widening the distance range or clearing filters to explore more Indian yards.</p>
+          <a href="/listings?near_city=" class="btn btn-outline">Clear All Filters</a>
         </div>
       {% endif %}
     </main>
@@ -157,18 +172,8 @@
 </div>
 
 <script>
-  function applyUserLocation(lat, lon) {
-    document.getElementById('filter-lat').value = lat;
-    document.getElementById('filter-lon').value = lon;
-    const sortSelect = document.getElementById('sort-select');
-    if (!sortSelect.querySelector('option[value="distance_asc"]')) {
-      const opt = document.createElement('option');
-      opt.value = 'distance_asc';
-      opt.textContent = 'Distance: Nearest First';
-      sortSelect.appendChild(opt);
-    }
-    sortSelect.value = 'distance_asc';
-    document.getElementById('filter-form').submit();
-  }
+  window.addEventListener('DOMContentLoaded', () => {
+    initCityTypeahead('near-state', 'near-city', 'near-city-suggestions');
+  });
 </script>
 {% endblock %}

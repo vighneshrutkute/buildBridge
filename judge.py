@@ -95,14 +95,12 @@ def console():
         ORDER BY r.id ASC
     """)
     open_reqs = cur_reqs.fetchall()
-    sites = conn.execute("SELECT id, name, city, latitude, longitude FROM Sites ORDER BY id ASC").fetchall()
 
     return render_template(
         'judge/console.html',
         table_stats=table_stats,
         recent_changes=recent_changes,
         open_reqs=open_reqs,
-        sites=sites,
     )
 
 @bp.route('/trace/<int:request_id>', methods=['GET'])

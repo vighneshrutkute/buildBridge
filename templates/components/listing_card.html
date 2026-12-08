@@ -34,13 +34,15 @@
     <div class="card-footer">
       <div class="card-location">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <span>{{ item.site_city }}</span>
-        {% if item.distance is defined and item.distance is not none %}
-          <span style="color:var(--color-secondary); font-weight:600;">• {{ item.distance }} km</span>
-        {% endif %}
+        <span>{{ item.site_city }}{% if item.site_state %}, {{ item.site_state }}{% endif %}</span>
       </div>
       <a href="/listings/{{ item.id }}" class="btn btn-sm btn-outline-primary" style="min-height:30px; padding:0.2rem 0.6rem; font-size:0.8rem;">View</a>
     </div>
+    {% if item.distance is defined and item.distance is not none %}
+      <div style="font-size:0.78rem; color:var(--color-secondary); font-weight:600; margin-top:0.35rem;">
+        {{ item.distance_label or format_city_distance(item.distance) }}
+      </div>
+    {% endif %}
   </div>
 </div>
 {% endmacro %}

@@ -146,6 +146,15 @@ def post_match():
 
     result = find_best_plans(req_spec, candidates)
 
+    # Strip internal coordinates before returning API JSON
+    for pl in result["plans"]:
+        for item in pl.get("used", []):
+            item.pop("latitude", None)
+            item.pop("longitude", None)
+    if result["single_fit"]:
+        result["single_fit"].pop("latitude", None)
+        result["single_fit"].pop("longitude", None)
+
     response = {
         "plans": result["plans"],
         "single_fit": result["single_fit"],

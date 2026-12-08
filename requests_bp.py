@@ -3,6 +3,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from db import get_db
 from security import login_required, csrf_protect
 from dsa.matching import find_best_plans
+from locations import resolve_form_site
 
 bp = Blueprint('requests', __name__, url_prefix='/requests')
 
@@ -100,10 +101,10 @@ def detail(request_id):
 def create():
     """Post new material requirement."""
     conn = get_db()
-    cur_sites = conn.execute("SELECT * FROM Sites WHERE user_id = ? ORDER BY id ASC", (g.user['id'],))
-    sites = cur_sites.fetchall()
+    cur_sites = conn.execute("SELECT id, name, address, pincode, city, state FROM Sites WHERE user_id = ? ORDER BY id ASC", (g.user['id'],))
+    sites = [dict(r) for r in cur_sites.fetchall()]
 
-    if not sites:
+    if not sites and not (request.method == 'POST' and request.form.get('city')):
         flash("Please register a site first.", "warning")
         return redirect(url_for('auth.profile'))
 
@@ -111,7 +112,6 @@ def create():
     categories = cur_cats.fetchall()
 
     if request.method == 'POST':
-        site_id = request.form.get('site_id', type=int)
         category_id = request.form.get('category_id', type=int)
         material_name = request.form.get('material_name', '').strip()
         required_quantity = request.form.get('required_quantity', type=int)
@@ -127,7 +127,11 @@ def create():
         max_distance_km = request.form.get('max_distance_km', 50.0, type=float)
         needed_by = request.form.get('needed_by', '').strip() or None
 
-        if not (site_id and material_name and required_quantity):
+        site_id, site_err = resolve_form_site(conn, g.user['id'], request.form, fallback_phone=g.user['phone'] or '')
+
+        if site_err:
+            flash(site_err, 'danger')
+        elif not (site_id and material_name and required_quantity):
             flash('Site, material name, and required quantity are required.', 'danger')
         elif required_quantity <= 0:
             flash('Required quantity must be positive.', 'danger')

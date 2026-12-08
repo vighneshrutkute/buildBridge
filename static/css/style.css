@@ -29,7 +29,6 @@
 
   --blueprint-grid-color: rgba(29, 53, 87, 0.05);
   --blueprint-line-color: rgba(29, 53, 87, 0.12);
-  --map-tile-filter: none;
   --photo-brightness: 1.0;
 
   /* Typography Scale */
@@ -87,7 +86,6 @@
   --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.55);
   --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.65);
 
-  --map-tile-filter: brightness(0.65) invert(1) contrast(2.4) hue-rotate(200deg) saturate(0.35);
   --photo-brightness: 0.88;
 }
 
@@ -123,29 +121,59 @@
     --shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.55);
     --shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.65);
 
-    --map-tile-filter: brightness(0.65) invert(1) contrast(2.4) hue-rotate(200deg) saturate(0.35);
     --photo-brightness: 0.88;
   }
 }
 
-/* Subtle tile layer filter for dark mode Leaflet maps */
-.leaflet-tile-pane {
-  filter: var(--map-tile-filter);
-  transition: filter 0.25s ease;
+/* Offline Indian City Type-Ahead Dropdown */
+.bb-city-wrap {
+  position: relative;
 }
 
-:root[data-theme="dark"] .leaflet-popup-content-wrapper,
-:root[data-theme="dark"] .leaflet-popup-tip {
-  background: #1B2230;
-  color: #EAEFF5;
+.bb-city-suggestions {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--surface-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-hover);
+  z-index: 950;
 }
 
-:root[data-theme="dark"] .map-popup-title {
-  color: #EAEFF5 !important;
+.bb-city-opt {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.88rem;
+  color: var(--color-ink);
+  cursor: pointer;
+  text-align: left;
 }
 
-:root[data-theme="dark"] .map-popup-meta {
-  color: #A4B0C2 !important;
+.bb-city-opt span {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.bb-city-opt:hover {
+  background: var(--surface-raised);
+}
+
+.bb-city-opt-empty {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--color-muted);
 }
 
 .card-media-wrap img,
@@ -1532,17 +1560,6 @@ button, input, select, textarea {
 @media (min-width: 640px) {
   .judge-metrics-grid {
     grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.map-page-layout {
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - var(--nav-height-desktop) - var(--bottom-bar-height) - env(safe-area-inset-bottom, 0px));
-}
-@media (min-width: 1024px) {
-  .map-page-layout {
-    height: calc(100vh - var(--nav-height-desktop));
   }
 }
 

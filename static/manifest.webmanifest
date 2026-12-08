@@ -43,10 +43,10 @@
       "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Site Map",
-      "short_name": "Map",
-      "description": "Locate surplus on interactive map",
-      "url": "/map",
+      "name": "Requirements",
+      "short_name": "Requests",
+      "description": "Post or browse material requirements",
+      "url": "/requests",
       "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]

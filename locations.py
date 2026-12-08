@@ -62,3 +62,49 @@ def is_valid_pincode(pincode):
     if not pin:
         return True
     return bool(re.match(r"^[1-9][0-9]{5}$", pin))
+
+
+def resolve_form_site(conn, user_id, form, fallback_phone=""):
+    """Validate State/City/Address/Pincode on site-aware forms and return (site_id, error)."""
+    raw_site_id = (form.get("site_id") or "").strip()
+    has_loc_fields = any(k in form for k in ("state", "city", "address"))
+
+    state = (form.get("state") or "").strip()
+    city = (form.get("city") or "").strip()
+    address = (form.get("address") or "").strip()
+    pincode = (form.get("pincode") or "").strip()
+
+    if not has_loc_fields:
+        if raw_site_id.isdigit():
+            row = conn.execute("SELECT id FROM Sites WHERE id = ? AND user_id = ?", (int(raw_site_id), user_id)).fetchone()
+            if row:
+                return row["id"], None
+        return None, "Selected site does not exist."
+
+    city_entry = find_city(state, city)
+    if not (state and city and address):
+        return None, "State, city, and full site address are required."
+    if not city_entry:
+        return None, "Please select a valid State and matching City from the built-in Indian city list."
+    if not is_valid_pincode(pincode):
+        return None, "Pincode must be a valid 6-digit Indian postal code (or leave blank)."
+
+    if raw_site_id.isdigit():
+        sid = int(raw_site_id)
+        existing = conn.execute("SELECT id FROM Sites WHERE id = ? AND user_id = ?", (sid, user_id)).fetchone()
+        if not existing:
+            return None, "Selected site does not belong to your account."
+        conn.execute("""
+            UPDATE Sites
+            SET state = ?, city = ?, address = ?, pincode = ?, latitude = ?, longitude = ?
+            WHERE id = ? AND user_id = ?
+        """, (city_entry["state"], city_entry["name"], address, pincode, city_entry["lat"], city_entry["lng"], sid, user_id))
+        return sid, None
+
+    site_name = (form.get("new_site_name") or "").strip() or f"{city_entry['name']} Yard"
+    cur = conn.execute("""
+        INSERT INTO Sites (user_id, name, address, pincode, city, state, latitude, longitude, contact)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (user_id, site_name, address, pincode, city_entry["name"], city_entry["state"], city_entry["lat"], city_entry["lng"], fallback_phone))
+    return cur.lastrowid, None
+

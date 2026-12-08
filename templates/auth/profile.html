@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 
-{% block title %}Yard Profile & Settings – BuildBridge{% endblock %}
+{% block title %}Yard Profile &amp; Settings – BuildBridge{% endblock %}
 
 {% block content %}
 <div class="container" style="max-width: 720px; padding-top: 2.5rem; padding-bottom: 5rem;">
   <div class="bb-mb2" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem;">
     <div>
       <h1 style="font-size: 1.85rem; margin-bottom: 0.35rem;">Profile &amp; Yard Settings</h1>
-      <p class="bb-muted">Manage your registered builder profile, contact coordinates, and security.</p>
+      <p class="bb-muted">Manage your registered builder profile, site locations, and security.</p>
     </div>
     <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
       {% if user.is_admin %}
@@ -26,7 +26,7 @@
 
         <div class="bb-grid-2">
           <div class="form-group">
-            <label class="form-label" for="prof-name">Contact Person</label>
+            <label class="form-label" for="prof-name">Contact Person *</label>
             <input type="text" id="prof-name" name="name" class="form-control" value="{{ user.name }}" required>
           </div>
           <div class="form-group">
@@ -50,13 +50,24 @@
 
         <div class="bb-grid-2">
           <div class="form-group">
-            <label class="form-label" for="prof-city">City</label>
-            <input type="text" id="prof-city" name="city" class="form-control" value="{{ user.city }}" required>
+            <label class="form-label" for="prof-state">State / UT *</label>
+            <select id="prof-state" name="state" class="form-control" required>
+              <option value="">-- Select State --</option>
+              {% for st in india_states %}
+                <option value="{{ st }}" {% if user_state == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="prof-gst">GSTIN</label>
-            <input type="text" id="prof-gst" name="gst_number" class="form-control" value="{{ user.gst_number or '' }}">
+          <div class="form-group bb-city-wrap">
+            <label class="form-label" for="prof-city">City / Town *</label>
+            <input type="text" id="prof-city" name="city" class="form-control" value="{{ user.city }}" autocomplete="off" required>
+            <div id="prof-city-suggestions" class="bb-city-suggestions"></div>
           </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="prof-gst">GSTIN</label>
+          <input type="text" id="prof-gst" name="gst_number" class="form-control" value="{{ user.gst_number or '' }}">
         </div>
 
         <div class="form-group" style="margin-top:1.25rem;">
@@ -72,7 +83,7 @@
             </label>
             <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer; font-size:0.9rem;">
               <input type="radio" name="ui_theme" value="system" onchange="setTheme('system')" id="theme-radio-system">
-              <span> System Default</span>
+              <span>◉ System Default</span>
             </label>
           </div>
         </div>
@@ -85,8 +96,7 @@
           })();
         </script>
 
-        <div
-          style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; flex-wrap:wrap; gap:0.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; flex-wrap:wrap; gap:0.5rem;">
           <div style="display:flex; gap:0.5rem;">
             <a href="/auth/change-password" class="btn btn-outline">Change Password</a>
             <a href="/auth/export-data" class="btn btn-outline"
@@ -97,9 +107,72 @@
       </form>
     </div>
 
+    <!-- Registered Sites & Add Site Form -->
+    <div class="bb-card-box">
+      <h3 style="font-size: 1.2rem; margin-bottom: 0.4rem;">Registered Sites &amp; Dispatch Yards</h3>
+      <p class="bb-muted" style="font-size:0.88rem; margin-bottom:1.25rem;">
+        Used as origins for surplus listings and destinations for material matching. City-to-city distances use city centres internally.
+      </p>
+
+      {% if sites %}
+        <div style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem;">
+          {% for site in sites %}
+          <div style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1rem 1.25rem;">
+            <strong style="font-size:1rem;">{{ site.name }}</strong>
+            <div style="font-size:0.86rem; color:var(--color-muted); margin-top:0.2rem;">
+              {{ site.address or site.city }}
+            </div>
+            <div style="font-size:0.82rem; color:var(--color-subtle); margin-top:0.15rem;">
+              {{ site.city }}, {{ site.state }}{% if site.pincode %} – {{ site.pincode }}{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <h4 style="font-size:1.05rem; margin-bottom:0.75rem; padding-top:0.75rem; border-top:1px dashed var(--border-color);">Add a New Site / Yard</h4>
+      <form action="/auth/sites/add" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label class="form-label" for="add-site-name">Site / Yard Name *</label>
+          <input type="text" id="add-site-name" name="site_name" class="form-control" placeholder="e.g. Madhapur Depot" required>
+        </div>
+        <div class="bb-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="add-site-state">State / UT *</label>
+            <select id="add-site-state" name="state" class="form-control" required>
+              <option value="">-- Select State --</option>
+              {% for st in india_states %}
+                <option value="{{ st }}">{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group bb-city-wrap">
+            <label class="form-label" for="add-site-city">City / Town *</label>
+            <input type="text" id="add-site-city" name="city" class="form-control" placeholder="Type city..." autocomplete="off" required>
+            <div id="add-site-city-suggestions" class="bb-city-suggestions"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="add-site-address">Full Site Address (Street / Area / Landmark) *</label>
+          <textarea id="add-site-address" name="address" class="form-control" rows="2" placeholder="Plot / Road / Nearest landmark..." required></textarea>
+        </div>
+        <div class="bb-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="add-site-pin">Pincode (Optional, 6 digits)</label>
+            <input type="text" id="add-site-pin" name="pincode" class="form-control" placeholder="e.g. 500081" maxlength="6" pattern="[1-9][0-9]{5}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-site-contact">Site Contact Phone</label>
+            <input type="tel" id="add-site-contact" name="contact" class="form-control" value="{{ user.phone or '' }}">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-secondary">Add Site</button>
+      </form>
+    </div>
+
     <!-- Danger Zone: Delete Account -->
-    <div
-      style="background: var(--surface-card); border: 1px solid var(--color-danger); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
+    <div style="background: var(--surface-card); border: 1px solid var(--color-danger); border-radius: var(--radius-card); padding: 2rem; box-shadow: var(--shadow-card);">
       <h3 style="font-size: 1.2rem; color: var(--color-danger); margin-bottom: 0.5rem;">Danger Zone: Delete Account</h3>
       <p style="color:var(--color-muted); font-size:0.88rem; line-height:1.6; margin-bottom:1.25rem;">
         Permanently remove your account, all active surplus listings, open requirements, and uploaded photos. Any active
@@ -123,28 +196,13 @@
         <button type="submit" class="btn btn-danger">Permanently Delete My Account</button>
       </form>
     </div>
-
-    <!-- Connected Sites List -->
-    <div class="bb-card-box">
-      <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem;">Registered Sites & Dispatch Yards</h3>
-      <p style="color:var(--color-muted); font-size:0.88rem; margin-bottom:1.25rem;">Used as origins for surplus
-        listings and destinations for material matching.</p>
-
-      <div style="display:flex; flex-direction:column; gap:0.75rem;">
-        {% for site in sites %}
-        <div
-          style="background:var(--surface-raised); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:1rem 1.25rem; display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <strong style="font-size:1rem;">{{ site.name }}</strong>
-            <div style="font-size:0.85rem; color:var(--color-muted);">{{ site.address or site.city }}, {{ site.city }},
-              {{ site.state }}</div>
-            <div style="font-size:0.8rem; color:var(--color-subtle);">Coordinates: ({{ site.latitude }}, {{
-              site.longitude }})</div>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
   </div>
 </div>
+
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    initCityTypeahead('prof-state', 'prof-city', 'prof-city-suggestions');
+    initCityTypeahead('add-site-state', 'add-site-city', 'add-site-city-suggestions');
+  });
+</script>
 {% endblock %}

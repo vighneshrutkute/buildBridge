@@ -27,7 +27,7 @@
               Need {{ "{:,}".format(req.required_quantity) }} {{ req.unit }} of {{ req.material_name }}
             </a>
             <div style="font-size:0.85rem; color:var(--color-muted); margin-top:0.2rem;">
-              Site: {{ req.site_name }} ({{ req.site_city }}) • Radius: {{ req.max_distance_km }} km
+              Site: {{ req.site_name }} ({{ req.site_city }}) • Max distance: {{ req.max_distance_km|int }} km
               {% if req.exchange_count > 0 %}• {{ req.exchange_count }} exchange request{{ 's' if req.exchange_count > 1 else '' }} initiated{% endif %}
             </div>
           </div>

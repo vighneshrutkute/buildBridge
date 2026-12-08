@@ -30,12 +30,10 @@ function applyTheme(theme) {
     iconSys.style.display = pref === 'system' ? 'block' : 'none';
   }
 
-  // Highlight active item in dropdown menu
   document.querySelectorAll('.theme-menu-item').forEach(btn => {
     btn.classList.toggle('active-theme', btn.dataset.themeOption === pref);
   });
 
-  // Sync profile radio buttons if present
   const radio = document.getElementById('theme-radio-' + pref);
   if (radio) radio.checked = true;
 }
@@ -56,7 +54,6 @@ function toggleThemeMenu(e) {
   }
 }
 
-// Close theme menu when clicking outside
 document.addEventListener('click', (e) => {
   const dropdown = document.querySelector('.theme-switcher-dropdown');
   const menu = document.getElementById('theme-menu');
@@ -65,7 +62,6 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// Sync theme icon on load, watch system theme, and auto-dismiss toasts
 window.addEventListener('DOMContentLoaded', () => {
   const saved = localStorage.getItem('bb-theme') || 'system';
   applyTheme(saved);
@@ -76,7 +72,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Toast Auto-Dismiss
   const toasts = document.querySelectorAll('.toast');
   toasts.forEach(toast => {
     setTimeout(() => {
@@ -125,10 +120,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 function installPWA() {
   if (deferredPrompt) {
     deferredPrompt.prompt();
-    deferredPrompt.userChoice.then((choiceResult) => {
-      if (choiceResult.outcome === 'accepted') {
-        console.log('[BuildBridge] User accepted PWA install prompt');
-      }
+    deferredPrompt.userChoice.then(() => {
       deferredPrompt = null;
       const installBanner = document.getElementById('pwa-install-banner');
       if (installBanner) installBanner.style.display = 'none';
@@ -160,23 +152,82 @@ function showToast(message, type = 'info') {
   }, 4500);
 }
 
-// Helper: Use My Location via Geolocation API
-function requestUserLocation(callback) {
-  if (!navigator.geolocation) {
-    showToast('Geolocation is not supported by your browser.', 'warning');
-    return;
+// Offline Indian State -> City Type-Ahead Picker (uses local /api/cities backed by data/india_cities.json)
+let _bbCitiesCache = null;
+async function loadIndiaCities() {
+  if (_bbCitiesCache) return _bbCitiesCache;
+  try {
+    const res = await fetch('/api/cities');
+    if (!res.ok) return [];
+    const data = await res.json();
+    _bbCitiesCache = data.cities || [];
+    return _bbCitiesCache;
+  } catch (e) {
+    return [];
   }
-  showToast('Fetching your current location...', 'info');
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      callback(pos.coords.latitude, pos.coords.longitude);
-    },
-    (err) => {
-      showToast('Unable to retrieve location. Please check browser permissions.', 'warning');
-      console.warn('Geolocation error:', err);
-    },
-    { enableHighAccuracy: true, timeout: 8000 }
-  );
+}
+
+async function initCityTypeahead(stateSelectId, cityInputId, suggestBoxId) {
+  const stateEl = document.getElementById(stateSelectId);
+  const cityEl = document.getElementById(cityInputId);
+  const boxEl = document.getElementById(suggestBoxId);
+  if (!cityEl || !boxEl) return;
+
+  const cities = await loadIndiaCities();
+
+  function renderSuggestions(query) {
+    const chosenState = stateEl ? stateEl.value.trim().toLowerCase() : '';
+    const q = (query || '').trim().toLowerCase();
+    let pool = chosenState ? cities.filter(c => c.state.toLowerCase() === chosenState) : cities;
+    if (q) {
+      const starts = pool.filter(c => c.name.toLowerCase().startsWith(q));
+      const contains = pool.filter(c => !c.name.toLowerCase().startsWith(q) && c.name.toLowerCase().includes(q));
+      pool = starts.concat(contains);
+    }
+    const matches = pool.slice(0, 20);
+    if (matches.length === 0) {
+      boxEl.innerHTML = '<div class="bb-city-opt-empty">No matching city. Pick the nearest listed city and describe exact location in address.</div>';
+      boxEl.style.display = 'block';
+      return;
+    }
+    boxEl.innerHTML = matches.map(c =>
+      `<button type="button" class="bb-city-opt" data-city="${c.name}" data-state="${c.state}">${c.name}<span>${c.state}</span></button>`
+    ).join('');
+    boxEl.style.display = 'block';
+  }
+
+  cityEl.addEventListener('focus', () => renderSuggestions(cityEl.value));
+  cityEl.addEventListener('input', () => renderSuggestions(cityEl.value));
+
+  if (stateEl) {
+    stateEl.addEventListener('change', () => {
+      const chosenState = stateEl.value.trim().toLowerCase();
+      const curCity = cityEl.value.trim().toLowerCase();
+      if (curCity && chosenState) {
+        const stillValid = cities.some(c => c.state.toLowerCase() === chosenState && c.name.toLowerCase() === curCity);
+        if (!stillValid) cityEl.value = '';
+      }
+      if (document.activeElement === cityEl) renderSuggestions(cityEl.value);
+    });
+  }
+
+  boxEl.addEventListener('mousedown', (e) => {
+    const btn = e.target.closest('.bb-city-opt');
+    if (!btn) return;
+    e.preventDefault();
+    cityEl.value = btn.dataset.city;
+    if (stateEl && !stateEl.value && btn.dataset.state) {
+      stateEl.value = btn.dataset.state;
+    }
+    boxEl.style.display = 'none';
+    cityEl.dispatchEvent(new Event('change'));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (e.target !== cityEl && !boxEl.contains(e.target)) {
+      boxEl.style.display = 'none';
+    }
+  });
 }
 
 // Toggle Favorite / Save Listing

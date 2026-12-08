@@ -1,10 +1,10 @@
-const CACHE_NAME = 'buildbridge-cache-v5';
+const CACHE_NAME = 'buildbridge-cache-v6';
 const APP_SHELL = [
   '/',
   '/offline',
   '/listings',
   '/categories',
-  '/map',
+  '/requests',
   '/how-it-works',
   '/impact',
   '/about',

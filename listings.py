@@ -4,7 +4,9 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from db import get_db
 from security import login_required, csrf_protect
 from images import process_and_save_image, delete_image_file
-from dsa.geo import haversine
+from dsa.geo import city_distance_km, format_city_distance
+from dsa.sorting import merge_sort
+from locations import find_city, find_city_by_name, resolve_form_site
 
 def _enforce_cement_unit(conn, category_id, material_name, unit):
     """Force unit='bags' whenever category or material is cement."""
@@ -31,13 +33,25 @@ def browse():
     city = request.args.get('city', '').strip()
     sort_by = request.args.get('sort', 'newest')
     view_mode = request.args.get('view', 'grid')  # 'grid' or 'list'
-    user_lat = request.args.get('lat', type=float)
-    user_lon = request.args.get('lon', type=float)
-    max_dist = request.args.get('max_dist', type=float)
+    near_state = request.args.get('near_state', '').strip()
+    if 'near_city' in request.args:
+        near_city = request.args.get('near_city', '').strip()
+    elif g.user:
+        near_city = (g.user['city'] or '').strip()
+    else:
+        near_city = ''
+    dist_filter = request.args.get('dist', '').strip()
+
+    ref_city_entry = find_city(near_state, near_city) if near_state else find_city_by_name(near_city)
+    if ref_city_entry:
+        near_city = ref_city_entry['name']
+        if not near_state:
+            near_state = ref_city_entry['state']
 
     # Base query for active listings
     sql = """
-        SELECT m.*, s.name as site_name, s.city as site_city, s.latitude, s.longitude,
+        SELECT m.*, s.name as site_name, s.city as site_city, s.state as site_state,
+               s.latitude, s.longitude,
                c.name as category_name, c.slug as category_slug, c.icon as category_icon,
                u.name as seller_name, u.organisation as seller_org,
                (SELECT path FROM ListingImages WHERE material_id = m.id AND is_primary = 1 LIMIT 1) as primary_image
@@ -91,20 +105,32 @@ def browse():
     cur = conn.execute(sql, params)
     raw_listings = [dict(r) for r in cur.fetchall()]
 
-    # If coordinates provided, compute distance and optionally filter/sort
+    # Compute consistent city-to-city distance & apply distance filter using shared DSA code
+    max_dist_km = int(dist_filter) if dist_filter.isdigit() else None
     processed_listings = []
     for item in raw_listings:
         dist = None
-        if user_lat is not None and user_lon is not None:
-            dist = round(haversine(user_lat, user_lon, item['latitude'], item['longitude']), 1)
+        if ref_city_entry:
+            dist = city_distance_km(ref_city_entry['lat'], ref_city_entry['lng'], item['latitude'], item['longitude'])
         item['distance'] = dist
+        item['distance_label'] = format_city_distance(dist)
 
-        if max_dist is not None and dist is not None and dist > max_dist:
+        if max_dist_km is not None and dist is not None and dist > max_dist_km:
             continue
+        item.pop('latitude', None)
+        item.pop('longitude', None)
         processed_listings.append(item)
 
-    if sort_by == 'distance_asc' and user_lat is not None and user_lon is not None:
-        processed_listings.sort(key=lambda x: (x['distance'] is None, x['distance'] or 0.0))
+    if sort_by == 'distance_asc' and ref_city_entry:
+        processed_listings = merge_sort(
+            processed_listings,
+            key=lambda x: (
+                x['distance'] if x['distance'] is not None else 999999,
+                -int(x['quantity']),
+                int(x['id']),
+            ),
+            reverse=False,
+        )
 
     # Fetch all categories for filter sidebar
     cur_cats = conn.execute("SELECT * FROM Categories ORDER BY name ASC")
@@ -135,9 +161,10 @@ def browse():
         sort_by=sort_by,
         view_mode=view_mode,
         user_fav_ids=user_fav_ids,
-        user_lat=user_lat,
-        user_lon=user_lon,
-        max_dist=max_dist,
+        near_state=near_state,
+        near_city=near_city,
+        dist_filter=dist_filter,
+        ref_city_active=bool(ref_city_entry),
     )
 
 @bp.route('/<int:listing_id>', methods=['GET'])
@@ -145,8 +172,8 @@ def detail(listing_id):
     """View full listing details, specs, location, and photos."""
     conn = get_db()
     cur = conn.execute("""
-        SELECT m.*, s.name as site_name, s.address as site_address, s.city as site_city,
-               s.state as site_state, s.latitude, s.longitude, s.contact as site_contact,
+        SELECT m.*, s.name as site_name, s.address as site_address, s.pincode as site_pincode,
+               s.city as site_city, s.state as site_state, s.contact as site_contact,
                c.name as category_name, c.slug as category_slug, c.icon as category_icon,
                u.id as seller_user_id, u.name as seller_name, u.email as seller_email,
                u.phone as seller_phone, u.organisation as seller_org
@@ -179,7 +206,7 @@ def detail(listing_id):
 
     # Fetch related listings in same category
     cur_rel = conn.execute("""
-        SELECT m.*, s.city as site_city,
+        SELECT m.*, s.city as site_city, s.state as site_state,
                c.name as category_name, c.slug as category_slug, c.icon as category_icon,
                (SELECT path FROM ListingImages WHERE material_id = m.id AND is_primary = 1 LIMIT 1) as primary_image
         FROM Materials m
@@ -206,11 +233,11 @@ def create():
     """Post new surplus material listing with photo upload."""
     conn = get_db()
 
-    # Get user's sites
-    cur_sites = conn.execute("SELECT * FROM Sites WHERE user_id = ? ORDER BY id ASC", (g.user['id'],))
-    sites = cur_sites.fetchall()
+    # Get user's sites (without exposing internal coordinates)
+    cur_sites = conn.execute("SELECT id, name, address, pincode, city, state FROM Sites WHERE user_id = ? ORDER BY id ASC", (g.user['id'],))
+    sites = [dict(r) for r in cur_sites.fetchall()]
 
-    if not sites:
+    if not sites and not (request.method == 'POST' and request.form.get('city')):
         flash("Please add a construction site or yard to your profile first.", "warning")
         return redirect(url_for('auth.profile'))
 
@@ -219,7 +246,6 @@ def create():
 
     if request.method == 'POST':
         title = request.form.get('title', '').strip()
-        site_id = request.form.get('site_id', type=int)
         category_id = request.form.get('category_id', type=int)
         material_name = request.form.get('material_name', '').strip()
         description = request.form.get('description', '').strip()
@@ -231,7 +257,11 @@ def create():
         min_order = request.form.get('min_order', 1, type=int)
         show_phone_publicly = 1 if request.form.get('show_phone_publicly') else 0
 
-        if not (title and site_id and category_id and material_name and quantity is not None and price_per_unit is not None):
+        site_id, site_err = resolve_form_site(conn, g.user['id'], request.form, fallback_phone=g.user['phone'] or '')
+
+        if site_err:
+            flash(site_err, 'danger')
+        elif not (title and site_id and category_id and material_name and quantity is not None and price_per_unit is not None):
             flash('All required fields must be filled.', 'danger')
         elif quantity <= 0:
             flash('Quantity must be greater than zero.', 'danger')
@@ -278,7 +308,8 @@ def edit(listing_id):
     """Edit existing listing owned by user."""
     conn = get_db()
     cur = conn.execute("""
-        SELECT m.*, s.user_id as owner_id
+        SELECT m.*, s.user_id as owner_id, s.state as site_state, s.city as site_city,
+               s.address as site_address, s.pincode as site_pincode
         FROM Materials m
         JOIN Sites s ON m.site_id = s.id
         WHERE m.id = ?
@@ -290,8 +321,8 @@ def edit(listing_id):
     if listing['owner_id'] != g.user['id'] and not g.user['is_admin']:
         abort(403)
 
-    cur_sites = conn.execute("SELECT * FROM Sites WHERE user_id = ?", (g.user['id'],))
-    sites = cur_sites.fetchall()
+    cur_sites = conn.execute("SELECT id, name, address, pincode, city, state FROM Sites WHERE user_id = ?", (g.user['id'],))
+    sites = [dict(r) for r in cur_sites.fetchall()]
     cur_cats = conn.execute("SELECT * FROM Categories ORDER BY name ASC")
     categories = cur_cats.fetchall()
 
@@ -308,16 +339,27 @@ def edit(listing_id):
         min_order = request.form.get('min_order', 1, type=int)
         show_phone_publicly = 1 if request.form.get('show_phone_publicly') else 0
 
-        if not (title and category_id and material_name and quantity is not None and price_per_unit is not None):
+        site_err = None
+        new_site_id = listing['site_id']
+        if any(k in request.form for k in ('state', 'city', 'address')):
+            new_site_id, site_err = resolve_form_site(
+                conn, listing['owner_id'],
+                {**request.form, 'site_id': str(listing['site_id'])},
+                fallback_phone=g.user['phone'] or '',
+            )
+
+        if site_err:
+            flash(site_err, 'danger')
+        elif not (title and category_id and material_name and quantity is not None and price_per_unit is not None):
             flash('All required fields must be filled.', 'danger')
         else:
             conn.execute("""
                 UPDATE Materials
-                SET title = ?, category_id = ?, material_name = ?, description = ?,
+                SET site_id = ?, title = ?, category_id = ?, material_name = ?, description = ?,
                     quantity = ?, unit = ?, price_per_unit = ?, condition = ?,
                     allow_partial = ?, min_order = ?, show_phone_publicly = ?, updated_at = CURRENT_TIMESTAMP
                 WHERE id = ?
-            """, (title, category_id, material_name, description, quantity, unit, price_per_unit, condition, allow_partial, min_order, show_phone_publicly, listing_id))
+            """, (new_site_id, title, category_id, material_name, description, quantity, unit, price_per_unit, condition, allow_partial, min_order, show_phone_publicly, listing_id))
 
             # Handle extra image uploads
             uploaded_files = request.files.getlist('images')[:3]

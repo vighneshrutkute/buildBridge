@@ -46,13 +46,22 @@
         </div>
       {% endif %}
 
-      <!-- Site Location Mini Map -->
+      <!-- Yard & Dispatch City / Address (Privacy enforced) -->
       <div style="background:var(--surface-card); border:1px solid var(--border-color); border-radius:var(--radius-card); padding:1.25rem; margin-top:1.5rem;">
-        <h3 style="font-size:1.05rem; margin-bottom:0.75rem;">Yard & Dispatch Location</h3>
-        <p style="font-size:0.88rem; color:var(--color-muted); margin-bottom:0.75rem;">
-          <strong>{{ listing.site_name }}</strong> – {{ listing.site_address or listing.site_city }}, {{ listing.site_city }}, {{ listing.site_state }}
-        </p>
-        <div id="site-mini-map" style="height:220px; border-radius:var(--radius-sm); border:1px solid var(--border-color); z-index:1;"></div>
+        <h3 style="font-size:1.05rem; margin-bottom:0.65rem;">Yard &amp; Dispatch Location</h3>
+        <div style="font-size:0.95rem; font-weight:600; color:var(--color-ink); margin-bottom:0.35rem;">
+          {{ listing.site_city }}{% if listing.site_state %}, {{ listing.site_state }}{% endif %}
+        </div>
+        {% if current_user %}
+          <p style="font-size:0.88rem; color:var(--color-muted); margin-bottom:0;">
+            <strong>Yard:</strong> {{ listing.site_name }}<br>
+            <strong>Full Address:</strong> {{ listing.site_address or listing.site_city }}{% if listing.site_pincode %} (PIN: {{ listing.site_pincode }}){% endif %}
+          </p>
+        {% else %}
+          <p style="font-size:0.86rem; color:var(--color-muted); margin-bottom:0;">
+            <a href="/auth/login?next={{ request.path }}" style="color:var(--color-primary); font-weight:600; text-decoration:underline;">Log in to view full address</a>
+          </p>
+        {% endif %}
       </div>
     </div>
 
@@ -307,21 +316,6 @@
       submitBtn.textContent = 'Send Inquiry to Seller';
     }
   }
-
-  // Mini Leaflet Map
-  window.addEventListener('load', function() {
-    const lat = {{ listing.latitude }};
-    const lon = {{ listing.longitude }};
-    const map = L.map('site-mini-map', { scrollWheelZoom: false }).setView([lat, lon], 13);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '© OpenStreetMap'
-    }).addTo(map);
-
-    L.marker([lat, lon]).addTo(map)
-      .bindPopup("<strong>{{ listing.site_name }}</strong><br>{{ listing.site_city }}")
-      .openPopup();
-  });
 
   const unitPrice = {{ listing.price_per_unit }};
   function calcSubtotal(qty) {

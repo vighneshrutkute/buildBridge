@@ -15,12 +15,50 @@
 
       <div class="form-group">
         <label class="form-label" for="site_id">Destination Site / Receiving Yard *</label>
-        <select id="site_id" name="site_id" class="form-control" required>
+        <select id="site_id" name="site_id" class="form-control" onchange="syncReqSiteFields()">
           {% for site in sites %}
-            <option value="{{ site.id }}">{{ site.name }} ({{ site.city }})</option>
+            <option value="{{ site.id }}"
+                    data-state="{{ site.state }}"
+                    data-city="{{ site.city }}"
+                    data-address="{{ site.address or '' }}"
+                    data-pincode="{{ site.pincode or '' }}">{{ site.name }} ({{ site.city }}, {{ site.state }})</option>
           {% endfor %}
+          <option value="new">+ Use a new receiving site location</option>
         </select>
-        <div class="form-hint">Coordinates of this site are used to calculate minimal transit distance.</div>
+      </div>
+
+      <div id="req-new-site-wrap" class="form-group bb-hidden">
+        <label class="form-label" for="new_site_name">New Destination Site Name</label>
+        <input type="text" id="new_site_name" name="new_site_name" class="form-control" placeholder="e.g. Phase II Receiving Yard">
+      </div>
+
+      <div class="bb-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="req-state">State / UT *</label>
+          <select id="req-state" name="state" class="form-control" required>
+            <option value="">-- Select State --</option>
+            {% for st in india_states %}
+              <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group bb-city-wrap">
+          <label class="form-label" for="req-city">City / Town *</label>
+          <input type="text" id="req-city" name="city" class="form-control" placeholder="Start typing city..." autocomplete="off" required>
+          <div id="req-city-suggestions" class="bb-city-suggestions"></div>
+        </div>
+      </div>
+
+      <div class="bb-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="req-address">Full Site Address *</label>
+          <textarea id="req-address" name="address" class="form-control" rows="2" placeholder="Street, area, landmark..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="req-pincode">Pincode (Optional, 6 digits)</label>
+          <input type="text" id="req-pincode" name="pincode" class="form-control" placeholder="e.g. 500081" maxlength="6" pattern="[1-9][0-9]{5}">
+        </div>
       </div>
 
       <div class="bb-grid-2">
@@ -77,8 +115,8 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="max_distance_km">Max Search Radius (km)</label>
-          <input type="number" id="max_distance_km" name="max_distance_km" class="form-control" value="50" min="5" max="300">
+          <label class="form-label" for="max_distance_km">Max Distance (km)</label>
+          <input type="number" id="max_distance_km" name="max_distance_km" class="form-control" value="50" min="5" max="2500">
         </div>
       </div>
 
@@ -116,6 +154,29 @@
       if (lockHint) lockHint.style.display = 'none';
     }
   }
-  window.addEventListener('DOMContentLoaded', syncReqCementUnit);
+  function syncReqSiteFields() {
+    const sel = document.getElementById('site_id');
+    const wrap = document.getElementById('req-new-site-wrap');
+    if (!sel) return;
+    const opt = sel.options[sel.selectedIndex];
+    if (sel.value === 'new') {
+      if (wrap) wrap.classList.remove('bb-hidden');
+      document.getElementById('req-state').value = '';
+      document.getElementById('req-city').value = '';
+      document.getElementById('req-address').value = '';
+      document.getElementById('req-pincode').value = '';
+    } else if (opt) {
+      if (wrap) wrap.classList.add('bb-hidden');
+      document.getElementById('req-state').value = opt.dataset.state || '';
+      document.getElementById('req-city').value = opt.dataset.city || '';
+      document.getElementById('req-address').value = opt.dataset.address || '';
+      document.getElementById('req-pincode').value = opt.dataset.pincode || '';
+    }
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    syncReqCementUnit();
+    syncReqSiteFields();
+    initCityTypeahead('req-state', 'req-city', 'req-city-suggestions');
+  });
 </script>
 {% endblock %}
